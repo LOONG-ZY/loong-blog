@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+const posts = (await getCollection('posts')).sort((a, b) =>
+  Number(b.data.pinned) - Number(a.data.pinned) || b.data.date.valueOf() - a.data.date.valueOf());
+---
+<BaseLayout>
+  <div class="panel">
+    <h3>✨ 最近在折腾</h3>
+    <p class="muted" style="margin:0">AI Agent 与 Skills、印尼语学习、音乐播放器，还有把这个博客从单个 HTML 文件迁移成 Astro 项目。</p>
+  </div>
+  {posts.map(post => <PostCard post={post} />)}
+</BaseLayout>

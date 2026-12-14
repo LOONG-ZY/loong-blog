@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="工具 · LOONG 的小站" hero={false}>
+  <h1>🧰 工具箱</h1>
+
+  <div class="card">
+    <h2>GitHub</h2>
+    <div id="ghCard" class="muted">正在读取 LOONG-ZY 的公开数据…</div>
+  </div>
+
+  <div class="card">
+    <h2>🇮🇩 印尼语查词</h2>
+    <p class="muted">内置 159 个常用词优先命中，不依赖翻译额度；查不到的再走免费翻译接口。</p>
+    <div class="row">
+      <span class="grow"><input id="idQuery" placeholder="输入印尼语或中文，如 bintang / 谢谢" /></span>
+      <button class="primary" id="idSearch">查词</button>
+      <button class="ghost" id="idSpeak">🔊 朗读</button>
+    </div>
+    <div id="idResult" class="result">试试查 bintang、terima kasih 或「多少钱」。</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>🍅 番茄钟</h2>
+      <div id="pomoTime" style="font-size:44px;font-weight:800">25:00</div>
+      <div class="row">
+        <button class="primary" id="pomoStart">开始</button>
+        <button class="ghost" id="pomoReset">重置</button>
+        <button class="ghost" data-pomo="5">休息 5 分钟</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>字数统计</h2>
+      <textarea id="wcText" rows="4" placeholder="把文字粘贴到这里"></textarea>
+      <div id="wcOut" class="muted">0 字 · 0 词</div>
+    </div>
+    <div class="card">
+      <h2>Markdown 预览</h2>
+      <textarea id="mdText" rows="5"># 标题&#10;&#10;这是 **粗体** 和 *斜体*。</textarea>
+      <div id="mdOut" class="result"></div>
+    </div>
+    <div class="card">
+      <h2>JSON 格式化</h2>
+      <textarea id="jsonText" rows="5" placeholder='{"hello":"world"}'></textarea>
+      <p><button class="primary" id="jsonBtn">格式化</button></p>
+      <div id="jsonOut" class="result"></div>
+    </div>
+    <div class="card">
+      <h2>Base64</h2>
+      <textarea id="b64Text" rows="3" placeholder="输入文字"></textarea>
+      <p class="row"><button class="primary" id="b64Enc">编码</button><button class="ghost" id="b64Dec">解码</button></p>
+      <div id="b64Out" class="result"></div>
+    </div>
+    <div class="card">
+      <h2>时间戳</h2>
+      <div id="tsNow" class="muted"></div>
+      <p class="row"><span class="grow"><input id="tsInput" placeholder="输入秒级时间戳" /></span><button class="primary" id="tsBtn">转换</button></p>
+      <div id="tsOut" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    import dictData from '../data/id-dict.json';
+    function initTools() {
+    if (!document.getElementById('idSearch')) return;
+    const dict = dictData as [string, string][];
+    const $ = (id: string) => document.getElementById(id)!;
+    const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+
+    // GitHub 数据
+    (async () => {
+      try {
+        const [u, r] = await Promise.all([
+          fetch('https://api.github.com/users/LOONG-ZY').then(x => { if (!x.ok) throw 0; return x.json(); }),
+          fetch('https://api.github.com/repos/LOONG-ZY/loong-blog').then(x => { if (!x.ok) throw 0; return x.json(); }),
+        ]);
+        $('ghCard').innerHTML =
+          `<b>${esc(u.login)}</b> · 公开仓库 ${u.public_repos} · 关注者 ${u.followers}<br>` +
+          `博客仓库 <a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.full_name)}</a> · ${r.private ? 'Private' : 'Public'} · ⭐ ${r.stargazers_count} · ${esc(r.language || '')}<br>` +
+          `<span class="muted">${esc(r.description || '')}</span>`;
+      } catch {
+        $('ghCard').innerHTML = 'GitHub 数据暂时读不到，可直接打开 <a href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">github.com/LOONG-ZY/loong-blog</a> 查看。';
+      }
+    })();
+
+    // 印尼语查词
+    function isQuotaWarning(text: string) {
+      return /MYMEMORY WARNING|YOU USED ALL AVAILABLE FREE TRANSLATIONS|quota|INVALID EMAIL/i.test(text || '');
+    }
+    async function lookupId() {
+      const q = ($('idQuery') as HTMLInputElement).value.trim();
+      const out = $('idResult');
+      if (!q) { out.textContent = '先输入一个词。'; return; }
+      const low = q.toLowerCase();
+      const exact = dict.find(([id, zh]) => id === low || zh.split('/').map(s => s.trim()).includes(q));
+      if (exact) { out.textContent = `${exact[0]} — ${exact[1]}（内置词库）`; return; }
+      const related = dict.filter(([id, zh]) => id.includes(low) || zh.includes(q)).slice(0, 6);
+      out.textContent = '正在查询翻译接口…';
+      const isZh = /[\u4e00-\u9fff]/.test(q);
+      try {
+        const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${isZh ? 'zh-CN|id' : 'id|zh-CN'}`);
+        const d = await r.json();
+        const text = d?.responseData?.translatedText || '';
+        if (!r.ok || isQuotaWarning(text) || d?.quotaFinished) {
+          out.textContent = '今日免费翻译额度已用完，先看看内置常用词。' +
+            (related.length ? '\n相关词：' + related.map(([a, b]) => `${a}（${b}）`).join('、') : '');
+          return;
+        }
+        out.textContent = text + (related.length ? '\n相关词：' + related.map(([a, b]) => `${a}（${b}）`).join('、') : '');
+      } catch {
+        out.textContent = '翻译接口暂时不可用。' +
+          (related.length ? '内置词库相关词：' + related.map(([a, b]) => `${a}（${b}）`).join('、') : '试试查常用词，如 bintang。');
+      }
+    }
+    $('idSearch').addEventListener('click', lookupId);
+    $('idQuery').addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') lookupId(); });
+    $('idSpeak').addEventListener('click', () => {
+      const q = ($('idQuery') as HTMLInputElement).value.trim();
+      if (!q) return;
+      const u = new SpeechSynthesisUtterance(q); u.lang = 'id-ID'; speechSynthesis.speak(u);
+    });
+
+    // 番茄钟
+    let pomoLeft = 25 * 60, pomoTimer: any = null;
+    const pomoShow = () => { $('pomoTime').textContent =
+      `${String(Math.floor(pomoLeft / 60)).padStart(2, '0')}:${String(pomoLeft % 60).padStart(2, '0')}`; };
+    $('pomoStart').addEventListener('click', () => {
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; $('pomoStart').textContent = '继续'; return; }
+      $('pomoStart').textContent = '暂停';
+      pomoTimer = setInterval(() => {
+        pomoLeft--; pomoShow();
+        if (pomoLeft <= 0) { clearInterval(pomoTimer); pomoTimer = null; $('pomoStart').textContent = '开始'; pomoLeft = 25 * 60; }
+      }, 1000);
+    });
+    $('pomoReset').addEventListener('click', () => { clearInterval(pomoTimer); pomoTimer = null; pomoLeft = 25 * 60; pomoShow(); $('pomoStart').textContent = '开始'; });
+    document.querySelectorAll('[data-pomo]').forEach(b => b.addEventListener('click', () => {
+      clearInterval(pomoTimer); pomoTimer = null;
+      pomoLeft = Number((b as HTMLElement).dataset.pomo) * 60; pomoShow();
+    }));
+
+    // 字数统计
+    $('wcText').addEventListener('input', () => {
+      const t = ($('wcText') as HTMLTextAreaElement).value;
+      $('wcOut').textContent = `${t.replace(/\s/g, '').length} 字 · ${t.trim() ? t.trim().split(/\s+/).length : 0} 词`;
+    });
+
+    // Markdown 简易预览（先转义再替换，避免注入）
+    function renderMd() {
+      let t = esc(($('mdText') as HTMLTextAreaElement).value);
+      t = t.replace(/^### (.*)$/gm, '<h3>$1</h3>').replace(/^## (.*)$/gm, '<h2>$1</h2>').replace(/^# (.*)$/gm, '<h1>$1</h1>')
+           .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>')
+           .replace(/^- (.*)$/gm, '• $1').replace(/\n/g, '<br>');
+      $('mdOut').innerHTML = t;
+    }
+    $('mdText').addEventListener('input', renderMd); renderMd();
+
+    $('jsonBtn').addEventListener('click', () => {
+      try { $('jsonOut').textContent = JSON.stringify(JSON.parse(($('jsonText') as HTMLTextAreaElement).value), null, 2); }
+      catch (e: any) { $('jsonOut').textContent = 'JSON 解析失败：' + e.message; }
+    });
+    $('b64Enc').addEventListener('click', () => {
+      $('b64Out').textContent = btoa(unescape(encodeURIComponent(($('b64Text') as HTMLTextAreaElement).value)));
+    });
+    $('b64Dec').addEventListener('click', () => {
+      try { $('b64Out').textContent = decodeURIComponent(escape(atob(($('b64Text') as HTMLTextAreaElement).value.trim()))); }
+      catch { $('b64Out').textContent = '解码失败，检查输入是否为合法 Base64。'; }
+    });
+    const tick = () => { $('tsNow').textContent = `当前时间戳：${Math.floor(Date.now() / 1000)} · ${new Date().toLocaleString('zh-CN')}`; };
+    tick(); setInterval(tick, 1000);
+    $('tsBtn').addEventListener('click', () => {
+      const v = Number(($('tsInput') as HTMLInputElement).value);
+      $('tsOut').textContent = v ? new Date(v * 1000).toLocaleString('zh-CN') : '请输入秒级时间戳。';
+    });
+    }
+    document.addEventListener('astro:page-load', initTools);
+  </script>
+</BaseLayout>

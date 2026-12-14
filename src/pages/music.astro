@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="音乐 · LOONG 的小站" hero={false}>
+  <div class="card">
+    <h1>🎵 音乐</h1>
+    <p class="muted">合法公开来源：iTunes 官方 30 秒试听、Audius 开放平台曲目，也可以播放你本地的音频文件。播放时翻到其它页面，底部播放器不会中断。</p>
+    <div class="row">
+      <button class="primary" data-source="itunes">iTunes 试听</button>
+      <button class="ghost" data-source="audius">Audius</button>
+      <label class="ghost" style="display:inline-block">本地文件<input id="localFiles" type="file" accept="audio/*" multiple hidden /></label>
+    </div>
+    <p class="row" style="margin-top:14px">
+      <span class="grow"><input id="musicQuery" placeholder="搜索歌曲或歌手，如 lofi / 周杰伦" /></span>
+      <button class="primary" id="musicSearch">搜索</button>
+      <button class="ghost" id="musicHot">Audius 热门</button>
+    </p>
+    <div id="musicStatus" class="muted"></div>
+    <div id="musicResults"></div>
+  </div>
+  <script>
+    function initMusic() {
+    if (!document.getElementById('musicSearch')) return;
+    let source = 'itunes';
+    let tracks: any[] = [];
+    const status = document.getElementById('musicStatus')!;
+    const results = document.getElementById('musicResults')!;
+    const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+    function render() {
+      results.innerHTML = tracks.map((t, i) => `
+        <div class="track">
+          ${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : ''}
+          <div style="flex:1;min-width:0"><b>${esc(t.title)}</b><br><span class="muted">${esc(t.artist)}</span></div>
+          <button class="primary" data-play="${i}">播放</button>
+        </div>`).join('') || '<p class="muted">没有结果，换个关键词试试。Audius 是开放曲库，主流歌手可能搜不到，试试 lofi。</p>';
+      results.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
+        (window as any).__loongPlayer?.setList(tracks, Number((b as HTMLElement).dataset.play));
+      }));
+    }
+    async function search() {
+      const q = (document.getElementById('musicQuery') as HTMLInputElement).value.trim();
+      if (!q) { status.textContent = '先输入关键词。'; return; }
+      status.textContent = '正在搜索…';
+      try {
+        if (source === 'itunes') {
+          const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=24&country=CN`);
+          if (!r.ok) throw new Error('bad');
+          const d = await r.json();
+          tracks = (d.results || []).filter((x: any) => x.previewUrl).map((x: any) => ({
+            title: x.trackName, artist: x.artistName, src: x.previewUrl, cover: x.artworkUrl100,
+          }));
+        } else {
+          const r = await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=LOONG_BLOG`);
+          if (!r.ok) throw new Error('bad');
+          const d = await r.json();
+          tracks = (d.data || []).map((x: any) => ({
+            title: x.title, artist: x.user?.name || 'Audius',
+            src: `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=LOONG_BLOG`,
+            cover: x.artwork?.['150x150'],
+          }));
+        }
+        status.textContent = `找到 ${tracks.length} 首。`;
+        render();
+      } catch { status.textContent = '搜索失败，网络或接口暂时不可用，稍后再试。'; }
+    }
+    document.querySelectorAll('[data-source]').forEach(b => b.addEventListener('click', () => {
+      source = (b as HTMLElement).dataset.source!;
+      document.querySelectorAll('[data-source]').forEach(x => x.className = x === b ? 'primary' : 'ghost');
+    }));
+    document.getElementById('musicSearch')?.addEventListener('click', search);
+    document.getElementById('musicQuery')?.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+    document.getElementById('musicHot')?.addEventListener('click', async () => {
+      status.textContent = '正在读取 Audius 热门…';
+      try {
+        const r = await fetch('https://api.audius.co/v1/tracks/trending?app_name=LOONG_BLOG');
+        if (!r.ok) throw new Error('bad');
+        const d = await r.json();
+        tracks = (d.data || []).slice(0, 24).map((x: any) => ({
+          title: x.title, artist: x.user?.name || 'Audius',
+          src: `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=LOONG_BLOG`,
+          cover: x.artwork?.['150x150'],
+        }));
+        status.textContent = `热门曲目 ${tracks.length} 首。`;
+        render();
+      } catch { status.textContent = '热门榜读取失败，稍后再试。'; }
+    });
+    document.getElementById('localFiles')?.addEventListener('change', e => {
+      const files = [...((e.target as HTMLInputElement).files || [])];
+      tracks = files.map(f => ({ title: f.name.replace(/\.[^.]+$/, ''), artist: '本地文件', src: URL.createObjectURL(f) }));
+      status.textContent = `已载入 ${tracks.length} 个本地文件。`;
+      render();
+    });
+    }
+    document.addEventListener('astro:page-load', initMusic);
+  </script>
+</BaseLayout>
