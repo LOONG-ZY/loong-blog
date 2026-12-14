@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = await getCollection('posts');
+const cats = [...new Set(posts.map(p => p.data.category))];
+const tags = [...new Set(posts.flatMap(p => p.data.tags))];
+---
+<aside>
+  <div class="panel profile">
+    <img class="avatar" src={`${base}/wallpapers/forest.webp`} alt="LOONG 的头像" />
+    <div class="name">LOONG</div>
+    <div class="muted">慢慢收集，认真生活</div>
+    <div class="stats">
+      <div><b>{posts.length}</b><span class="muted">文章</span></div>
+      <div><b>{cats.length}</b><span class="muted">分类</span></div>
+      <div><b>{tags.length}</b><span class="muted">标签</span></div>
+    </div>
+    <p><a href="https://github.com/LOONG-ZY" target="_blank" rel="noopener">GitHub · LOONG-ZY</a></p>
+  </div>
+  <div class="panel">
+    <h3>🌦 天气</h3>
+    <div id="weather" class="muted">正在读取上海天气…</div>
+    <p><button class="ghost" id="weatherLoc">用我的位置</button></p>
+  </div>
+  <div class="panel">
+    <h3>🪄 今日印尼语</h3>
+    <div style="font-size:26px;font-weight:800" id="dailyWord">bintang</div>
+    <div class="muted" id="dailyMean">先猜一猜，再翻开看看</div>
+    <p class="row">
+      <button class="ghost" id="dailyFlip">翻开</button>
+      <button class="ghost" id="dailySpeak">🔊 朗读</button>
+    </p>
+  </div>
+  <div class="panel">
+    <h3>分类</h3>
+    <div class="chips">{cats.map(c => <a class="chip" href={`${base}/categories/${encodeURIComponent(c)}/`}>{c}</a>)}</div>
+    <h3 style="margin-top:18px">标签云</h3>
+    <div class="chips">{tags.map(t => <a class="chip" href={`${base}/tags/${encodeURIComponent(t)}/`}>#{t}</a>)}</div>
+  </div>
+</aside>

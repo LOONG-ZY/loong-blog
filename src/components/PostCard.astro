@@ -1,0 +1,11 @@
+---
+const { post } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const d = post.data.date.toISOString().slice(0, 10);
+---
+<article class="card">
+  <div class="meta"><span class="spell">{post.data.spell}</span><span>{d}</span><a href={`${base}/categories/${encodeURIComponent(post.data.category)}/`}>{post.data.category}</a>{post.data.pinned && <span>📌 置顶</span>}</div>
+  <h2><a href={`${base}/posts/${post.id}/`}>{post.data.glyph} {post.data.title}</a></h2>
+  <p class="muted">{post.data.description}</p>
+  <div class="chips">{post.data.tags.map((t: string) => <a class="chip" href={`${base}/tags/${encodeURIComponent(t)}/`}>#{t}</a>)}</div>
+</article>
