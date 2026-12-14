@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return [...new Set(posts.flatMap(p => p.data.tags))].map(tag => ({
+    params: { tag },
+    props: { posts: posts.filter(p => p.data.tags.includes(tag)) },
+  }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+<BaseLayout title={`#${tag} · LOONG 的小站`} hero={false}>
+  <h1>标签：#{tag}</h1>
+  {posts.map((post: any) => <PostCard post={post} />)}
+</BaseLayout>
