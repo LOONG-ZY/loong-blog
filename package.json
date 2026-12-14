@@ -1,0 +1,1 @@
+{"dependencies":{"@astrojs/rss":"^4.0.0","astro":"^5.0.0"},"name":"loong-blog","private":true,"scripts":{"astro":"astro","build":"astro build","dev":"astro dev","preview":"astro preview"},"type":"module","version":"1.0.0"}
