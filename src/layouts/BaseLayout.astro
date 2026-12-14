@@ -2,16 +2,39 @@
 import { ClientRouter } from 'astro:transitions';
 import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
+import { NAV, SITE, WALLS } from '../data/site';
+import { allPosts, taxonomy, url } from '../lib/posts';
 import '../styles/global.css';
-const { title = 'LOONG 的小站 · 慢慢收集，认真生活', description = '慢慢收集，认真生活。一个关于 AI Agent、音乐、印尼语学习和实用工具的个人博客。', hero = true } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const walls = [
-  ['desk','黄昏书桌','暖金黄昏 · 魔导书桌'],
-  ['forest','薄荷森林','精灵与萤火 · 薄荷绿'],
-  ['sakura','樱花春日','河岸樱花 · 樱粉色'],
-  ['sea','海边夏日','灯塔与海浪 · 海蓝色'],
-  ['cyber','赛博夜城','霓虹雨夜 · 紫青色'],
-];
+
+interface Props {
+  title?: string;
+  description?: string;
+  hero?: boolean;
+  pageTitle?: string;
+  pageDesc?: string;
+  crumb?: string;
+  ogImage?: string;
+  type?: string;
+}
+const {
+  title = `${SITE.name} · ${SITE.tagline}`,
+  description = SITE.description,
+  hero = false,
+  pageTitle,
+  pageDesc,
+  crumb,
+  ogImage = url('/wallpapers/forest.webp'),
+  type = 'website',
+} = Astro.props;
+const posts = await allPosts();
+const { cats, tags } = taxonomy(posts);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => {
+  const h = url(href).replace(/\/$/, '') || '/';
+  return href === '/' ? path === h || path.endsWith('/loong-blog') : path === h || path.startsWith(`${h}/`);
+};
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site).href;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -19,72 +42,196 @@ const walls = [
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content={description} />
-  <link rel="alternate" type="application/rss+xml" title="LOONG 的小站" href={`${base}/rss.xml`} />
+  <meta name="author" content={SITE.author} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+  <link rel="alternate" type="application/rss+xml" title={SITE.name} href={url('/rss.xml')} />
+  <meta property="og:type" content={type} />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogAbs} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogAbs} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
   <title>{title}</title>
   <ClientRouter />
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
   <script is:inline>
-    try{
-      document.documentElement.dataset.wall = localStorage.getItem('loong-wall') || 'desk';
-      document.documentElement.dataset.theme = localStorage.getItem('loong-theme') || '';
-    }catch(e){}
+    try {
+      var root = document.documentElement;
+      root.dataset.wall = localStorage.getItem('loong-wall') || 'forest';
+      var theme = localStorage.getItem('loong-theme') || 'auto';
+      root.dataset.themePref = theme;
+      root.dataset.theme = theme === 'auto'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : '')
+        : theme === 'dark' ? 'dark' : '';
+      root.dataset.layout = localStorage.getItem('loong-layout') || 'list';
+      if (localStorage.getItem('loong-motion') === 'reduce') root.dataset.motion = 'reduce';
+    } catch (e) {}
   </script>
 </head>
 <body>
+  <div id="progress" aria-hidden="true"></div>
+
   <header class="topbar">
-    <div class="wrap">
-      <a class="brand" href={`${base}/`}>LOONG <span>的小站</span></a>
-      <nav class="main">
-        <a href={`${base}/`}>首页</a>
-        <a href={`${base}/archive/`}>归档</a>
-        <a href={`${base}/music/`}>音乐</a>
-        <a href={`${base}/tools/`}>工具</a>
-        <a href={`${base}/about/`}>关于</a>
+    <div class="topbar-in">
+      <button class="iconbtn square" id="menuBtn" aria-label="打开菜单">☰</button>
+      <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
+      <nav class="main" aria-label="主导航">
+        {NAV.slice(0, 8).map((n) => (
+          <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}>{n.label}</a>
+        ))}
       </nav>
-      <button class="iconbtn" id="searchBtn">🔍 搜索</button>
-      <button class="iconbtn" id="wallBtn">🖼 壁纸</button>
-      <button class="iconbtn" id="themeBtn">🌙</button>
+      <button class="iconbtn hide-m" id="searchBtn">🔍 搜索 <kbd>Ctrl K</kbd></button>
+      <button class="iconbtn square" id="searchBtnM" aria-label="搜索" style="display:none">🔍</button>
+      <button class="iconbtn square" id="wallBtn" aria-label="外观设置" title="外观设置">🖼</button>
+      <button class="iconbtn square" id="themeBtn" aria-label="切换明暗" title="切换明暗">🌙</button>
     </div>
   </header>
 
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="scrim" data-drawer-close></div>
+    <div class="panel-in">
+      <div class="row" style="justify-content:space-between">
+        <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
+        <button class="iconbtn square" data-drawer-close aria-label="关闭菜单">✕</button>
+      </div>
+      <p class="muted small">{SITE.tagline}。收集魔法的人，慢慢走。</p>
+      <nav aria-label="移动导航">
+        {NAV.map((n) => (
+          <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span>{n.icon}</span>{n.label}</a>
+        ))}
+      </nav>
+      <p class="row" style="margin-top:18px">
+        <button class="ghost" id="drawerSearch">🔍 搜索文章</button>
+        <button class="ghost" id="drawerWall">🖼 外观设置</button>
+      </p>
+    </div>
+  </div>
+
   <div class="wrap">
-    {hero && (
+    {hero ? (
       <section class="hero">
         <div class="hero-in">
-          <h1>LOONG 的小站</h1>
-          <p>慢慢收集，认真生活。</p>
-          <button class="iconbtn" id="wallBtn2">换一张壁纸</button>
+          <span class="eyebrow">✦ LOONG'S GRIMOIRE</span>
+          <h1>{SITE.name}</h1>
+          <p class="tagline">{SITE.tagline}。</p>
+          <p class="hero-sub">AI Agent、音乐、印尼语与实用工具——把折腾过的、学过的、听过的，一页页收进自己的魔导书。</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#latest">开始阅读 ↓</a>
+            <a class="btn glass" href={url('/music/')}>♪ 打开音乐</a>
+            <button class="btn glass" id="wallBtn2">🖼 换一张壁纸</button>
+          </div>
+          <div class="hero-stats">
+            <div><b>{posts.length}</b><span>篇文章</span></div>
+            <div><b>{cats.length}</b><span>个分类</span></div>
+            <div><b>{tags.length}</b><span>个标签</span></div>
+            <div><b>5</b><span>张主题壁纸</span></div>
+          </div>
         </div>
       </section>
+    ) : pageTitle && (
+      <section class="pagehead">
+        {crumb && <div class="crumb">{crumb}</div>}
+        <h1>{pageTitle}</h1>
+        {pageDesc && <p>{pageDesc}</p>}
+      </section>
     )}
+
     <div class="layout">
       <Sidebar />
       <main><slot /></main>
     </div>
-    <footer>LOONG 的小站 · 慢慢收集，认真生活 · <a href={`${base}/rss.xml`}>RSS</a></footer>
+
+    <footer class="site">
+      <div class="foot-grid">
+        <div>
+          <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
+          <p class="muted" style="max-width:340px">慢慢收集，认真生活。一本关于 AI、音乐、语言与工具的魔导书，不赶时间，慢慢翻。</p>
+          <p class="muted small" id="wallLine">森林里的风很轻，适合慢慢走。</p>
+        </div>
+        <div>
+          <h4>导航</h4>
+          {NAV.slice(0, 5).map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
+        </div>
+        <div>
+          <h4>探索</h4>
+          {NAV.slice(5).map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
+        </div>
+        <div>
+          <h4>订阅与源码</h4>
+          <a class="flink" href={url('/rss.xml')}>RSS 订阅</a>
+          <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
+          <a class="flink" href={SITE.github} target="_blank" rel="noopener">GitHub · LOONG-ZY</a>
+          <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© {new Date().getFullYear()} LOONG · {SITE.tagline}</span>
+        <span>Astro 构建 · GitHub Pages 托管 · 原创设计</span>
+      </div>
+    </footer>
   </div>
 
-  <div class="overlay" id="wallOverlay" role="dialog" aria-label="选择主题壁纸">
+  <div class="overlay" id="wallOverlay" role="dialog" aria-modal="true" aria-label="外观设置">
     <div class="sheet">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">选择主题壁纸</h2><button class="ghost" data-close>关闭</button></div>
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><h2>外观设置</h2><p class="sub">选一张壁纸，整站配色会跟着它一起变。选择保存在你的浏览器里。</p></div>
+        <button class="iconbtn square" data-close aria-label="关闭">✕</button>
+      </div>
       <div class="wallgrid">
-        {walls.map(([id,name,sub]) => (
-          <button class="wallopt" data-wall-pick={id} aria-pressed="false">
-            <img src={`${base}/wallpapers/${id}.webp`} alt={name} loading="lazy" />
-            <b>{name}</b><br /><span class="muted">{sub}</span>
+        {WALLS.map((w) => (
+          <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
+            <img src={url(`/wallpapers/${w.id}.webp`)} alt={w.name} loading="lazy" />
+            <b>{w.name}</b><span>{w.sub}</span>
           </button>
         ))}
+      </div>
+      <div style="margin-top:10px">
+        <div class="setrow">
+          <div><b>明暗模式</b><span>跟随系统，或手动指定</span></div>
+          <div class="seg" id="themeSeg">
+            <button data-theme-pref="auto">跟随系统</button>
+            <button data-theme-pref="light">浅色</button>
+            <button data-theme-pref="dark">深色</button>
+          </div>
+        </div>
+        <div class="setrow">
+          <div><b>文章布局</b><span>首页文章列表的排布方式</span></div>
+          <div class="seg" id="layoutSeg">
+            <button data-layout-pref="list">列表</button>
+            <button data-layout-pref="grid">网格</button>
+          </div>
+        </div>
+        <div class="setrow">
+          <div><b>减少动效</b><span>关闭入场与滚动动画</span></div>
+          <div class="seg" id="motionSeg">
+            <button data-motion-pref="full">完整动效</button>
+            <button data-motion-pref="reduce">减少动效</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="overlay" id="searchOverlay" role="dialog" aria-label="搜索文章">
+  <div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="搜索文章">
     <div class="sheet">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">搜索文章</h2><button class="ghost" data-close>关闭</button></div>
-      <p><input id="searchInput" placeholder="输入关键词，如 音乐 / 印尼语 / Agent（Ctrl+K）" /></p>
-      <div id="searchResults" class="muted">输入关键词开始搜索。</div>
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><h2>搜索</h2><p class="sub">标题、正文、分类与标签都能搜，支持 ↑↓ 选择、回车打开。</p></div>
+        <button class="iconbtn square" data-close aria-label="关闭">✕</button>
+      </div>
+      <p style="margin:18px 0 6px"><input id="searchInput" placeholder="输入关键词，如 音乐 / 印尼语 / Agent" autocomplete="off" /></p>
+      <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词，翻一翻这本魔导书。</div></div>
     </div>
   </div>
 
+  <button id="toTop" aria-label="回到顶部">↑</button>
   <Player />
   <script>
     import '../scripts/site.ts';
