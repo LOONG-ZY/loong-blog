@@ -1,11 +1,27 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const posts = (await getCollection('posts')).sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
+import { allPosts, isoDate, url } from '../lib/posts';
+const posts = await allPosts();
+const years = new Map<number, typeof posts>();
+for (const p of posts) {
+  const y = p.data.date.getFullYear();
+  years.set(y, [...(years.get(y) || []), p]);
+}
 ---
-<BaseLayout title="归档 · LOONG 的小站" hero={false}>
-  <div class="card"><h1>归档</h1>
-  {posts.map(p => <p><span class="muted">{p.data.date.toISOString().slice(0,10)}</span> · <a href={`${base}/posts/${p.id}/`}>{p.data.title}</a> <span class="muted">（{p.data.category}）</span></p>)}
+<BaseLayout title="归档 · LOONG 的小站" pageTitle="归档" pageDesc={`魔导书的目录页：一共 ${posts.length} 篇，按时间倒序收好。`} crumb="首页 / 归档">
+  <div class="card reveal">
+    {[...years.entries()].map(([year, items]) => (
+      <>
+        <div class="archive-year">{year} <span>{items.length} 篇</span></div>
+        {items.map((p) => (
+          <a class="archive-row" href={url(`/posts/${p.id}/`)}>
+            <time datetime={isoDate(p.data.date)}>{isoDate(p.data.date).slice(5)}</time>
+            <span class="t">{p.data.pinned && '📌 '}{p.data.title}</span>
+            <span class="badge">{p.data.category}</span>
+          </a>
+        ))}
+      </>
+    ))}
+    {posts.length === 0 && <div class="empty"><span class="big">🍃</span>还没有文章，第一页魔法等你来写。</div>}
   </div>
 </BaseLayout>

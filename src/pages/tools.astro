@@ -1,15 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="工具 · LOONG 的小站" hero={false}>
-  <h1>🧰 工具箱</h1>
-
-  <div class="card">
-    <h2>GitHub</h2>
+<BaseLayout title="工具 · LOONG 的小站" pageTitle="⚒ 工具箱" pageDesc="能直接在页面里用的小工具：查词、计时、格式化，还有本站的 GitHub 实时数据。" crumb="首页 / 工具">
+  <div class="card reveal">
+    <h2>🐙 GitHub</h2>
     <div id="ghCard" class="muted">正在读取 LOONG-ZY 的公开数据…</div>
   </div>
 
-  <div class="card">
+  <div class="card reveal">
     <h2>🇮🇩 印尼语查词</h2>
     <p class="muted">内置 159 个常用词优先命中，不依赖翻译额度；查不到的再走免费翻译接口。</p>
     <div class="row">
@@ -21,39 +19,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </div>
 
   <div class="grid2">
-    <div class="card">
+    <div class="card reveal">
       <h2>🍅 番茄钟</h2>
-      <div id="pomoTime" style="font-size:44px;font-weight:800">25:00</div>
+      <div id="pomoTime" class="pomo">25:00</div>
       <div class="row">
         <button class="primary" id="pomoStart">开始</button>
         <button class="ghost" id="pomoReset">重置</button>
         <button class="ghost" data-pomo="5">休息 5 分钟</button>
       </div>
     </div>
-    <div class="card">
-      <h2>字数统计</h2>
+    <div class="card reveal">
+      <h2>✎ 字数统计</h2>
       <textarea id="wcText" rows="4" placeholder="把文字粘贴到这里"></textarea>
       <div id="wcOut" class="muted">0 字 · 0 词</div>
     </div>
-    <div class="card">
-      <h2>Markdown 预览</h2>
+    <div class="card reveal">
+      <h2>▤ Markdown 预览</h2>
       <textarea id="mdText" rows="5"># 标题&#10;&#10;这是 **粗体** 和 *斜体*。</textarea>
       <div id="mdOut" class="result"></div>
     </div>
-    <div class="card">
-      <h2>JSON 格式化</h2>
+    <div class="card reveal">
+      <h2>{ } JSON 格式化</h2>
       <textarea id="jsonText" rows="5" placeholder='{"hello":"world"}'></textarea>
       <p><button class="primary" id="jsonBtn">格式化</button></p>
       <div id="jsonOut" class="result"></div>
     </div>
-    <div class="card">
-      <h2>Base64</h2>
+    <div class="card reveal">
+      <h2>⇄ Base64</h2>
       <textarea id="b64Text" rows="3" placeholder="输入文字"></textarea>
       <p class="row"><button class="primary" id="b64Enc">编码</button><button class="ghost" id="b64Dec">解码</button></p>
       <div id="b64Out" class="result"></div>
     </div>
-    <div class="card">
-      <h2>时间戳</h2>
+    <div class="card reveal">
+      <h2>◷ 时间戳</h2>
       <div id="tsNow" class="muted"></div>
       <p class="row"><span class="grow"><input id="tsInput" placeholder="输入秒级时间戳" /></span><button class="primary" id="tsBtn">转换</button></p>
       <div id="tsOut" class="result"></div>

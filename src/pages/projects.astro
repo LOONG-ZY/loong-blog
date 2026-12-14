@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../data/site';
+import { url } from '../lib/posts';
+---
+<BaseLayout title="项目 · LOONG 的小站" pageTitle="项目" pageDesc="正在做、正在维护的东西。数据在 src/data/site.ts 里，加新项目只要添一条。" crumb="首页 / 项目">
+  <div class="projgrid">
+    {PROJECTS.map((p) => (
+      <article class="proj reveal">
+        <div class="cover">
+          <img src={url(`/wallpapers/${p.cover}.webp`)} alt="" loading="lazy" />
+          <span class="status">{p.status}</span>
+        </div>
+        <div class="body">
+          <h2>{p.name}</h2>
+          <p>{p.desc}</p>
+          <div class="chips" style="margin-bottom:18px">{p.tags.map((t) => <span class="chip">{t}</span>)}</div>
+          <div class="row">
+            {p.site && <a class="btn primary" href={p.site} target="_blank" rel="noopener">打开站点</a>}
+            <a class="btn tonal" href={p.url} target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

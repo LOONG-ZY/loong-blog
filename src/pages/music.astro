@@ -1,21 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="音乐 · LOONG 的小站" hero={false}>
-  <div class="card">
-    <h1>🎵 音乐</h1>
-    <p class="muted">合法公开来源：iTunes 官方 30 秒试听、Audius 开放平台曲目，也可以播放你本地的音频文件。播放时翻到其它页面，底部播放器不会中断。</p>
-    <div class="row">
-      <button class="primary" data-source="itunes">iTunes 试听</button>
-      <button class="ghost" data-source="audius">Audius</button>
-      <label class="ghost" style="display:inline-block">本地文件<input id="localFiles" type="file" accept="audio/*" multiple hidden /></label>
+<BaseLayout title="音乐 · LOONG 的小站" pageTitle="♪ 音乐" pageDesc="合法公开来源：iTunes 官方 30 秒试听、Audius 开放平台完整曲目，也可以播放你本地的音频文件。播放时翻到其它页面，底部播放器不会中断。" crumb="首页 / 音乐">
+  <div class="card reveal">
+    <div class="seg" role="group" aria-label="选择音源">
+      <button class="on" data-source="itunes">iTunes 试听</button>
+      <button data-source="audius">Audius 开放曲库</button>
+      <label>本地文件<input id="localFiles" type="file" accept="audio/*" multiple hidden /></label>
     </div>
     <p class="row" style="margin-top:14px">
       <span class="grow"><input id="musicQuery" placeholder="搜索歌曲或歌手，如 lofi / 周杰伦" /></span>
       <button class="primary" id="musicSearch">搜索</button>
       <button class="ghost" id="musicHot">Audius 热门</button>
     </p>
-    <div id="musicStatus" class="muted"></div>
+    <div id="musicStatus" class="muted" style="margin-top:14px">搜一首歌，或者点「Audius 热门」看看今天大家在听什么。</div>
     <div id="musicResults"></div>
   </div>
   <script>
@@ -29,10 +27,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     function render() {
       results.innerHTML = tracks.map((t, i) => `
         <div class="track">
-          ${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : ''}
-          <div style="flex:1;min-width:0"><b>${esc(t.title)}</b><br><span class="muted">${esc(t.artist)}</span></div>
-          <button class="primary" data-play="${i}">播放</button>
-        </div>`).join('') || '<p class="muted">没有结果，换个关键词试试。Audius 是开放曲库，主流歌手可能搜不到，试试 lofi。</p>';
+          ${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : '<span class="noimg">♪</span>'}
+          <div class="info"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>
+          <button class="primary" data-play="${i}">▶ 播放</button>
+        </div>`).join('') || '<div class="empty"><span class="big">🍃</span>没有结果，换个关键词试试。Audius 是开放曲库，主流歌手可能搜不到，试试 lofi。</div>';
       results.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
         (window as any).__loongPlayer?.setList(tracks, Number((b as HTMLElement).dataset.play));
       }));
@@ -40,7 +38,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     async function search() {
       const q = (document.getElementById('musicQuery') as HTMLInputElement).value.trim();
       if (!q) { status.textContent = '先输入关键词。'; return; }
-      status.textContent = '正在搜索…';
+      status.innerHTML = '<div class="skeleton" style="height:52px"></div>';
       try {
         if (source === 'itunes') {
           const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=24&country=CN`);
@@ -65,12 +63,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
     document.querySelectorAll('[data-source]').forEach(b => b.addEventListener('click', () => {
       source = (b as HTMLElement).dataset.source!;
-      document.querySelectorAll('[data-source]').forEach(x => x.className = x === b ? 'primary' : 'ghost');
+      document.querySelectorAll('[data-source]').forEach(x => x.classList.toggle('on', x === b));
     }));
     document.getElementById('musicSearch')?.addEventListener('click', search);
     document.getElementById('musicQuery')?.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
     document.getElementById('musicHot')?.addEventListener('click', async () => {
-      status.textContent = '正在读取 Audius 热门…';
+      status.innerHTML = '<div class="skeleton" style="height:52px"></div>';
       try {
         const r = await fetch('https://api.audius.co/v1/tracks/trending?app_name=LOONG_BLOG');
         if (!r.ok) throw new Error('bad');

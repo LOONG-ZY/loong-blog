@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FRIENDS } from '../data/site';
+---
+<BaseLayout title="友链 · LOONG 的小站" pageTitle="友链" pageDesc="去朋友家串串门。想交换友链的话，在 GitHub 上找到我，或者把你的站点信息发给我。" crumb="首页 / 友链">
+  <div class="friendgrid">
+    {FRIENDS.map((f) => (
+      <a class="friend reveal" href={f.url} target="_blank" rel="noopener">
+        <span class="ava">{f.glyph}</span>
+        <span><b>{f.name}</b><span>{f.desc}</span></span>
+      </a>
+    ))}
+  </div>
+  <div class="card reveal" style="margin-top:22px">
+    <h2>交换友链</h2>
+    <p class="muted">本站信息：LOONG 的小站 · 慢慢收集，认真生活 · https://loong-zy.github.io/loong-blog/ 。把你的站点名称、链接和一句话介绍发给我，我会加到这里（数据在 <code>src/data/site.ts</code> 的 FRIENDS 里）。</p>
+  </div>
+</BaseLayout>

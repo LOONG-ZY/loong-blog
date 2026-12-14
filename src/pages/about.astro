@@ -1,11 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { allPosts, taxonomy, url } from '../lib/posts';
+import { SITE } from '../data/site';
+const posts = await allPosts();
+const { cats, tags } = taxonomy(posts);
 ---
-<BaseLayout title="关于 · LOONG 的小站" hero={false}>
-  <div class="card article">
-    <h1>关于这个小站</h1>
-    <p>这里是 LOONG 的小站，一本慢慢收集的魔导书：AI Agent、音乐、印尼语学习和实用工具，都会一页页收进来。</p>
-    <p>慢慢收集，认真生活。</p>
-    <p>GitHub：<a href="https://github.com/LOONG-ZY" target="_blank" rel="noopener">github.com/LOONG-ZY</a></p>
+<BaseLayout title="关于 · LOONG 的小站" pageTitle="关于这个小站" pageDesc="一本慢慢收集的魔导书，和收集它的人。" crumb="首页 / 关于">
+  <div class="card article reveal" style="padding:0;overflow:hidden">
+    <div class="abody" style="padding-top:34px">
+      <h2 style="margin-top:0">你好，我是 LOONG 👋</h2>
+      <p>这里是我的小站，一本慢慢收集的魔导书。社交平台的动态会沉下去，收藏夹里的链接会吃灰；把折腾过的工具、学过的词、听过的歌一页页收进来，是一件让人安心的事。</p>
+      <h2>我喜欢什么</h2>
+      <ul>
+        <li><b>AI Agent 与 Skills</b>——让工具自己学会干活，是我最关注的一条线。</li>
+        <li><b>音乐</b>——播放器、音源与沉浸感，歌单掌握在自己手里才安心。</li>
+        <li><b>印尼语</b>——用拉丁字母、发音规律，每天捡一个词，慢慢来。</li>
+        <li><b>实用工具</b>——远程、代理、搞机与效率小工具，顺手比强大更重要。</li>
+      </ul>
+      <h2>这个站是怎么做的</h2>
+      <p>站点用 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> 静态框架构建，文章是 Markdown，5 张动漫主题壁纸可切换整站配色，音乐播放器翻页不断播，部署在 GitHub Pages 上，推代码自动上线。质感参考了松坂日记（Shirone 主题），代码与视觉为原创。</p>
+      <blockquote><p>慢慢收集，认真生活。收集本身，就是旅行的意义。</p></blockquote>
+      <h2>小站数据</h2>
+      <p>开站于 {SITE.startDate}，目前有 {posts.length} 篇文章、{cats.length} 个分类、{tags.length} 个标签。可以在 <a href={SITE.github} target="_blank" rel="noopener">GitHub</a> 找到我，本站源码在 <a href={SITE.repo} target="_blank" rel="noopener">loong-blog</a> 仓库。</p>
+      <p class="row" style="margin-top:22px">
+        <a class="btn primary" href={url('/archive/')}>翻翻文章</a>
+        <a class="btn tonal" href={url('/friends/')}>友链串门</a>
+        <a class="btn outline" href={url('/rss.xml')}>RSS 订阅</a>
+      </p>
+    </div>
   </div>
 </BaseLayout>

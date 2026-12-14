@@ -1,14 +1,59 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-const posts = (await getCollection('posts')).sort((a, b) =>
-  Number(b.data.pinned) - Number(a.data.pinned) || b.data.date.valueOf() - a.data.date.valueOf());
+import { allPosts, taxonomy, url } from '../lib/posts';
+const posts = await allPosts();
+const pinned = posts.filter((p) => p.data.pinned);
+const latest = posts.filter((p) => !p.data.pinned);
+const { cats } = taxonomy(posts);
+const CAT_ICON: Record<string, string> = {
+  '日常随笔': '☾', 'AI 探索': '✦', '语言学习': '🪄', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
+};
 ---
-<BaseLayout>
-  <div class="panel">
-    <h3>✨ 最近在折腾</h3>
-    <p class="muted" style="margin:0">AI Agent 与 Skills、印尼语学习、音乐播放器，还有把这个博客从单个 HTML 文件迁移成 Astro 项目。</p>
+<BaseLayout hero>
+  <div class="panel reveal" style="display:flex;gap:16px;align-items:center">
+    <span style="font-size:34px">✨</span>
+    <div>
+      <b>最近在折腾</b>
+      <p class="muted" style="margin:2px 0 0">AI Agent 与 Skills、印尼语学习、音乐播放器，还有把这个博客打磨成一本真正的魔导书。</p>
+    </div>
   </div>
-  {posts.map(post => <PostCard post={post} />)}
+
+  {pinned.length > 0 && (
+    <>
+      <div class="section-head reveal"><h2>📌 置顶</h2><span class="line"></span></div>
+      <div class="postgrid">{pinned.map((post) => <PostCard post={post} />)}</div>
+    </>
+  )}
+
+  <div class="section-head reveal" id="latest">
+    <h2>✎ 最新文章</h2><span class="line"></span>
+    <div class="layout-toggle" role="group" aria-label="布局切换">
+      <button data-layout-toggle="list" aria-pressed="true">列表</button>
+      <button data-layout-toggle="grid" aria-pressed="false">网格</button>
+    </div>
+    <a href={url('/archive/')}>全部归档 →</a>
+  </div>
+  <div class="postgrid">{latest.map((post) => <PostCard post={post} />)}</div>
+
+  <div class="section-head reveal"><h2>◈ 按分类逛逛</h2><span class="line"></span><a href={url('/categories/')}>全部分类 →</a></div>
+  <div class="catgrid">
+    {cats.map(([c, n]) => (
+      <a class="catcard reveal" href={url(`/categories/${encodeURIComponent(c)}/`)}>
+        <span class="g">{CAT_ICON[c] || '✦'}</span>
+        <b>{c}</b>
+        <span>{n} 篇文章</span>
+      </a>
+    ))}
+  </div>
+
+  <div class="section-head reveal"><h2>♡ 站内好去处</h2><span class="line"></span></div>
+  <div class="catgrid">
+    <a class="catcard reveal" href={url('/music/')}><span class="g">♪</span><b>音乐</b><span>试听、开放曲库与本地文件</span></a>
+    <a class="catcard reveal" href={url('/gallery/')}><span class="g">▦</span><b>相册</b><span>主题壁纸原画画廊</span></a>
+    <a class="catcard reveal" href={url('/projects/')}><span class="g">✦</span><b>项目</b><span>正在做的东西</span></a>
+    <a class="catcard reveal" href={url('/tools/')}><span class="g">⚒</span><b>工具箱</b><span>查词、番茄钟与小工具</span></a>
+    <a class="catcard reveal" href={url('/timeline/')}><span class="g">◷</span><b>时间线</b><span>小站的足迹</span></a>
+    <a class="catcard reveal" href={url('/friends/')}><span class="g">♡</span><b>友链</b><span>去朋友家串门</span></a>
+  </div>
 </BaseLayout>
