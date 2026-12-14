@@ -1,18 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
+import { allPosts } from '../../lib/posts';
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
-  return [...new Set(posts.flatMap(p => p.data.tags))].map(tag => ({
+  const posts = await allPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({
     params: { tag },
-    props: { posts: posts.filter(p => p.data.tags.includes(tag)) },
+    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
   }));
 }
-const { tag } = Astro.params;
-const { posts } = Astro.props;
+const { tag, posts } = Astro.props;
 ---
-<BaseLayout title={`#${tag} · LOONG 的小站`} hero={false}>
-  <h1>标签：#{tag}</h1>
-  {posts.map((post: any) => <PostCard post={post} />)}
+<BaseLayout title={`#${tag} · LOONG 的小站`} pageTitle={`#${tag}`} pageDesc={`带这个标签的文章有 ${posts.length} 篇。`} crumb="首页 / 标签">
+  <div class="postgrid">{posts.map((post) => <PostCard post={post} />)}</div>
 </BaseLayout>
