@@ -1,11 +1,29 @@
 ---
-const { post } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const d = post.data.date.toISOString().slice(0, 10);
+import { coverUrl, fmtDate, readingStats, url, type Post } from '../lib/posts';
+const { post } = Astro.props as { post: Post };
+const stats = readingStats(post);
 ---
-<article class="card">
-  <div class="meta"><span class="spell">{post.data.spell}</span><span>{d}</span><a href={`${base}/categories/${encodeURIComponent(post.data.category)}/`}>{post.data.category}</a>{post.data.pinned && <span>📌 置顶</span>}</div>
-  <h2><a href={`${base}/posts/${post.id}/`}>{post.data.glyph} {post.data.title}</a></h2>
-  <p class="muted">{post.data.description}</p>
-  <div class="chips">{post.data.tags.map((t: string) => <a class="chip" href={`${base}/tags/${encodeURIComponent(t)}/`}>#{t}</a>)}</div>
+<article class="postcard reveal">
+  <a class="cover" href={url(`/posts/${post.id}/`)} aria-label={post.data.title}>
+    <img src={coverUrl(post)} alt="" loading="lazy" />
+    {post.data.pinned && <span class="pin">📌 置顶</span>}
+  </a>
+  <div class="body">
+    <div class="meta">
+      <a class="badge" href={url(`/categories/${encodeURIComponent(post.data.category)}/`)}>{post.data.category}</a>
+      {post.data.spell && <span class="spell">{post.data.spell}</span>}
+      <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+      <span>· {stats.count} 字 · 约 {stats.minutes} 分钟</span>
+    </div>
+    <h2><a href={url(`/posts/${post.id}/`)}>{post.data.title}</a></h2>
+    <p class="desc">{post.data.description}</p>
+    <div class="foot">
+      <div class="chips">
+        {post.data.tags.slice(0, 3).map((t) => (
+          <a class="chip" href={url(`/tags/${encodeURIComponent(t)}/`)}>#{t}</a>
+        ))}
+      </div>
+      <a class="readmore" href={url(`/posts/${post.id}/`)}>阅读全文 →</a>
+    </div>
+  </div>
 </article>
