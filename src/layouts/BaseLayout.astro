@@ -1,0 +1,93 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Player from '../components/Player.astro';
+import Sidebar from '../components/Sidebar.astro';
+import '../styles/global.css';
+const { title = 'LOONG 的小站 · 慢慢收集，认真生活', description = '慢慢收集，认真生活。一个关于 AI Agent、音乐、印尼语学习和实用工具的个人博客。', hero = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const walls = [
+  ['desk','黄昏书桌','暖金黄昏 · 魔导书桌'],
+  ['forest','薄荷森林','精灵与萤火 · 薄荷绿'],
+  ['sakura','樱花春日','河岸樱花 · 樱粉色'],
+  ['sea','海边夏日','灯塔与海浪 · 海蓝色'],
+  ['cyber','赛博夜城','霓虹雨夜 · 紫青色'],
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <link rel="alternate" type="application/rss+xml" title="LOONG 的小站" href={`${base}/rss.xml`} />
+  <title>{title}</title>
+  <ClientRouter />
+  <script is:inline>
+    try{
+      document.documentElement.dataset.wall = localStorage.getItem('loong-wall') || 'desk';
+      document.documentElement.dataset.theme = localStorage.getItem('loong-theme') || '';
+    }catch(e){}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href={`${base}/`}>LOONG <span>的小站</span></a>
+      <nav class="main">
+        <a href={`${base}/`}>首页</a>
+        <a href={`${base}/archive/`}>归档</a>
+        <a href={`${base}/music/`}>音乐</a>
+        <a href={`${base}/tools/`}>工具</a>
+        <a href={`${base}/about/`}>关于</a>
+      </nav>
+      <button class="iconbtn" id="searchBtn">🔍 搜索</button>
+      <button class="iconbtn" id="wallBtn">🖼 壁纸</button>
+      <button class="iconbtn" id="themeBtn">🌙</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    {hero && (
+      <section class="hero">
+        <div class="hero-in">
+          <h1>LOONG 的小站</h1>
+          <p>慢慢收集，认真生活。</p>
+          <button class="iconbtn" id="wallBtn2">换一张壁纸</button>
+        </div>
+      </section>
+    )}
+    <div class="layout">
+      <Sidebar />
+      <main><slot /></main>
+    </div>
+    <footer>LOONG 的小站 · 慢慢收集，认真生活 · <a href={`${base}/rss.xml`}>RSS</a></footer>
+  </div>
+
+  <div class="overlay" id="wallOverlay" role="dialog" aria-label="选择主题壁纸">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">选择主题壁纸</h2><button class="ghost" data-close>关闭</button></div>
+      <div class="wallgrid">
+        {walls.map(([id,name,sub]) => (
+          <button class="wallopt" data-wall-pick={id} aria-pressed="false">
+            <img src={`${base}/wallpapers/${id}.webp`} alt={name} loading="lazy" />
+            <b>{name}</b><br /><span class="muted">{sub}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="searchOverlay" role="dialog" aria-label="搜索文章">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">搜索文章</h2><button class="ghost" data-close>关闭</button></div>
+      <p><input id="searchInput" placeholder="输入关键词，如 音乐 / 印尼语 / Agent（Ctrl+K）" /></p>
+      <div id="searchResults" class="muted">输入关键词开始搜索。</div>
+    </div>
+  </div>
+
+  <Player />
+  <script>
+    import '../scripts/site.ts';
+  </script>
+</body>
+</html>
