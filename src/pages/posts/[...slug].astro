@@ -1,24 +1,96 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allPosts, coverUrl, fmtDate, readingStats, related, url } from '../../lib/posts';
+
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
-  return posts.map(post => ({ params: { slug: post.id }, props: { post } }));
+  const posts = await allPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[i + 1] || null, // 更旧的一篇
+      next: posts[i - 1] || null, // 更新的一篇
+      rel: related(post, posts),
+    },
+  }));
 }
-const { post } = Astro.props;
+const { post, prev, next, rel } = Astro.props;
 const { Content, headings } = await render(post);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const stats = readingStats(post);
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
-<BaseLayout title={`${post.data.title} · LOONG 的小站`} description={post.data.description} hero={false}>
-  <article class="card article">
-    <div class="meta"><span class="spell">{post.data.spell}</span><span>{post.data.date.toISOString().slice(0,10)}</span><a href={`${base}/categories/${encodeURIComponent(post.data.category)}/`}>{post.data.category}</a></div>
-    <h1>{post.data.title}</h1>
-    <p class="muted">{post.data.description}</p>
-    {headings.length > 0 && (
-      <nav class="result"><b>目录</b>{headings.map(h => <div><a href={`#${h.slug}`}>{h.text}</a></div>)}</nav>
+<BaseLayout
+  title={`${post.data.title} · LOONG 的小站`}
+  description={post.data.description}
+  ogImage={coverUrl(post)}
+  type="article"
+>
+  <div class="article-shell">
+    <div style="min-width:0">
+      <article class="card article reveal">
+        <div class="acover"><img src={coverUrl(post)} alt="" /></div>
+        <div class="ahead">
+          <div class="meta">
+            <a class="badge" href={url(`/categories/${encodeURIComponent(post.data.category)}/`)}>{post.data.category}</a>
+            {post.data.spell && <span class="spell">{post.data.spell}</span>}
+            <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+            <span>· {stats.count} 字 · 约 {stats.minutes} 分钟</span>
+            {post.data.updated && <span>· 更新于 {fmtDate(post.data.updated)}</span>}
+          </div>
+          <h1>{post.data.title}</h1>
+          <p class="lead">{post.data.description}</p>
+        </div>
+        <div class="abody"><Content /></div>
+        <div class="chips" style="padding:0 44px 22px" id="postTags">
+          {post.data.tags.map((t) => (
+            <a class="chip" href={url(`/tags/${encodeURIComponent(t)}/`)}>#{t}</a>
+          ))}
+        </div>
+        {post.data.note && (
+          <div class="note"><span class="wand">🪄</span><div><b>芙莉莲的小注</b><br />{post.data.note}</div></div>
+        )}
+        <div class="article-actions">
+          <button class="ghost like-btn" data-like={post.id}>♡ 喜欢这篇</button>
+          <button class="ghost" data-share>🔗 分享 / 复制链接</button>
+          <a class="ghost" href={url('/archive/')} style="text-decoration:none">▤ 回到归档</a>
+        </div>
+      </article>
+
+      <nav class="prevnext" aria-label="上一篇下一篇">
+        {prev ? (
+          <a href={url(`/posts/${prev.id}/`)}><span class="dir">← 上一篇（更早）</span><b>{prev.data.title}</b></a>
+        ) : <span></span>}
+        {next && (
+          <a class="next" href={url(`/posts/${next.id}/`)}><span class="dir">下一篇（更新）→</span><b>{next.data.title}</b></a>
+        )}
+      </nav>
+
+      {rel.length > 0 && (
+        <>
+          <div class="section-head"><h2>✦ 相关文章</h2><span class="line"></span></div>
+          <div class="related-grid">
+            {rel.map((p) => (
+              <a class="mini-card reveal" href={url(`/posts/${p.id}/`)}>
+                <img src={coverUrl(p)} alt="" loading="lazy" />
+                <div class="b"><b>{p.data.title}</b><span>{fmtDate(p.data.date)} · {p.data.category}</span></div>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+
+    {toc.length > 0 && (
+      <aside class="panel toc" aria-label="文章目录">
+        <h3>目录</h3>
+        {toc.map((h) => (
+          <a href={`#${h.slug}`} class={h.depth === 3 ? 'lv3' : ''}>{h.text}</a>
+        ))}
+      </aside>
     )}
-    <Content />
-    <div class="chips">{post.data.tags.map((t: string) => <a class="chip" href={`${base}/tags/${encodeURIComponent(t)}/`}>#{t}</a>)}</div>
-    {post.data.note && <div class="note">🪄 芙莉莲的小注：{post.data.note}</div>}
-  </article>
+  </div>
+  <style>
+    @media (max-width: 920px) { #postTags { padding: 0 25px 20px !important; } }
+  </style>
 </BaseLayout>
