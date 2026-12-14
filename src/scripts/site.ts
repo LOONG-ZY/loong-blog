@@ -3,34 +3,47 @@ const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 type Track = { title: string; artist: string; src: string; cover?: string };
 declare global { interface Window { __loongPlayer?: any } }
 
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const fmtTime = (s: number) =>
+  Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+
+/* ---------- 播放器（跨页持久） ---------- */
 function initPlayer() {
   if (window.__loongPlayer) return window.__loongPlayer;
   const audio = document.getElementById('pAudio') as HTMLAudioElement | null;
   if (!audio) return null;
   const state: { list: Track[]; index: number } = { list: [], index: -1 };
-  const title = document.getElementById('pTitle')!;
-  const artist = document.getElementById('pArtist')!;
-  const toggle = document.getElementById('pToggle')!;
-  const seek = document.getElementById('pSeek') as HTMLInputElement;
-  const vol = document.getElementById('pVol') as HTMLInputElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const title = $('pTitle'), artist = $('pArtist'), toggle = $('pToggle'), disc = $('pDisc');
+  const seek = $('pSeek') as HTMLInputElement, vol = $('pVol') as HTMLInputElement;
+  const cur = $('pCur'), dur = $('pDur'), player = $('player');
+
   function playAt(i: number) {
     if (!state.list.length) return;
     state.index = (i + state.list.length) % state.list.length;
     const t = state.list[state.index];
-    audio!.src = t.src; title.textContent = t.title; artist.textContent = t.artist;
+    audio!.src = t.src;
+    title.textContent = t.title;
+    artist.textContent = t.artist;
+    disc.innerHTML = t.cover ? `<img src="${esc(t.cover)}" alt="">` : '♪';
+    document.title = `♪ ${t.title} · LOONG 的小站`;
     audio!.play().catch(() => { artist.textContent = '播放失败，换一首试试'; });
   }
   toggle.addEventListener('click', () => {
-    if (!audio.src) return;
+    if (!audio.src) { location.href = `${BASE}/music/`; return; }
     if (audio.paused) audio.play().catch(() => {}); else audio.pause();
   });
-  document.getElementById('pPrev')?.addEventListener('click', () => playAt(state.index - 1));
-  document.getElementById('pNext')?.addEventListener('click', () => playAt(state.index + 1));
-  audio.addEventListener('play', () => (toggle.textContent = '⏸'));
-  audio.addEventListener('pause', () => (toggle.textContent = '▶'));
+  $('pPrev').addEventListener('click', () => playAt(state.index - 1));
+  $('pNext').addEventListener('click', () => playAt(state.index + 1));
+  audio.addEventListener('play', () => { toggle.textContent = '⏸'; player.classList.add('playing'); });
+  audio.addEventListener('pause', () => { toggle.textContent = '▶'; player.classList.remove('playing'); });
   audio.addEventListener('ended', () => playAt(state.index + 1));
+  audio.addEventListener('loadedmetadata', () => { dur.textContent = fmtTime(audio.duration); });
   audio.addEventListener('timeupdate', () => {
-    if (audio.duration) seek.value = String((audio.currentTime / audio.duration) * 100);
+    cur.textContent = fmtTime(audio.currentTime);
+    if (audio.duration && document.activeElement !== seek)
+      seek.value = String((audio.currentTime / audio.duration) * 100);
   });
   seek.addEventListener('input', () => {
     if (audio.duration) audio.currentTime = (Number(seek.value) / 100) * audio.duration;
@@ -44,91 +57,342 @@ function initPlayer() {
   return window.__loongPlayer;
 }
 
+/* ---------- 天气 / 今日印尼语 ---------- */
 const WORDS: [string, string][] = [
   ['bintang', '星星'], ['senja', '黄昏'], ['pelan-pelan', '慢慢地'], ['terima kasih', '谢谢'],
   ['semangat', '加油'], ['mimpi', '梦'], ['lagu', '歌曲'], ['bahasa', '语言'],
   ['hari ini', '今天'], ['teman', '朋友'], ['indah', '美丽'], ['kopi', '咖啡'],
+  ['pagi', '早晨'], ['malam', '夜晚'], ['hati', '心'], ['jalan', '道路 / 走'],
 ];
-
+const WX: Record<number, string> = {
+  0: '☀️ 晴', 1: '🌤 晴间多云', 2: '⛅ 多云', 3: '☁️ 阴', 45: '🌫 雾', 48: '🌫 雾凇',
+  51: '🌦 毛毛雨', 53: '🌦 小雨', 55: '🌧 雨', 61: '🌧 小雨', 63: '🌧 中雨', 65: '🌧 大雨',
+  71: '🌨 小雪', 73: '🌨 中雪', 75: '❄️ 大雪', 80: '🌦 阵雨', 81: '🌧 阵雨', 82: '⛈ 暴雨',
+  95: '⛈ 雷阵雨', 96: '⛈ 雷阵雨伴冰雹', 99: '⛈ 强雷阵雨',
+};
 async function loadWeather(lat = 31.23, lon = 121.47, label = '上海') {
   const el = document.getElementById('weather');
   if (!el) return;
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`);
+    const r = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`,
+    );
     if (!r.ok) throw new Error('bad');
-    const d = await r.json(); const c = d.current;
-    el.textContent = `${label} · ${c.temperature_2m}°C · 湿度 ${c.relative_humidity_2m}% · 风速 ${c.wind_speed_10m} km/h`;
-  } catch { el.textContent = '天气暂时读不到，稍后再试。'; }
+    const c = (await r.json()).current;
+    el.innerHTML =
+      `<div class="weather-big">${Math.round(c.temperature_2m)}°C <small>${WX[c.weather_code] || ''}</small></div>` +
+      `<div class="muted small">${esc(label)} · 体感 ${Math.round(c.apparent_temperature)}°C · 湿度 ${c.relative_humidity_2m}% · 风速 ${c.wind_speed_10m} km/h</div>`;
+  } catch {
+    el.innerHTML = '<p class="muted" style="margin:0">🌦 天气暂时读不到，稍后再来看看。</p>';
+  }
 }
 
+/* ---------- 外观设置 ---------- */
+function applyThemePref(pref: string) {
+  const root = document.documentElement;
+  root.dataset.themePref = pref;
+  root.dataset.theme =
+    pref === 'auto'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : ''
+      : pref === 'dark' ? 'dark' : '';
+  try { localStorage.setItem('loong-theme', pref); } catch {}
+  markSegs();
+}
+function markSegs() {
+  const root = document.documentElement;
+  document.querySelectorAll('[data-wall-pick]').forEach((b) =>
+    b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.wallPick === root.dataset.wall)));
+  document.querySelectorAll('[data-theme-pref]').forEach((b) =>
+    b.classList.toggle('on', (b as HTMLElement).dataset.themePref === (root.dataset.themePref || 'auto')));
+  document.querySelectorAll('[data-layout-pref]').forEach((b) =>
+    b.classList.toggle('on', (b as HTMLElement).dataset.layoutPref === (root.dataset.layout || 'list')));
+  document.querySelectorAll('[data-motion-pref]').forEach((b) =>
+    b.classList.toggle('on', (b as HTMLElement).dataset.motionPref === (root.dataset.motion === 'reduce' ? 'reduce' : 'full')));
+  document.querySelectorAll('[data-layout-toggle]').forEach((b) =>
+    b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.layoutToggle === (root.dataset.layout || 'list'))));
+  const tb = document.getElementById('themeBtn');
+  if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙';
+}
+
+/* ---------- 搜索 ---------- */
+let indexCache: any[] | null = null;
+function highlight(text: string, q: string) {
+  const i = text.toLowerCase().indexOf(q);
+  if (i < 0) return esc(text);
+  return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+}
+function snippet(body: string, q: string) {
+  const i = body.toLowerCase().indexOf(q);
+  if (i < 0) return '';
+  const s = Math.max(0, i - 36);
+  return `…${highlight(body.slice(s, i + q.length + 56), q)}…`;
+}
+async function runSearch(qRaw: string) {
+  const results = document.getElementById('searchResults');
+  if (!results) return;
+  const q = qRaw.trim().toLowerCase();
+  if (!q) {
+    results.innerHTML = '<div class="empty"><span class="big">🔍</span>输入关键词，翻一翻这本魔导书。</div>';
+    return;
+  }
+  results.innerHTML = '<div class="skeleton" style="height:64px;margin-top:14px"></div><div class="skeleton" style="height:64px;margin-top:12px"></div>';
+  try {
+    if (!indexCache) indexCache = await (await fetch(`${BASE}/search-index.json`)).json();
+    const scored = indexCache!
+      .map((p) => {
+        let score = 0;
+        if (p.title.toLowerCase().includes(q)) score += 5;
+        if (p.tags.join(' ').toLowerCase().includes(q)) score += 3;
+        if (p.category.toLowerCase().includes(q)) score += 2;
+        if (p.description.toLowerCase().includes(q)) score += 2;
+        if ((p.body || '').toLowerCase().includes(q)) score += 1;
+        return { p, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+    if (!scored.length) {
+      results.innerHTML = `<div class="empty"><span class="big">🍃</span>没有找到「${esc(qRaw.trim())}」相关的文章，换个词试试。</div>`;
+      return;
+    }
+    const byCat = new Map<string, any[]>();
+    for (const { p } of scored) byCat.set(p.category, [...(byCat.get(p.category) || []), p]);
+    results.innerHTML = [...byCat.entries()]
+      .map(([cat, items]) =>
+        `<div class="search-group">${esc(cat)} · ${items.length} 篇</div>` +
+        items.map((p) =>
+          `<a class="search-hit" href="${p.url}"><b>${highlight(p.title, q)}</b>` +
+          `<p>${snippet(p.body || '', q) || highlight(p.description, q)}</p>` +
+          `<p class="small">${p.date} · ${p.tags.map((t: string) => `#${esc(t)}`).join(' ')}</p></a>`,
+        ).join(''),
+      ).join('');
+  } catch {
+    results.innerHTML = '<div class="empty"><span class="big">🌧</span>搜索索引加载失败，检查网络后重试。</div>';
+  }
+}
+
+/* ---------- 每页初始化 ---------- */
 function initPage() {
   initPlayer();
   const root = document.documentElement;
-  const markWall = () => document.querySelectorAll('[data-wall-pick]').forEach(b =>
-    b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.wallPick === root.dataset.wall)));
-  markWall();
-  document.querySelectorAll('[data-wall-pick]').forEach(b => b.addEventListener('click', () => {
-    const id = (b as HTMLElement).dataset.wallPick!;
-    root.dataset.wall = id;
-    try { localStorage.setItem('loong-wall', id); } catch {}
-    markWall();
-    document.getElementById('wallOverlay')?.classList.remove('open');
-  }));
+  markSegs();
+
   const open = (id: string) => document.getElementById(id)?.classList.add('open');
-  document.getElementById('wallBtn')?.addEventListener('click', () => open('wallOverlay'));
-  document.getElementById('wallBtn2')?.addEventListener('click', () => open('wallOverlay'));
-  document.getElementById('searchBtn')?.addEventListener('click', () => open('searchOverlay'));
-  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () =>
-    b.closest('.overlay')?.classList.remove('open')));
-  document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => {
-    if (e.target === o) o.classList.remove('open');
-  }));
-  document.getElementById('themeBtn')?.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? '' : 'dark';
-    try { localStorage.setItem('loong-theme', root.dataset.theme); } catch {}
+  const closeAll = () => {
+    document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
+    document.getElementById('drawer')?.classList.remove('open');
+  };
+  const bind = (id: string, fn: () => void) => {
+    const el = document.getElementById(id);
+    if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', fn); }
+  };
+  bind('wallBtn', () => open('wallOverlay'));
+  bind('wallBtn2', () => open('wallOverlay'));
+  bind('drawerWall', () => { closeAll(); open('wallOverlay'); });
+  const openSearch = () => {
+    open('searchOverlay');
+    setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
+  };
+  bind('searchBtn', openSearch);
+  bind('drawerSearch', () => { closeAll(); openSearch(); });
+  bind('themeBtn', () => applyThemePref(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+  bind('menuBtn', () => document.getElementById('drawer')?.classList.add('open'));
+  document.querySelectorAll('[data-drawer-close]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', closeAll); }
+  });
+  document.querySelectorAll('[data-close]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', closeAll); }
+  });
+  document.querySelectorAll('.overlay').forEach((o) => {
+    const el = o as HTMLElement;
+    if (!el.dataset.bound) {
+      el.dataset.bound = '1';
+      el.addEventListener('click', (e) => { if (e.target === o) closeAll(); });
+    }
   });
 
-  // 搜索
+  document.querySelectorAll('[data-wall-pick]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => {
+      root.dataset.wall = el.dataset.wallPick!;
+      try { localStorage.setItem('loong-wall', root.dataset.wall); } catch {}
+      const line = document.getElementById('wallLine');
+      if (line && el.dataset.line) line.textContent = el.dataset.line;
+      markSegs();
+    });
+  });
+  document.querySelectorAll('[data-theme-pref]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', () => applyThemePref(el.dataset.themePref!)); }
+  });
+  const setLayout = (v: string) => {
+    root.dataset.layout = v;
+    try { localStorage.setItem('loong-layout', v); } catch {}
+    markSegs();
+  };
+  document.querySelectorAll('[data-layout-pref]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', () => setLayout(el.dataset.layoutPref!)); }
+  });
+  document.querySelectorAll('[data-layout-toggle]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', () => setLayout(el.dataset.layoutToggle!)); }
+  });
+  document.querySelectorAll('[data-motion-pref]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => {
+      const v = el.dataset.motionPref!;
+      if (v === 'reduce') root.dataset.motion = 'reduce'; else delete root.dataset.motion;
+      try { localStorage.setItem('loong-motion', v); } catch {}
+      markSegs();
+      if (v === 'reduce') document.querySelectorAll('.reveal').forEach((r) => r.classList.add('in'));
+    });
+  });
+
+  // 搜索输入 + 键盘选择
   const input = document.getElementById('searchInput') as HTMLInputElement | null;
-  const results = document.getElementById('searchResults');
-  let indexCache: any[] | null = null;
-  input?.addEventListener('input', async () => {
-    const q = input.value.trim().toLowerCase();
-    if (!q || !results) return;
-    try {
-      if (!indexCache) indexCache = await (await fetch(`${BASE}/search-index.json`)).json();
-      const hits = indexCache!.filter(p => (p.title + p.description + p.category + p.tags.join(' ')).toLowerCase().includes(q));
-      results.innerHTML = hits.length
-        ? hits.map(p => `<p><a href="${p.url}"><b>${p.title}</b></a><br><span class="muted">${p.description}</span></p>`).join('')
-        : '没有找到相关文章。';
-    } catch { if (results) results.textContent = '搜索索引加载失败，稍后再试。'; }
-  });
+  if (input && !input.dataset.bound) {
+    input.dataset.bound = '1';
+    let timer: any;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => runSearch(input.value), 160);
+    });
+    input.addEventListener('keydown', (e) => {
+      const hits = [...document.querySelectorAll<HTMLElement>('.search-hit')];
+      if (!hits.length) return;
+      const cur = hits.findIndex((h) => h.classList.contains('sel'));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const next = e.key === 'ArrowDown'
+          ? Math.min(hits.length - 1, cur + 1)
+          : Math.max(0, cur - 1);
+        hits.forEach((h, i) => h.classList.toggle('sel', i === next));
+        hits[next]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && cur >= 0) {
+        location.href = (hits[cur] as HTMLAnchorElement).href;
+      }
+    });
+  }
 
+  // 天气与今日词
   loadWeather();
-  document.getElementById('weatherLoc')?.addEventListener('click', () => {
+  bind('weatherLoc', () => {
     navigator.geolocation?.getCurrentPosition(
-      pos => loadWeather(pos.coords.latitude, pos.coords.longitude, '你附近'),
-      () => { const el = document.getElementById('weather'); if (el) el.textContent = '定位失败，继续显示上海天气。'; loadWeather(); },
+      (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, '你附近'),
+      () => loadWeather(),
     );
   });
-
   const day = Math.floor(Date.now() / 86400000) % WORDS.length;
   const [w, mean] = WORDS[day];
-  const wEl = document.getElementById('dailyWord'); if (wEl) wEl.textContent = w;
-  document.getElementById('dailyFlip')?.addEventListener('click', () => {
-    const m = document.getElementById('dailyMean'); if (m) m.textContent = mean;
+  const wEl = document.getElementById('dailyWord');
+  if (wEl) wEl.textContent = w;
+  const meanEl = document.getElementById('dailyMean');
+  if (meanEl) meanEl.textContent = '先猜一猜，再翻开看看';
+  bind('dailyFlip', () => { if (meanEl) meanEl.textContent = mean; });
+  bind('dailySpeak', () => {
+    const u = new SpeechSynthesisUtterance(w);
+    u.lang = 'id-ID';
+    speechSynthesis.speak(u);
   });
-  document.getElementById('dailySpeak')?.addEventListener('click', () => {
-    const u = new SpeechSynthesisUtterance(w); u.lang = 'id-ID'; speechSynthesis.speak(u);
+  const runDays = document.getElementById('runDays');
+  if (runDays) runDays.textContent = String(Math.max(1, Math.floor((Date.now() - new Date('2026-12-14').getTime()) / 86400000) + 1));
+
+  // 入场动画
+  const reveals = document.querySelectorAll('.reveal:not(.in)');
+  if (root.dataset.motion === 'reduce' || !('IntersectionObserver' in window)) {
+    reveals.forEach((r) => r.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      }),
+      { threshold: 0.08 },
+    );
+    reveals.forEach((r) => io.observe(r));
+  }
+
+  // TOC 高亮
+  const tocLinks = [...document.querySelectorAll<HTMLElement>('.toc a')];
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    const map = new Map(tocLinks.map((a) => [a.getAttribute('href')?.slice(1), a]));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((en) => {
+        if (en.isIntersecting) {
+          tocLinks.forEach((a) => a.classList.remove('active'));
+          map.get(en.target.id)?.classList.add('active');
+        }
+      }),
+      { rootMargin: '-90px 0px -65% 0px' },
+    );
+    document.querySelectorAll('.abody h2[id], .abody h3[id]').forEach((h) => io.observe(h));
+  }
+
+  // 文章喜欢 / 分享
+  document.querySelectorAll<HTMLElement>('[data-like]').forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    const key = `loong-like-${btn.dataset.like}`;
+    const paint = () => {
+      const liked = (() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } })();
+      btn.classList.toggle('liked', liked);
+      btn.textContent = liked ? '♥ 已喜欢' : '♡ 喜欢这篇';
+    };
+    paint();
+    btn.addEventListener('click', () => {
+      try {
+        if (localStorage.getItem(key) === '1') localStorage.removeItem(key);
+        else localStorage.setItem(key, '1');
+      } catch {}
+      paint();
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-share]').forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const url = location.href;
+      try {
+        if (navigator.share) await navigator.share({ title: document.title, url });
+        else { await navigator.clipboard.writeText(url); btn.textContent = '✓ 链接已复制'; }
+      } catch {}
+      setTimeout(() => (btn.textContent = '🔗 分享 / 复制链接'), 2200);
+    });
   });
 }
 
-document.addEventListener('keydown', e => {
+/* 全局：快捷键、进度条、回到顶部 */
+document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     document.getElementById('searchOverlay')?.classList.add('open');
-    (document.getElementById('searchInput') as HTMLInputElement | null)?.focus();
+    setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
   }
-  if (e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
+    document.getElementById('drawer')?.classList.remove('open');
+    document.getElementById('lightbox')?.classList.remove('open');
+  }
+});
+let ticking = false;
+document.addEventListener('scroll', () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const bar = document.getElementById('progress');
+    if (bar) bar.style.width = max > 0 ? `${(h.scrollTop / max) * 100}%` : '0';
+    document.getElementById('toTop')?.classList.toggle('show', h.scrollTop > 700);
+    ticking = false;
+  });
+}, { passive: true });
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).id === 'toTop') window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 document.addEventListener('astro:page-load', initPage);
