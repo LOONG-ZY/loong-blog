@@ -194,7 +194,6 @@ function initPage() {
     if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', fn); }
   };
   bind('wallBtn', () => open('wallOverlay'));
-  bind('wallBtn2', () => open('wallOverlay'));
   bind('drawerWall', () => { closeAll(); open('wallOverlay'); });
   const openSearch = () => {
     open('searchOverlay');
@@ -325,6 +324,36 @@ function initPage() {
     });
   }
 
+  document.querySelectorAll<HTMLElement>('[data-search-tag]').forEach((b) => {
+    if (b.dataset.bound) return;
+    b.dataset.bound = '1';
+    b.addEventListener('click', () => {
+      const inp = document.getElementById('searchInput') as HTMLInputElement | null;
+      if (inp) { inp.value = b.dataset.searchTag || ''; inp.dispatchEvent(new Event('input')); inp.focus(); }
+    });
+  });
+  // 沉浸阅读：隐藏侧栏/顶栏/播放器，Esc 退出
+  document.querySelectorAll<HTMLElement>('[data-immersive]').forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('immersive');
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? '🌌 退出沉浸（Esc）' : '🌌 沉浸阅读';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  // 复制个人名片
+  document.querySelectorAll<HTMLElement>('[data-copy-card]').forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const card = '✦ LOONG 的小站 · 慢慢收集，认真生活\nAI Agent / 音乐 / 印尼语 / 实用工具\nhttps://loong-zy.github.io/loong-blog/';
+      try { await navigator.clipboard.writeText(card); btn.textContent = '✓ 名片已复制'; } catch { btn.textContent = '复制失败'; }
+      setTimeout(() => (btn.textContent = '复制名片'), 2200);
+    });
+  });
+
   // 天气与今日词（天气请求延到空闲，避免与换页首帧/跃迁落地抢主线程与网络）
   const idle = (fn: () => void) => {
     const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => void) | undefined;
@@ -422,7 +451,13 @@ document.addEventListener('keydown', (e) => {
     document.getElementById('searchOverlay')?.classList.add('open');
     setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
   }
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test((e.target as HTMLElement)?.tagName || '')) {
+    e.preventDefault();
+    document.getElementById('searchOverlay')?.classList.add('open');
+    setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
+  }
   if (e.key === 'Escape') {
+    document.body.classList.remove('immersive');
     document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
     document.getElementById('drawer')?.classList.remove('open');
     document.getElementById('lightbox')?.classList.remove('open');
@@ -520,30 +555,11 @@ function initExtras() {
       root.dataset.stars = el.dataset.starsPref!;
       try { localStorage.setItem('loong-stars', root.dataset.stars); } catch {}
       markSegs();
-      const heroCanvas = document.querySelector<HTMLCanvasElement>('[data-hero-stars]');
-      if (heroCanvas) heroCanvas.style.display = root.dataset.stars === 'off' ? 'none' : '';
     });
   });
 
-  // 首页 Hero 动态星空层（按需加载星空引擎）
-  const heroCanvas = document.querySelector<HTMLCanvasElement>('[data-hero-stars]');
-  if (heroCanvas && !heroCanvas.dataset.bound) {
-    import('./stars').then((m) => m.initHeroStars(heroCanvas)).catch(() => {});
-  }
 
-  // 随机壁纸 / 随机文章
-  const wallIds = ['desk', 'forest', 'sakura', 'sea', 'cyber'];
-  const randomWall = () => {
-    const others = wallIds.filter((w) => w !== root.dataset.wall);
-    const pick = others[Math.floor(Math.random() * others.length)];
-    root.dataset.wall = pick;
-    try { localStorage.setItem('loong-wall', pick); } catch {}
-    markSegs();
-  };
-  ['randomWall'].forEach((id) => {
-    const el = document.getElementById(id) as HTMLElement | null;
-    if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', randomWall); }
-  });
+  // 随机文章
   const randomPost = () => {
     try {
       const urls: string[] = JSON.parse(document.getElementById('postUrls')?.textContent || '[]');
@@ -566,6 +582,43 @@ function initExtras() {
     if (btn && !btn.dataset.bound) {
       btn.dataset.bound = '1';
       btn.addEventListener('click', () => { qi = (qi + 1) % QUOTES.length; paint(); });
+    }
+  }
+
+  // 光标星尘：细腻粒子拖尾（精细指针 + 非减少动效 + 星空未关闭时）
+  const dust = document.getElementById('cursorDust') as HTMLCanvasElement | null;
+  if (dust && !dust.dataset.bound && !reduced && root.dataset.stars !== 'off'
+      && window.matchMedia('(pointer: fine)').matches) {
+    dust.dataset.bound = '1';
+    const ctx = dust.getContext('2d')!;
+    let W = 0, H = 0, raf = 0;
+    const resize = () => { W = dust.width = innerWidth; H = dust.height = innerHeight; };
+    resize(); addEventListener('resize', resize);
+    type P = { x: number; y: number; vx: number; vy: number; life: number; r: number; hue: number };
+    const parts: P[] = [];
+    let last = 0;
+    addEventListener('pointermove', (e) => {
+      const now = performance.now();
+      if (now - last < 28 || parts.length > 70) return;
+      last = now;
+      parts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * .5, vy: -.35 - Math.random() * .5,
+        life: 1, r: .8 + Math.random() * 1.8, hue: 42 + Math.random() * 160 });
+      if (!raf) raf = requestAnimationFrame(tickDust);
+    }, { passive: true });
+    function tickDust() {
+      raf = 0;
+      ctx.clearRect(0, 0, W, H);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const q = parts[i];
+        q.x += q.vx; q.y += q.vy; q.vy -= .008; q.life -= .022;
+        if (q.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r * q.life, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${q.hue} 90% 72% / ${q.life * .8})`;
+        ctx.fill();
+      }
+      if (parts.length) raf = requestAnimationFrame(tickDust);
+      else ctx.clearRect(0, 0, W, H);
     }
   }
 
