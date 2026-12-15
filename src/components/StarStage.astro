@@ -1,7 +1,7 @@
 ---
 import { buildStarNodes } from '../lib/starnodes';
 import { allPosts, taxonomy, url } from '../lib/posts';
-import { SITE, TYPEWRITER } from '../data/site';
+import { TYPEWRITER } from '../data/site';
 
 interface Props { variant?: 'home' | 'full' }
 const { variant = 'full' } = Astro.props;
@@ -14,12 +14,11 @@ const home = variant === 'home';
 {home && (
   <div class="galaxy-head">
     <div class="galaxy-head-main">
-      <span class="eyebrow">✦ LOONG'S GRIMOIRE · 星图导航</span>
-      <h1>{SITE.name}</h1>
-      <p class="tagline"><span id="typewriter" data-lines={JSON.stringify(TYPEWRITER)}>{TYPEWRITER[0]}</span><span class="caret" aria-hidden="true">▍</span></p>
+      <span class="eyebrow">✦ 星图导航</span>
+      <h1 class="tagline"><span id="typewriter" data-lines={JSON.stringify(TYPEWRITER)}>{TYPEWRITER[0]}</span><span class="caret" aria-hidden="true">▍</span></h1>
     </div>
     <div class="galaxy-head-side">
-      <p class="galaxy-head-sub">{beaconCount} 颗行星是板块，{posts.length} 篇文章连成 {cats.length} 个星座——在下面的银河面板里点一颗，跃迁过去。</p>
+      <p class="galaxy-head-sub">{beaconCount} 颗行星是板块 · {posts.length} 篇文章连成 {cats.length} 个星座，点一颗跃迁过去</p>
       <div class="galaxy-head-actions">
         <a class="btn primary" href="#home-content">看文章 ↓</a>
         <button class="btn tonal" id="randomPost" type="button">✦ 随机一颗星</button>
