@@ -531,6 +531,17 @@ export function initStarMap(root: HTMLElement) {
     const aMeta = smooth(0.85, 1.2, z);
     const aDesc = smooth(1.5, 2.0, z);
 
+    // 标签占位表：星座名先占，节点标签按优先级避让，避免互相遮挡成一团
+    const labelRects: { x: number; y: number; w: number; h: number }[] = [];
+    const labelHits = (x: number, y: number, w: number, h: number) =>
+      labelRects.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+    // 覆盖层区域（顶栏/底栏/左上标题区）内的标签淡出，UI 与星名不打架
+    const overlayFade = (x: number, y: number) => {
+      if (y < 68 || y > H - 58) return 0.18;
+      if (root.dataset.variant === 'home' && x < Math.min(470, W * 0.52) && y < 330) return 0.3;
+      return 1;
+    };
+
     // 星座连线与名
     for (const con of constellations) {
       if (con.stars.length > 1) {
@@ -549,8 +560,13 @@ export function initStarMap(root: HTMLElement) {
         const size = Math.round(13 + aGalaxy * 9);
         ctx.font = `700 ${size}px "Noto Sans SC",sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillStyle = `rgba(220,232,255,${(0.85 * alpha).toFixed(3)})`;
-        ctx.fillText(`✦ ${con.name}座`, c.x, c.y);
+        const conLabel = `✦ ${con.name}座`;
+        const conW = ctx.measureText(conLabel).width;
+        labelRects.push({ x: c.x - conW / 2 - 4, y: c.y - size, w: conW + 8, h: size + 8 });
+        ctx.lineWidth = 3; ctx.strokeStyle = `rgba(4,8,20,${(0.55 * alpha).toFixed(3)})`;
+        ctx.strokeText(conLabel, c.x, c.y);
+        ctx.fillStyle = `rgba(220,232,255,${(0.85 * alpha * overlayFade(c.x, c.y)).toFixed(3)})`;
+        ctx.fillText(conLabel, c.x, c.y);
       }
     }
 
@@ -588,6 +604,7 @@ export function initStarMap(root: HTMLElement) {
     }
 
     // 内容星与行星信标
+    const labelJobs: { n: Placed; x: number; y: number; r: number; alpha: number; hot: boolean }[] = [];
     ctx.textAlign = 'center';
     for (const n of nodes) {
       const p = project(n.x, n.y);
@@ -630,27 +647,42 @@ export function initStarMap(root: HTMLElement) {
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(p.x, p.y, r * 2 + t * 48, 0, Math.PI * 2); ctx.stroke();
       }
-      // 标签（语义缩放显隐，宽度缓存）
+      // 标签先收集，循环后按优先级（悬停/选中 > 行星 > 文章 > 短札）统一绘制并避让
       const labelAlpha = n.kind === 'beacon' ? 1 : n.kind === 'post' ? Math.max(aPost, isHot ? 1 : 0) : (isHot ? 1 : aDesc * 0.9);
       if (labelAlpha > 0.04) {
-        const font = n.kind === 'beacon' ? '700 13.5px "Noto Sans SC",sans-serif' : '600 12.5px "Noto Sans SC",sans-serif';
-        ctx.font = font;
-        if (!n.labelW) n.labelW = ctx.measureText(n.label).width;
-        const ly = p.y + r + 9;
-        ctx.fillStyle = `rgba(4,8,20,${(0.52 * labelAlpha).toFixed(3)})`;
-        ctx.fillRect(p.x - n.labelW / 2 - 6, ly - 4, n.labelW + 12, 20);
-        ctx.fillStyle = isHot ? '#ffffff' : `rgba(235,242,255,${(0.94 * labelAlpha).toFixed(3)})`;
-        ctx.fillText(n.label, p.x, ly + 11);
-        if (n.kind === 'post' && aMeta > 0.04) {
-          ctx.font = '500 11px "Noto Sans SC",sans-serif';
-          ctx.fillStyle = `rgba(190,210,245,${(0.85 * aMeta).toFixed(3)})`;
-          ctx.fillText(`${n.category}${n.date ? ` · ${n.date}` : ''}`, p.x, ly + 29);
-        }
-        if (n.kind !== 'note' && aDesc > 0.04) {
-          ctx.font = '400 11.5px "Noto Sans SC",sans-serif';
-          ctx.fillStyle = `rgba(215,228,255,${(0.88 * aDesc).toFixed(3)})`;
-          n.descLines.forEach((line, i) => ctx.fillText(line, p.x, ly + 47 + i * 17));
-        }
+        labelJobs.push({ n, x: p.x, y: p.y, r, alpha: labelAlpha * overlayFade(p.x, p.y + r + 14), hot: isHot });
+      }
+    }
+    labelJobs.sort((a, b) =>
+      (Number(b.hot) - Number(a.hot)) ||
+      ({ beacon: 0, post: 1, note: 2 }[a.n.kind] - { beacon: 0, post: 1, note: 2 }[b.n.kind]));
+    for (const job of labelJobs) {
+      const { n } = job;
+      ctx.font = n.kind === 'beacon' ? '700 13.5px "Noto Sans SC",sans-serif' : '600 12.5px "Noto Sans SC",sans-serif';
+      if (!n.labelW) n.labelW = ctx.measureText(n.label).width;
+      const ly = job.y + job.r + 9;
+      const extraH = (n.kind === 'post' && aMeta > 0.04 ? 18 : 0) + (n.kind !== 'note' && aDesc > 0.04 ? n.descLines.length * 17 : 0);
+      const rect = { x: job.x - n.labelW / 2 - 7, y: ly - 5, w: n.labelW + 14, h: 22 + extraH };
+      if (!job.hot && labelHits(rect.x, rect.y, rect.w, rect.h)) continue; // 撞了就让位，放大/悬停再看
+      labelRects.push(rect);
+      ctx.fillStyle = `rgba(4,8,20,${(0.46 * job.alpha).toFixed(3)})`;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(rect.x, rect.y, rect.w, 22, 11);
+      else ctx.rect(rect.x, rect.y, rect.w, 22);
+      ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = `rgba(4,8,20,${(0.5 * job.alpha).toFixed(3)})`;
+      ctx.strokeText(n.label, job.x, ly + 11);
+      ctx.fillStyle = job.hot ? '#ffffff' : `rgba(235,242,255,${(0.94 * job.alpha).toFixed(3)})`;
+      ctx.fillText(n.label, job.x, ly + 11);
+      if (n.kind === 'post' && aMeta > 0.04) {
+        ctx.font = '500 11px "Noto Sans SC",sans-serif';
+        ctx.fillStyle = `rgba(190,210,245,${(0.85 * aMeta * job.alpha).toFixed(3)})`;
+        ctx.fillText(`${n.category}${n.date ? ` · ${n.date}` : ''}`, job.x, ly + 29);
+      }
+      if (n.kind !== 'note' && aDesc > 0.04) {
+        ctx.font = '400 11.5px "Noto Sans SC",sans-serif';
+        ctx.fillStyle = `rgba(215,228,255,${(0.88 * aDesc * job.alpha).toFixed(3)})`;
+        n.descLines.forEach((line, i) => ctx.fillText(line, job.x, ly + 47 + i * 17));
       }
     }
 
@@ -727,10 +759,9 @@ export function initStarMap(root: HTMLElement) {
     const tier = z < 0.42 ? '银河层' : z < 0.9 ? '星座层' : z < 1.55 ? '文章层' : '摘要层';
     const qLabel = ['流畅', '均衡', '省电', '极简'][quality];
     hud.innerHTML =
-      `<span>🔭 ×${z.toFixed(2)} · ${tier}</span>` +
-      `<span>赤经 ${ra.toFixed(2)}h · 赤纬 ${dec >= 0 ? '+' : ''}${dec.toFixed(1)}°</span>` +
-      `<span>${focus ? `✦ ${escapeHtml(focus.title)}` : near && near.d < 640 ? `当前星域 · ${near.name}座` : '银河漫游中'}</span>` +
-      `<span>${bgCount.toLocaleString()} 颗背景星 · ${Math.round(fpsEma)} fps · ${qLabel}</span>`;
+      `<span>🔭 ×${z.toFixed(2)} ${tier}</span><i></i>` +
+      `<span>${focus ? `✦ ${escapeHtml(focus.title)}` : near && near.d < 640 ? `${near.name}座星域` : '银河漫游中'}</span>`;
+    hud.title = `赤经 ${ra.toFixed(2)}h · 赤纬 ${dec >= 0 ? '+' : ''}${dec.toFixed(1)}° · ${bgCount.toLocaleString()} 颗背景星 · ${Math.round(fpsEma)} fps · ${qLabel}`;
     drawMinimap();
   }
   const MM_X = 1300, MM_Y = 980;
@@ -1163,6 +1194,20 @@ export function initStarMap(root: HTMLElement) {
       if (reduced) draw(performance.now());
     }, { signal });
   }
+
+  /* 设置小面板：次要控件收纳，点外/Esc 关闭 */
+  const setToggle = root.querySelector<HTMLElement>('[data-star-settings-toggle]');
+  const setPanel = root.querySelector<HTMLElement>('[data-star-settings]');
+  const setSettings = (open: boolean) => {
+    if (!setPanel || !setToggle) return;
+    setPanel.hidden = !open;
+    setToggle.setAttribute('aria-expanded', String(open));
+  };
+  setToggle?.addEventListener('click', (e) => { e.stopPropagation(); setSettings(setPanel?.hidden ?? true); }, { signal });
+  root.addEventListener('pointerdown', (e) => {
+    if (setPanel && !setPanel.hidden && !(e.target as HTMLElement).closest('.star-settings,.star-dock')) setSettings(false);
+  }, { signal });
+  root.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSettings(false); }, { signal });
 
   /* ---------- 望远镜搜索 ---------- */
   function searchNodes(q: string): Placed[] {
