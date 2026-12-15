@@ -35,7 +35,8 @@ export const fmtDate = (d: Date) =>
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 export async function allPosts(): Promise<Post[]> {
-  return (await getCollection('posts')).sort(
+  // 草稿（draft: true）在生产构建中不发布（借鉴 AstroPaper）
+  return (await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
 }
