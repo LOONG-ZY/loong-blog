@@ -1155,3 +1155,47 @@ body.immersive{padding-bottom:40px}
 @media (prefers-reduced-motion:reduce){.aurora,.brand em,.galaxy-head h1{animation:none}#cursorDust{display:none}}
 html[data-motion="reduce"] .aurora,html[data-motion="reduce"] .brand em,html[data-motion="reduce"] .galaxy-head h1{animation:none}
 html[data-motion="reduce"] #cursorDust{display:none}
+
+/* ===== v10：首页星图下方衔接区重排（用户截图） =====
+   问题：main 上叠银河面板 -58px，星签卡压住面板下缘与行星标签；
+   左栏不上叠，两栏顶部错位（左低右高）；星签卡过高过大、
+   标题断行生硬、短札列比例失衡。
+   修法：彻底取消上叠，面板与内容留正常间距，左右栏顶部同线；
+   星签卡瘦身，标题/摘要/按钮/短札节奏收紧。 */
+/* 1) 取消上叠：layout 正常间距，main 不再负边距 */
+.wrap:has(>.star-stage.star-home) .layout{margin-top:26px}
+.wrap:has(>.star-stage.star-home) .layout>main{margin-top:0}
+/* 面板下缘渐隐收薄收淡，不再洗掉底部行星标签 */
+.star-stage.star-home::after{height:64px;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 26%,transparent))}
+/* 2) 星签卡瘦身：内边距/列比/间距收紧，整卡与左栏个人卡同量级 */
+.daily-pick{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:20px;
+  padding:22px 24px;border-radius:26px;align-items:stretch}
+.daily-pick-main{display:flex;flex-direction:column;min-width:0}
+.daily-pick-title{font-size:clamp(21px,2.5vw,27px);line-height:1.38;
+  margin:8px 0 7px;max-width:19em;text-wrap:balance}
+.daily-pick-main p{font-size:14.5px;line-height:1.75;margin:0 0 15px;max-width:34em}
+.daily-pick-main .row{margin-top:auto;display:flex;gap:9px;flex-wrap:wrap}
+.daily-pick-main .btn{padding:9px 19px;min-height:42px;font-size:14px}
+/* 3) 最新短札：标题与小卡收紧，正文限两行，列高与左侧平衡 */
+.daily-notes{gap:8px;min-width:0}
+.daily-notes b{font-size:15px;line-height:1.4}
+.daily-notes a{padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.6}
+.daily-notes a .dn-mood{display:block;font-size:12px;font-weight:800;
+  color:var(--primary);margin-bottom:1px}
+.daily-notes a .dn-text{display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+/* 星签卡与下一区块间距统一 */
+.daily-pick+.section-head{margin-top:36px}
+/* 平板（单列布局，侧栏在内容下方）：间距略收，星签仍双列 */
+@media(max-width:920px){
+  .wrap:has(>.star-stage.star-home) .layout{margin-top:22px}
+}
+/* 移动端：星签单列，标题/内边距再收，短札整宽排列 */
+@media(max-width:760px){
+  .wrap:has(>.star-stage.star-home) .layout{margin-top:18px}
+  .daily-pick{grid-template-columns:1fr;gap:16px;padding:19px 18px;border-radius:22px}
+  .daily-pick-title{font-size:21px;max-width:none}
+  .daily-pick-main p{margin-bottom:13px}
+  .daily-pick+.section-head{margin-top:30px}
+}
