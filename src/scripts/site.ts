@@ -116,6 +116,8 @@ function markSegs() {
     b.classList.toggle('on', (b as HTMLElement).dataset.widthPref === (root.dataset.width || 'normal')));
   document.querySelectorAll('[data-font-pref]').forEach((b) =>
     b.classList.toggle('on', (b as HTMLElement).dataset.fontPref === (root.dataset.fontsize || 'normal')));
+  document.querySelectorAll('[data-stars-pref]').forEach((b) =>
+    b.classList.toggle('on', (b as HTMLElement).dataset.starsPref === (root.dataset.stars || 'standard')));
   const tb = document.getElementById('themeBtn');
   if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙';
 }
@@ -467,6 +469,26 @@ function initExtras() {
       markSegs();
     });
   });
+
+  // 星空特效开关（首页星空层 + 星图密度，刷新后完全生效）
+  document.querySelectorAll('[data-stars-pref]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => {
+      root.dataset.stars = el.dataset.starsPref!;
+      try { localStorage.setItem('loong-stars', root.dataset.stars); } catch {}
+      markSegs();
+      const heroCanvas = document.querySelector<HTMLCanvasElement>('[data-hero-stars]');
+      if (heroCanvas) heroCanvas.style.display = root.dataset.stars === 'off' ? 'none' : '';
+    });
+  });
+
+  // 首页 Hero 动态星空层（按需加载星空引擎）
+  const heroCanvas = document.querySelector<HTMLCanvasElement>('[data-hero-stars]');
+  if (heroCanvas && !heroCanvas.dataset.bound) {
+    import('./stars').then((m) => m.initHeroStars(heroCanvas)).catch(() => {});
+  }
 
   // 随机壁纸 / 随机文章
   const wallIds = ['desk', 'forest', 'sakura', 'sea', 'cyber'];
