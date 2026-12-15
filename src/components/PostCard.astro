@@ -5,7 +5,7 @@ const stats = readingStats(post);
 ---
 <article class={`postcard reveal ${variant}`}>
   <a class="cover" href={url(`/posts/${post.id}/`)} aria-label={post.data.title}>
-    <img src={coverUrl(post)} alt="" loading="lazy" />
+    <img src={coverUrl(post)} alt="" loading="lazy" decoding="async" />
     {post.data.pinned && <span class="pin">📌 置顶</span>}
   </a>
   <div class="body">
