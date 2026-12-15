@@ -1199,3 +1199,32 @@ html[data-motion="reduce"] #cursorDust{display:none}
   .daily-pick-main p{margin-bottom:13px}
   .daily-pick+.section-head{margin-top:30px}
 }
+
+/* ===== v11：首页页眉重做（用户截图：横批重复站名、占高、空） =====
+   顶栏已有品牌，页眉不再喊站名；改为一条紧凑引导带：
+   左「星图导航」小眉题 + 打字机短句，右一行玩法说明 + 小按钮，
+   玻璃细带收束左右，银河面板更早进入视口。 */
+.galaxy-head{align-items:center;gap:14px 26px;margin:16px 2px 12px;
+  padding:13px 18px;border-radius:22px;
+  background:color-mix(in srgb,var(--surface) 68%,transparent);
+  border:1px solid var(--outline-soft);box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3)}
+.galaxy-head-main{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}
+.galaxy-head .eyebrow{font-size:11.5px;letter-spacing:.2em;white-space:nowrap}
+.galaxy-head h1.tagline{font-size:clamp(19px,2.3vw,24px);line-height:1.35;margin:0;
+  font-weight:900;letter-spacing:.01em;color:var(--on)}
+.galaxy-head .caret{color:var(--primary);font-size:.82em;margin-left:2px}
+.galaxy-head-side{display:flex;align-items:center;gap:16px;max-width:none;padding:0;margin-left:auto}
+.galaxy-head-sub{margin:0;font-size:13px;line-height:1.6;white-space:nowrap}
+.galaxy-head-actions{flex-wrap:nowrap;gap:8px}
+.galaxy-head-actions .btn{padding:7px 16px;min-height:38px;font-size:13.5px;white-space:nowrap}
+@media(max-width:1020px){
+  .galaxy-head-sub{display:none}
+}
+@media(max-width:720px){
+  .galaxy-head{margin:12px 0 10px;padding:11px 14px;border-radius:18px;gap:10px 14px}
+  .galaxy-head-main{gap:9px}
+  .galaxy-head h1.tagline{font-size:17.5px}
+  .galaxy-head-side{margin-left:0}
+  .galaxy-head-actions .btn{padding:6px 14px;min-height:36px;font-size:13px}
+}
