@@ -1,22 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
+import StarStage from '../components/StarStage.astro';
 import { allPosts, taxonomy, url } from '../lib/posts';
 const posts = await allPosts();
 const pinned = posts.filter((p) => p.data.pinned);
 const latest = posts.filter((p) => !p.data.pinned);
 const { cats } = taxonomy(posts);
-// 首页星座预览：分类是星座，点一颗飞进星图对应星域
-const CAT_COLORS = ['#ffd98a', '#8affc1', '#ffb7d5', '#8ad8ff', '#c4a6ff', '#ffa07a'];
-const constellation = cats.map(([c, n], i) => {
-  const a = (i / Math.max(1, cats.length)) * Math.PI * 2 - Math.PI / 2;
-  return { c, n, x: 50 + Math.cos(a) * 38, y: 50 + Math.sin(a) * 34, color: CAT_COLORS[i % CAT_COLORS.length] };
-});
 const CAT_ICON: Record<string, string> = {
   '日常随笔': '☾', 'AI 探索': '✦', '语言学习': '🪄', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
 };
 ---
-<BaseLayout hero>
+<BaseLayout>
+  <StarStage slot="bleed" variant="home" />
+  <div id="home-content" class="home-content-anchor"></div>
   <div class="panel reveal" style="display:flex;gap:16px;align-items:center">
     <span style="font-size:34px">✨</span>
     <div>
@@ -65,20 +62,6 @@ const CAT_ICON: Record<string, string> = {
     }
     document.addEventListener('astro:page-load', initLoadMore);
   </script>
-
-  <div class="section-head reveal"><h2>✦ 星辰探索</h2><span class="line"></span><a href={url('/stars/')}>进入全屏星图 →</a></div>
-  <div class="constellation-preview reveal">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points={constellation.map((s) => `${s.x},${s.y}`).join(' ') + (constellation[0] ? ` ${constellation[0].x},${constellation[0].y}` : '')} />
-    </svg>
-    {constellation.map((s) => (
-      <a class="cp-star" href={url(`/stars/?focus=${encodeURIComponent(s.c)}`)} style={`left:${s.x}%;top:${s.y}%;--c:${s.color}`} title={`${s.c}座 · ${s.n} 篇`}>
-        <i></i><span>{s.c}座</span>
-      </a>
-    ))}
-    <div class="cp-core">✦<span>LOONG 的银河</span></div>
-    <p class="cp-hint">每一篇文章都是一颗星 · 点一颗星座，镜头会飞过去</p>
-  </div>
 
   <div class="section-head reveal"><h2>◈ 按分类逛逛</h2><span class="line"></span><a href={url('/categories/')}>全部分类 →</a></div>
   <div class="catgrid">
