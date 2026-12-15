@@ -19,7 +19,7 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
     {SHELF.map((s) => (
       <article class="shelf-card reveal" data-status={s.status} data-kind={s.kind}>
         <div class="shelf-cover">
-          <img src={url(`/wallpapers/${s.cover}.webp`)} alt="" loading="lazy" />
+          <img src={url(`/wallpapers/${s.cover}.webp`)} alt="" loading="lazy" decoding="async" />
           <span class="status">{s.status}</span>
           <span class="shelf-kind">{s.kind}</span>
         </div>
@@ -89,7 +89,7 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
           status.textContent = items.length ? `找到 ${items.length} 条，点开可去 Bangumi 看详情。` : '没有找到，换个关键词试试。';
           results.innerHTML = items.map((x: any) => `
             <a class="shelf-card" href="https://bangumi.tv/subject/${x.id}" target="_blank" rel="noopener" style="color:inherit">
-              <div class="shelf-cover">${x.images?.common ? `<img src="${esc(x.images.common)}" alt="" loading="lazy">` : '<span class="noimg big">▣</span>'}
+              <div class="shelf-cover">${x.images?.common ? `<img src="${esc(x.images.common)}" alt="" loading="lazy" decoding="async">` : '<span class="noimg big">▣</span>'}
               <span class="shelf-kind">${x.type === 2 ? '番剧' : '书籍'}</span></div>
               <div class="shelf-body"><h2>${esc(x.name_cn || x.name || '未命名')}</h2>
               <p class="muted small" style="margin:0">${esc(x.date || '')} ${x.rating?.score ? `· Bangumi 评分 ${x.rating.score}` : ''}</p>

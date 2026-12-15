@@ -42,7 +42,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     function render() {
       results.innerHTML = tracks.map((t, i) => `
         <div class="track">
-          ${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : '<span class="noimg">♪</span>'}
+          ${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async">` : '<span class="noimg">♪</span>'}
           <div class="info"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>
           <button class="primary" data-play="${i}">▶ 播放</button>
         </div>`).join('') || '<div class="empty"><span class="big">🍃</span>没有结果，换个关键词试试。Audius 是开放曲库，主流歌手可能搜不到，试试 lofi。</div>';

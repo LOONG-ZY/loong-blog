@@ -7,7 +7,7 @@ import { url } from '../lib/posts';
   <div class="gallery">
     {GALLERY.map((g, i) => (
       <figure class="gitem reveal" data-gallery={i} tabindex="0" role="button" aria-label={`放大查看 ${g.title}`}>
-        <img src={url(g.src)} alt={g.title} loading="lazy" />
+        <img src={url(g.src)} alt={g.title} loading="lazy" decoding="async" />
         <figcaption><b>{g.title}</b><span>{g.caption}</span></figcaption>
       </figure>
     ))}
