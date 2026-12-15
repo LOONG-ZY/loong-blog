@@ -12,6 +12,7 @@ const beaconCount = nodes.filter((n) => n.kind === 'beacon').length;
 const home = variant === 'home';
 ---
 <section
+  id="star-stage"
   class={`star-stage ${home ? 'star-home' : 'star-full'}`}
   data-star-root
   data-variant={variant}
