@@ -14,9 +14,21 @@ const posts = defineCollection({
     glyph: z.string().optional(),
     note: z.string().optional(),
     pinned: z.boolean().default(false),
+    draft: z.boolean().default(false),
     // 封面：壁纸 id（desk/forest/sakura/sea/cyber）或完整图片路径；不填按分类自动选
     cover: z.string().optional(),
   }),
 });
 
-export const collections = { posts };
+// 短札：第二内容类型，一条一个 Markdown 文件（借鉴 Astro Cactus 的 notes）
+const notes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/notes' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    mood: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, notes };
