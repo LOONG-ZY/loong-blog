@@ -11,7 +11,6 @@ export const SITE = {
 
 export const NAV = [
   { label: '首页', href: '/', icon: '⌂' },
-  { label: '星图', href: '/stars/', icon: '✦' },
   { label: '归档', href: '/archive/', icon: '▤' },
   { label: '分类', href: '/categories/', icon: '◈' },
   { label: '音乐', href: '/music/', icon: '♪' },
