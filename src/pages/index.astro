@@ -22,7 +22,7 @@ const CAT_ICON: Record<string, string> = {
   {pinned.length > 0 && (
     <>
       <div class="section-head reveal"><h2>📌 置顶</h2><span class="line"></span></div>
-      <div class="postgrid">{pinned.map((post) => <PostCard post={post} />)}</div>
+      <div class="postgrid">{pinned.map((post) => <PostCard post={post} variant="feature" />)}</div>
     </>
   )}
 
@@ -34,12 +34,36 @@ const CAT_ICON: Record<string, string> = {
     </div>
     <a href={url('/archive/')}>全部归档 →</a>
   </div>
-  <div class="postgrid">{latest.map((post) => <PostCard post={post} />)}</div>
+  <div class="postgrid magazine" id="latestGrid">
+    {latest.map((post, i) => (
+      <div class="mag-cell" data-mag hidden={i >= 6}>
+        <PostCard post={post} variant={i % 5 === 0 ? 'tall' : i % 5 === 3 ? 'wide' : ''} />
+      </div>
+    ))}
+  </div>
+  {latest.length > 6 && (
+    <p style="text-align:center;margin-top:22px"><button class="btn tonal" id="loadMore">加载更多文章 ↓</button></p>
+  )}
+  <script>
+    function initLoadMore() {
+      const btn = document.getElementById('loadMore');
+      if (!btn || (btn as HTMLElement).dataset.bound) return;
+      (btn as HTMLElement).dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#latestGrid [data-mag][hidden]').forEach((el) => {
+          (el as HTMLElement).hidden = false;
+          el.querySelector('.reveal')?.classList.add('in');
+        });
+        btn.remove();
+      });
+    }
+    document.addEventListener('astro:page-load', initLoadMore);
+  </script>
 
   <div class="section-head reveal"><h2>◈ 按分类逛逛</h2><span class="line"></span><a href={url('/categories/')}>全部分类 →</a></div>
   <div class="catgrid">
     {cats.map(([c, n]) => (
-      <a class="catcard reveal" href={url(`/categories/${encodeURIComponent(c)}/`)}>
+      <a class="catcard wall reveal" href={url(`/categories/${encodeURIComponent(c)}/`)} style={`--catwall:url('/loong-blog/wallpapers/${['desk','forest','sakura','sea','cyber'][cats.findIndex(([x]) => x === c) % 5]}.webp')`}>
         <span class="g">{CAT_ICON[c] || '✦'}</span>
         <b>{c}</b>
         <span>{n} 篇文章</span>
@@ -55,5 +79,8 @@ const CAT_ICON: Record<string, string> = {
     <a class="catcard reveal" href={url('/tools/')}><span class="g">⚒</span><b>工具箱</b><span>查词、番茄钟与小工具</span></a>
     <a class="catcard reveal" href={url('/timeline/')}><span class="g">◷</span><b>时间线</b><span>小站的足迹</span></a>
     <a class="catcard reveal" href={url('/friends/')}><span class="g">♡</span><b>友链</b><span>去朋友家串门</span></a>
+    <a class="catcard reveal" href={url('/notes/')}><span class="g">✎</span><b>短札</b><span>碎碎念瀑布流</span></a>
+    <a class="catcard reveal" href={url('/shelf/')}><span class="g">▣</span><b>追番书单</b><span>在看与想看</span></a>
+    <a class="catcard reveal" href={url('/guestbook/')}><span class="g">✉</span><b>留言板</b><span>给小站留封信</span></a>
   </div>
 </BaseLayout>

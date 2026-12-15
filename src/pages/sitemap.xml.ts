@@ -7,7 +7,7 @@ export async function GET(context: any) {
   const { cats, tags } = taxonomy(posts);
   const urls = [
     '/', '/archive/', '/categories/', '/tags/', '/music/', '/gallery/',
-    '/projects/', '/tools/', '/friends/', '/timeline/', '/about/',
+    '/projects/', '/tools/', '/friends/', '/timeline/', '/about/', '/notes/', '/shelf/', '/guestbook/',
     ...posts.map((p) => `/posts/${p.id}/`),
     ...cats.map(([c]) => `/categories/${encodeURIComponent(c)}/`),
     ...tags.map(([t]) => `/tags/${encodeURIComponent(t)}/`),

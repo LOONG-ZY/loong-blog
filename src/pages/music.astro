@@ -16,6 +16,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div id="musicStatus" class="muted" style="margin-top:14px">搜一首歌，或者点「Audius 热门」看看今天大家在听什么。</div>
     <div id="musicResults"></div>
   </div>
+
+  <div class="card reveal lyrics-card" id="lyricsCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">🎤 歌词</h2>
+      <span class="muted small">开放歌词库 LRCLIB · 同步滚动高亮</span>
+    </div>
+    <p class="muted" id="lyricsHint">播放一首歌，这里会自动去 LRCLIB 查同步歌词；也可以手动搜歌词。</p>
+    <p class="row">
+      <span class="grow"><input id="lyricsQuery" placeholder="歌名 + 歌手，如 晴天 周杰伦" /></span>
+      <button class="primary" id="lyricsSearch">查歌词</button>
+    </p>
+    <div class="lyrics-box" id="lyricsBox">
+      <div class="empty"><span class="big">🎵</span>还没有歌词。先播放一首歌，或者在上面搜一搜。</div>
+    </div>
+  </div>
   <script>
     function initMusic() {
     if (!document.getElementById('musicSearch')) return;
@@ -89,6 +104,79 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       render();
     });
     }
-    document.addEventListener('astro:page-load', initMusic);
+    // ---- 歌词（LRCLIB 开放 API）----
+    let lyricLines: { t: number; text: string }[] = [];
+    let lyricFor = '';
+    function parseLrc(lrc: string) {
+      const out: { t: number; text: string }[] = [];
+      for (const line of lrc.split('\n')) {
+        const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
+        if (m) out.push({ t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() });
+      }
+      return out.filter((x) => x.text).sort((a, b) => a.t - b.t);
+    }
+    async function fetchLyrics(title: string, artist: string) {
+      const key = `${title} ${artist}`.trim();
+      if (!key || key === lyricFor) return;
+      lyricFor = key;
+      const box = document.getElementById('lyricsBox')!;
+      const hint = document.getElementById('lyricsHint')!;
+      box.innerHTML = '<div class="skeleton" style="height:120px"></div>';
+      try {
+        const qs = new URLSearchParams({ track_name: title, artist_name: artist });
+        let r = await fetch(`https://lrclib.net/api/get?${qs}`);
+        let d = r.ok ? await r.json() : null;
+        if (!d?.syncedLyrics && !d?.plainLyrics) {
+          const r2 = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(key)}`);
+          const arr = r2.ok ? await r2.json() : [];
+          d = (arr || []).find((x: any) => x.syncedLyrics) || (arr || [])[0] || null;
+        }
+        if (d?.syncedLyrics) {
+          lyricLines = parseLrc(d.syncedLyrics);
+          hint.textContent = `《${d.trackName || title}》· ${d.artistName || artist}，歌词会跟着播放滚动。`;
+          box.innerHTML = lyricLines.map((l, i) => `<p class="lyric-line" data-i="${i}">${esc(l.text)}</p>`).join('');
+        } else if (d?.plainLyrics) {
+          lyricLines = [];
+          hint.textContent = `《${d.trackName || title}》只有纯文本歌词，没有同步时间轴。`;
+          box.innerHTML = d.plainLyrics.split('\n').filter(Boolean).map((l: string) => `<p class="lyric-line plain">${esc(l)}</p>`).join('');
+        } else {
+          lyricLines = [];
+          hint.textContent = 'LRCLIB 里没找到这首歌的歌词。';
+          box.innerHTML = '<div class="empty"><span class="big">🍃</span>这首歌暂时没有歌词，换一首主流一点的试试，或者手动搜歌名。</div>';
+        }
+      } catch {
+        lyricLines = [];
+        box.innerHTML = '<div class="empty"><span class="big">🌧</span>歌词接口暂时读不到，音乐本身不受影响，稍后再试。</div>';
+      }
+    }
+    function initLyrics() {
+      const btn = document.getElementById('lyricsSearch');
+      if (!btn || (btn as HTMLElement).dataset.bound) return;
+      (btn as HTMLElement).dataset.bound = '1';
+      const go = () => {
+        const q = (document.getElementById('lyricsQuery') as HTMLInputElement).value.trim();
+        if (q) { lyricFor = ''; fetchLyrics(q, ''); }
+      };
+      btn.addEventListener('click', go);
+      document.getElementById('lyricsQuery')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      document.addEventListener('loong:track', (e: any) => {
+        const t = e.detail || {};
+        if (document.getElementById('lyricsBox')) fetchLyrics(t.title || '', t.artist || '');
+      });
+      document.addEventListener('loong:time', (e: any) => {
+        if (!lyricLines.length) return;
+        const cur = e.detail?.currentTime ?? 0;
+        let idx = -1;
+        for (let i = 0; i < lyricLines.length; i++) if (lyricLines[i].t <= cur) idx = i;
+        document.querySelectorAll('.lyric-line').forEach((el, i) => {
+          const on = i === idx;
+          if (on && !el.classList.contains('on')) {
+            el.classList.add('on');
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          } else if (!on) el.classList.remove('on');
+        });
+      });
+    }
+    document.addEventListener('astro:page-load', () => { initMusic(); initLyrics(); });
   </script>
 </BaseLayout>

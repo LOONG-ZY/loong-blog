@@ -4,6 +4,49 @@ import { PROJECTS } from '../data/site';
 import { url } from '../lib/posts';
 ---
 <BaseLayout title="项目 · LOONG 的小站" pageTitle="项目" pageDesc="正在做、正在维护的东西。数据在 src/data/site.ts 里，加新项目只要添一条。" crumb="首页 / 项目">
+  <div class="card reveal gh-card" id="ghCard">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h2 style="margin:0">⌘ LOONG-ZY/loong-blog</h2>
+        <p class="muted" style="margin:6px 0 0" id="ghDesc">本站源码仓库，数据由 GitHub 公开 API 实时读取。</p>
+      </div>
+      <a class="btn primary" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">去仓库看看</a>
+    </div>
+    <div class="gh-stats" id="ghStats">
+      <span>★ <b data-gh="stars">—</b> Star</span>
+      <span>⑂ <b data-gh="forks">—</b> Fork</span>
+      <span>● <b data-gh="lang">Astro</b></span>
+      <span>◷ 更新 <b data-gh="updated">—</b></span>
+      <span>◎ <b data-gh="issues">—</b> Issues</span>
+    </div>
+    <p class="muted small" id="ghNote">正在读取 GitHub 实时数据…</p>
+  </div>
+  <script>
+    async function initGh() {
+      const card = document.getElementById('ghCard');
+      if (!card || (card as HTMLElement).dataset.bound) return;
+      (card as HTMLElement).dataset.bound = '1';
+      const set = (k: string, v: string) => {
+        const el = card.querySelector(`[data-gh="${k}"]`);
+        if (el) el.textContent = v;
+      };
+      try {
+        const r = await fetch('https://api.github.com/repos/LOONG-ZY/loong-blog', { headers: { Accept: 'application/vnd.github+json' } });
+        if (!r.ok) throw new Error('bad');
+        const d = await r.json();
+        set('stars', String(d.stargazers_count ?? 0));
+        set('forks', String(d.forks_count ?? 0));
+        set('lang', d.language || 'Astro');
+        set('issues', String(d.open_issues_count ?? 0));
+        set('updated', d.pushed_at ? new Date(d.pushed_at).toLocaleDateString('zh-CN') : '—');
+        if (d.description) document.getElementById('ghDesc')!.textContent = d.description;
+        document.getElementById('ghNote')!.textContent = '数据来自 GitHub 公开 API，刚刚更新。';
+      } catch {
+        document.getElementById('ghNote')!.textContent = 'GitHub 实时数据暂时读不到，先看下面的静态项目卡片。';
+      }
+    }
+    document.addEventListener('astro:page-load', initGh);
+  </script>
   <div class="projgrid">
     {PROJECTS.map((p) => (
       <article class="proj reveal">

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GISCUS, SITE } from '../data/site';
+// 留言板（借鉴 Butterfly 信封留言墙）：Giscus 配置好后自动启用，未配置不假装能留言
+const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
+const letters = [
+  { from: '芙莉莲', text: '路过的旅人，坐下喝杯茶再走吧。收集魔法的人，慢慢走。', tone: 1 },
+  { from: '站长 LOONG', text: '留言板正在准备中。启用后，你的话会变成这里的一封信。', tone: 3 },
+  { from: '示例信件', text: '这里将来会挂满访客的留言。（示例，可替换）', tone: 0 },
+];
+---
+<BaseLayout title="留言板 · LOONG 的小站" pageTitle="✉ 留言板" pageDesc="给小站留一封信。留言由 GitHub Discussions（Giscus）承载，不用注册新账号。" crumb="首页 / 留言板">
+  <div class="envelope-wall">
+    {letters.map((l) => (
+      <article class={`envelope reveal tone-${l.tone}`}>
+        <div class="stamp">✦</div>
+        <p>{l.text}</p>
+        <footer>—— {l.from}</footer>
+      </article>
+    ))}
+  </div>
+
+  <div class="card reveal" style="margin-top:26px">
+    <h2>✍️ 写一封信</h2>
+    {enabled ? (
+      <div id="giscusBox"></div>
+    ) : (
+      <>
+        <p class="muted">留言功能还没启用，所以这里先不假装能留言。启用只需要三步（站长操作一次即可）：</p>
+        <ol class="steps">
+          <li>在仓库 <a href={SITE.repo} target="_blank" rel="noopener" style="color:var(--primary)">LOONG-ZY/loong-blog</a> 的 Settings 里开启 <b>Discussions</b>；</li>
+          <li>到 <a href="https://giscus.app" target="_blank" rel="noopener" style="color:var(--primary)">giscus.app</a> 选择该仓库并安装 giscus app，拿到 repoId 与 categoryId；</li>
+          <li>把两个 ID 填进 <code>src/data/site.ts</code> 的 <code>GISCUS</code> 配置，重新部署后这里会自动出现留言框。</li>
+        </ol>
+        <p class="row">
+          <a class="btn primary" href={`${SITE.repo}/discussions`} target="_blank" rel="noopener">先去 GitHub Discussions 看看</a>
+          <a class="btn tonal" href={SITE.github} target="_blank" rel="noopener">在 GitHub 找到站长</a>
+        </p>
+      </>
+    )}
+  </div>
+  {enabled && (
+    <script define:vars={{ GISCUS }}>
+      function loadGiscus() {
+        const box = document.getElementById('giscusBox');
+        if (!box || box.dataset.bound) return;
+        box.dataset.bound = '1';
+        const s = document.createElement('script');
+        s.src = 'https://giscus.app/client.js';
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.dataset.repo = GISCUS.repo;
+        s.dataset.repoId = GISCUS.repoId;
+        s.dataset.category = GISCUS.category;
+        s.dataset.categoryId = GISCUS.categoryId;
+        s.dataset.mapping = 'pathname';
+        s.dataset.reactionsEnabled = '1';
+        s.dataset.emitMetadata = '0';
+        s.dataset.inputPosition = 'top';
+        s.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        s.dataset.lang = 'zh-CN';
+        box.appendChild(s);
+      }
+      document.addEventListener('astro:page-load', loadGiscus);
+    </script>
+  )}
+</BaseLayout>

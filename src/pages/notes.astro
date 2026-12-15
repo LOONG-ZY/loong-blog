@@ -1,0 +1,24 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { fmtDate, url } from '../lib/posts';
+// 短札：第二内容类型（借鉴 Astro Cactus notes），瀑布流短卡
+const notes = (await getCollection('notes', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const rendered = await Promise.all(notes.map(async (n) => ({ n, Content: (await render(n)).Content })));
+---
+<BaseLayout title="短札 · LOONG 的小站" pageTitle="✎ 短札" pageDesc="不成文章的碎碎念，一张卡片一条。在 src/content/notes/ 新建 Markdown 即可新增。" crumb="首页 / 短札">
+  <div class="notes-wall">
+    {rendered.map(({ n, Content }, i) => (
+      <article class={`note-card reveal tone-${i % 5}`}>
+        <div class="meta">
+          <time datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
+          {n.data.mood && <span class="badge">{n.data.mood}</span>}
+        </div>
+        <div class="note-body"><Content /></div>
+        <div class="chips">{n.data.tags.map((t) => <span class="chip">#{t}</span>)}</div>
+      </article>
+    ))}
+  </div>
+  <p class="muted" style="margin-top:22px">想写长一点的？去<a href={url('/archive/')} style="color:var(--primary)">文章归档</a>翻翻魔导书正文。</p>
+</BaseLayout>

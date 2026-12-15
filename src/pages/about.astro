@@ -1,9 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { allPosts, taxonomy, url } from '../lib/posts';
-import { SITE } from '../data/site';
+import { SITE, SKILLS } from '../data/site';
+import { readingStats } from '../lib/posts';
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
+const totalWords = posts.reduce((n, p) => n + readingStats(p).count, 0);
+const maxCat = Math.max(...cats.map(([, n]) => n), 1);
+const maxTag = Math.max(...tags.map(([, n]) => n), 1);
+const months = new Map<string, number>();
+for (const p of posts) {
+  const k = `${p.data.date.getFullYear()}-${String(p.data.date.getMonth() + 1).padStart(2, '0')}`;
+  months.set(k, (months.get(k) || 0) + 1);
+}
+const monthList = [...months.entries()].sort();
+const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
 ---
 <BaseLayout title="关于 · LOONG 的小站" pageTitle="关于这个小站" pageDesc="一本慢慢收集的魔导书，和收集它的人。" crumb="首页 / 关于">
   <div class="card article reveal" style="padding:0;overflow:hidden">
@@ -22,6 +33,33 @@ const { cats, tags } = taxonomy(posts);
       <blockquote><p>慢慢收集，认真生活。收集本身，就是旅行的意义。</p></blockquote>
       <h2>小站数据</h2>
       <p>开站于 {SITE.startDate}，目前有 {posts.length} 篇文章、{cats.length} 个分类、{tags.length} 个标签。可以在 <a href={SITE.github} target="_blank" rel="noopener">GitHub</a> 找到我，本站源码在 <a href={SITE.repo} target="_blank" rel="noopener">loong-blog</a> 仓库。</p>
+      <h2>文章统计</h2>
+      <p class="muted">共 {posts.length} 篇 · 约 {totalWords.toLocaleString()} 字。图是构建时用 SVG/CSS 画的，不引图表库。</p>
+      <div class="stats-grid">
+        <div>
+          <h3>按分类</h3>
+          {cats.map(([c, n]) => (
+            <div class="bar-row"><span>{c}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" rx="5" class="bar-bg" /><rect width={Math.round((n / maxCat) * 100)} height="10" rx="5" class="bar-fill" /></svg><b>{n}</b></div>
+          ))}
+        </div>
+        <div>
+          <h3>按月份</h3>
+          <div class="month-chart">
+            {monthList.map(([m, n]) => (
+              <div class="month-col" title={`${m}：${n} 篇`}>
+                <svg viewBox="0 0 24 100" preserveAspectRatio="none" aria-hidden="true"><rect x="3" y={100 - Math.round((n / maxMonth) * 100)} width="18" height={Math.round((n / maxMonth) * 100)} rx="5" class="bar-fill" /></svg>
+                <span>{m.slice(5)}月</span><b>{n}</b>
+              </div>
+            ))}
+          </div>
+          <h3 style="margin-top:22px">热门标签</h3>
+          <div class="chips">{tags.slice(0, 10).map(([t, n]) => <span class="chip" style={`font-size:${12 + Math.round((n / maxTag) * 5)}px`}>#{t}<span class="n">{n}</span></span>)}</div>
+        </div>
+      </div>
+      <h2>技能与兴趣</h2>
+      {SKILLS.map((s) => (
+        <div class="bar-row"><span>{s.name}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" rx="5" class="bar-bg" /><rect width={s.level} height="10" rx="5" class="bar-fill" /></svg><b>{s.level}%</b></div>
+      ))}
       <p class="row" style="margin-top:22px">
         <a class="btn primary" href={url('/archive/')}>翻翻文章</a>
         <a class="btn tonal" href={url('/friends/')}>友链串门</a>

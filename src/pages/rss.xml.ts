@@ -1,8 +1,8 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
+import { allPosts } from '../lib/posts';
 
 export async function GET(context: any) {
-  const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const posts = await allPosts();
   return rss({
     title: 'LOONG 的小站',
     description: '慢慢收集，认真生活。',
