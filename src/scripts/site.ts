@@ -28,6 +28,7 @@ function initPlayer() {
     artist.textContent = t.artist;
     disc.innerHTML = t.cover ? `<img src="${esc(t.cover)}" alt="">` : '♪';
     document.title = `♪ ${t.title} · LOONG 的小站`;
+    document.dispatchEvent(new CustomEvent('loong:track', { detail: t }));
     audio!.play().catch(() => { artist.textContent = '播放失败，换一首试试'; });
   }
   toggle.addEventListener('click', () => {
@@ -41,6 +42,7 @@ function initPlayer() {
   audio.addEventListener('ended', () => playAt(state.index + 1));
   audio.addEventListener('loadedmetadata', () => { dur.textContent = fmtTime(audio.duration); });
   audio.addEventListener('timeupdate', () => {
+    document.dispatchEvent(new CustomEvent('loong:time', { detail: { currentTime: audio.currentTime, duration: audio.duration } }));
     cur.textContent = fmtTime(audio.currentTime);
     if (audio.duration && document.activeElement !== seek)
       seek.value = String((audio.currentTime / audio.duration) * 100);
@@ -110,6 +112,10 @@ function markSegs() {
     b.classList.toggle('on', (b as HTMLElement).dataset.motionPref === (root.dataset.motion === 'reduce' ? 'reduce' : 'full')));
   document.querySelectorAll('[data-layout-toggle]').forEach((b) =>
     b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.layoutToggle === (root.dataset.layout || 'list'))));
+  document.querySelectorAll('[data-width-pref]').forEach((b) =>
+    b.classList.toggle('on', (b as HTMLElement).dataset.widthPref === (root.dataset.width || 'normal')));
+  document.querySelectorAll('[data-font-pref]').forEach((b) =>
+    b.classList.toggle('on', (b as HTMLElement).dataset.fontPref === (root.dataset.fontsize || 'normal')));
   const tb = document.getElementById('themeBtn');
   if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙';
 }
@@ -396,3 +402,172 @@ document.addEventListener('click', (e) => {
   if ((e.target as HTMLElement).id === 'toTop') window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 document.addEventListener('astro:page-load', initPage);
+
+/* ---------- 集百家之长：打字机 / 外观偏好 / 代码块 / 提示块 / 随机 / 每日一言 ---------- */
+const QUOTES: [string, string][] = [
+  ['收集本身，就是旅行的意义。', '小站信条'],
+  ['Pelan-pelan saja. 慢慢来就好。', '印尼语日常'],
+  ['模型决定智商上限，工具和流程决定它能干多少活。', 'AI 探索笔记'],
+  ['播放器是容器，歌才是内容；但一个好容器，会让你更想打开它。', '音乐笔记'],
+  ['安静地整理自己，也是一种前进。', '日常随笔'],
+  ['把日子过成值得记录的样子，再把记录写成值得回看的文章。', '开站记'],
+  ['所谓活着，就是收集这些看起来没什么用的瞬间。', '日常随笔'],
+];
+
+function initExtras() {
+  const root = document.documentElement;
+  const reduced = root.dataset.motion === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 打字机副标题（Butterfly）
+  const tw = document.getElementById('typewriter') as HTMLElement | null;
+  if (tw && !tw.dataset.bound) {
+    tw.dataset.bound = '1';
+    let lines: string[] = [];
+    try { lines = JSON.parse(tw.dataset.lines || '[]'); } catch {}
+    if (lines.length > 1 && !reduced) {
+      let li = 0, ci = lines[0].length, deleting = true;
+      const tick = () => {
+        if (!document.body.contains(tw)) return;
+        const line = lines[li];
+        if (deleting) {
+          ci--;
+          tw.textContent = line.slice(0, ci);
+          if (ci <= 0) { deleting = false; li = (li + 1) % lines.length; setTimeout(tick, 420); return; }
+          setTimeout(tick, 42);
+        } else {
+          const next = lines[li];
+          ci++;
+          tw.textContent = next.slice(0, ci);
+          if (ci >= next.length) { deleting = true; setTimeout(tick, 2600); return; }
+          setTimeout(tick, 96);
+        }
+      };
+      setTimeout(tick, 2800);
+    }
+  }
+
+  // 阅读宽度 / 字号（Shirone 显示设置）
+  document.querySelectorAll('[data-width-pref]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => {
+      root.dataset.width = el.dataset.widthPref!;
+      try { localStorage.setItem('loong-width', root.dataset.width); } catch {}
+      markSegs();
+    });
+  });
+  document.querySelectorAll('[data-font-pref]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => {
+      root.dataset.fontsize = el.dataset.fontPref!;
+      try { localStorage.setItem('loong-fontsize', root.dataset.fontsize); } catch {}
+      markSegs();
+    });
+  });
+
+  // 随机壁纸 / 随机文章
+  const wallIds = ['desk', 'forest', 'sakura', 'sea', 'cyber'];
+  const randomWall = () => {
+    const others = wallIds.filter((w) => w !== root.dataset.wall);
+    const pick = others[Math.floor(Math.random() * others.length)];
+    root.dataset.wall = pick;
+    try { localStorage.setItem('loong-wall', pick); } catch {}
+    markSegs();
+  };
+  ['randomWall'].forEach((id) => {
+    const el = document.getElementById(id) as HTMLElement | null;
+    if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', randomWall); }
+  });
+  const randomPost = () => {
+    try {
+      const urls: string[] = JSON.parse(document.getElementById('postUrls')?.textContent || '[]');
+      if (urls.length) location.href = urls[Math.floor(Math.random() * urls.length)];
+    } catch {}
+  };
+  ['randomPost', 'randomPostSide'].forEach((id) => {
+    const el = document.getElementById(id) as HTMLElement | null;
+    if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', randomPost); }
+  });
+
+  // 每日一言
+  const qEl = document.getElementById('dailyQuote');
+  const qFrom = document.getElementById('dailyQuoteFrom');
+  if (qEl && qFrom) {
+    let qi = Math.floor(Date.now() / 86400000) % QUOTES.length;
+    const paint = () => { qEl.textContent = QUOTES[qi][0]; qFrom.textContent = `—— ${QUOTES[qi][1]}`; };
+    paint();
+    const btn = document.getElementById('quoteNext') as HTMLElement | null;
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => { qi = (qi + 1) % QUOTES.length; paint(); });
+    }
+  }
+
+  // 代码块增强（Fuwari / Expressive Code 思路）：语言标签 + 复制 + 长代码折叠
+  document.querySelectorAll<HTMLElement>('.abody pre').forEach((pre) => {
+    if (pre.dataset.enhanced) return;
+    pre.dataset.enhanced = '1';
+    const code = pre.querySelector('code');
+    const lang = [...(code?.classList || [])].find((c) => c.startsWith('language-'))?.slice(9) || 'code';
+    const wrap = document.createElement('div');
+    wrap.className = 'codeblock';
+    pre.parentNode?.insertBefore(wrap, pre);
+    const bar = document.createElement('div');
+    bar.className = 'codebar';
+    bar.innerHTML = `<span class="codelang">${lang}</span>`;
+    const copy = document.createElement('button');
+    copy.className = 'codecopy';
+    copy.textContent = '复制';
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code?.textContent || ''); copy.textContent = '✓ 已复制'; }
+      catch { copy.textContent = '复制失败'; }
+      setTimeout(() => (copy.textContent = '复制'), 1800);
+    });
+    bar.appendChild(copy);
+    wrap.appendChild(bar);
+    wrap.appendChild(pre);
+    const lines = (code?.textContent || '').split('\n').length;
+    if (lines > 16) {
+      wrap.classList.add('folded');
+      const more = document.createElement('button');
+      more.className = 'codefold';
+      more.textContent = `展开全部 ${lines} 行 ↓`;
+      more.addEventListener('click', () => {
+        const folded = wrap.classList.toggle('folded');
+        more.textContent = folded ? `展开全部 ${lines} 行 ↓` : '收起 ↑';
+      });
+      wrap.appendChild(more);
+    }
+  });
+
+  // 提示块 admonitions（Fuwari）：> [!NOTE] / [!TIP] / [!WARNING] / [!IMPORTANT] / [!CAUTION]
+  const ADMON: Record<string, [string, string]> = {
+    NOTE: ['📌', '注意'], TIP: ['💡', '小贴士'], WARNING: ['⚠️', '警告'],
+    IMPORTANT: ['✦', '重要'], CAUTION: ['🛑', '小心'],
+  };
+  document.querySelectorAll<HTMLElement>('.abody blockquote').forEach((bq) => {
+    if (bq.dataset.admon) return;
+    const first = bq.querySelector('p');
+    const m = first?.textContent?.match(/^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*/i);
+    if (!m || !first) return;
+    bq.dataset.admon = '1';
+    const kind = m[1].toUpperCase();
+    bq.classList.add('admonition', `admon-${kind.toLowerCase()}`);
+    first.innerHTML = first.innerHTML.replace(/^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*/i, '');
+    const head = document.createElement('div');
+    head.className = 'admon-head';
+    head.textContent = `${ADMON[kind][0]} ${ADMON[kind][1]}`;
+    bq.prepend(head);
+  });
+}
+document.addEventListener('astro:page-load', initExtras);
+
+/* PWA：注册 Service Worker（离线缓存基础） */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${BASE}/sw.js`, { scope: `${BASE}/` }).catch(() => {});
+  });
+}
