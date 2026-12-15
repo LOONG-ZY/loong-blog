@@ -7,7 +7,7 @@ interface Props { variant?: 'home' | 'full' }
 const { variant = 'full' } = Astro.props;
 const nodes = await buildStarNodes();
 const posts = await allPosts();
-const { cats, tags } = taxonomy(posts);
+const { cats } = taxonomy(posts);
 const beaconCount = nodes.filter((n) => n.kind === 'beacon').length;
 const home = variant === 'home';
 ---
@@ -26,19 +26,10 @@ const home = variant === 'home';
       <span class="eyebrow">✦ LOONG'S GRIMOIRE · 星图导航</span>
       <h1>{SITE.name}</h1>
       <p class="tagline"><span id="typewriter" data-lines={JSON.stringify(TYPEWRITER)}>{TYPEWRITER[0]}</span><span class="caret" aria-hidden="true">▍</span></p>
-      <p class="star-hero-sub">
-        这片星空就是导航：{beaconCount} 颗行星是各个板块，{posts.length} 篇文章是命名星，
-        按分类连成 {cats.length} 个星座。点一颗行星，跃迁过去。
-      </p>
-      <div class="star-hero-stats" aria-hidden="true">
-        <span><b>{posts.length}</b> 篇文章星</span>
-        <span><b>{beaconCount}</b> 个板块行星</span>
-        <span><b>{tags.length}</b> 个标签</span>
-      </div>
+      <p class="star-hero-sub">{beaconCount} 颗行星是板块，{posts.length} 篇文章连成 {cats.length} 个星座——点一颗，跃迁过去。</p>
       <div class="star-hero-actions">
-        <a class="btn primary" href="#home-content">跳过星图看文章 ↓</a>
+        <a class="btn primary" href="#home-content">看文章 ↓</a>
         <button class="btn glass" id="randomPost" type="button">✦ 随机一颗星</button>
-        <button class="btn glass" id="wallBtn2" type="button">🖼 换一张壁纸</button>
       </div>
     </div>
   ) : (
@@ -52,24 +43,29 @@ const home = variant === 'home';
   <div class="star-topbar">
     <div class="star-searchbox">
       <span aria-hidden="true">🔭</span>
-      <input data-star-search type="search" placeholder="望远镜搜索：文章、分类或板块，飞过去…" autocomplete="off" aria-label="搜索星辰" />
+      <input data-star-search type="search" placeholder="搜一颗星，飞过去…" autocomplete="off" aria-label="搜索星辰" />
       <div class="star-results" data-star-results hidden></div>
     </div>
-    <div class="star-actions">
-      <button class="star-btn" data-star-tour type="button">🚀 巡游叙事</button>
-      <button class="star-btn" data-star-connect type="button" aria-pressed="false">✧ 连星成图</button>
-      <button class="star-btn" data-star-wish type="button">🌠 流星许愿</button>
-      <button class="star-btn" data-star-rotate type="button" aria-pressed="true">⏸ 暂停旋转</button>
-      <button class="star-btn" data-star-mode type="button">🧭 拖拽：平移</button>
-      <button class="star-btn" data-star-effects type="button" aria-pressed="true">✨ 特效：开</button>
-      <label class="star-density">星辰密度
+    <div class="star-dock" role="group" aria-label="星图操作">
+      <button class="star-btn" data-star-tour type="button">🚀 巡游</button>
+      <button class="star-btn" data-star-connect type="button" aria-pressed="false">✧ 连星</button>
+      <button class="star-btn" data-star-wish type="button">🌠 许愿</button>
+      <span class="star-dock-sep" aria-hidden="true"></span>
+      <button class="star-btn star-btn-icon" data-star-settings-toggle type="button" aria-expanded="false" aria-label="星图设置" title="星图设置">⚙</button>
+    </div>
+    <div class="star-settings" data-star-settings hidden>
+      <button class="star-setrow" data-star-rotate type="button" aria-pressed="true">⏸ 暂停旋转</button>
+      <button class="star-setrow" data-star-mode type="button">🧭 拖拽：平移</button>
+      <button class="star-setrow" data-star-effects type="button" aria-pressed="true">✨ 特效：开</button>
+      <label class="star-setrow star-density">星辰密度
         <select data-star-density aria-label="星辰密度">
           <option value="0.55">稀疏</option>
           <option value="1">标准</option>
           <option value="1.6">繁星</option>
         </select>
       </label>
-      <button class="star-btn" data-star-full type="button" aria-label="全屏星图">⛶ 全屏</button>
+      <button class="star-setrow" data-star-full type="button">⛶ 全屏星图</button>
+      <p class="star-sethelp">拖拽平移 · 滚轮/双指缩放<br/>Shift+拖拽旋转 · 双击复位</p>
     </div>
   </div>
 
@@ -93,18 +89,19 @@ const home = variant === 'home';
   </div>
 
   <canvas class="star-minimap" data-star-minimap width="264" height="192" aria-label="星图小地图，点击飞到对应星域" title="小地图：点哪里飞哪里"></canvas>
-  <div class="star-hud" data-star-hud aria-live="off"></div>
   <div class="star-tip" data-star-tip hidden></div>
   <article class="star-card" data-star-card hidden></article>
   <div class="star-subtitle" data-star-subtitle hidden aria-live="polite"></div>
   <div class="star-wishtoast" data-star-wishtoast hidden aria-live="polite"></div>
 
-  <div class="star-legend">
-    <span><i class="lg-post"></i>文章星</span>
-    <span><i class="lg-note"></i>短札小星</span>
-    <span><i class="lg-beacon"></i>板块行星（点它跃迁）</span>
-    <span class="star-help">拖拽平移 · 滚轮/双指缩放 · Shift+拖拽旋转 · 双击复位 · 放大看摘要</span>
-    {home && <a class="star-scrollhint" href="#home-content">向下滚动看文章 ↓</a>}
+  <div class="star-bottombar">
+    <div class="star-legend" aria-hidden="true">
+      <span><i class="lg-post"></i>文章星</span>
+      <span><i class="lg-beacon"></i>板块行星</span>
+      <span><i class="lg-note"></i>短札</span>
+    </div>
+    <div class="star-hud" data-star-hud aria-live="off"></div>
+    {home && <a class="star-scrollhint" href="#home-content">向下看文章 ↓</a>}
   </div>
 
   <script type="application/json" data-star-data set:html={JSON.stringify(nodes)} />
