@@ -158,7 +158,29 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
 
     <div class="layout">
       <Sidebar />
-      <main><slot /></main>
+      <main>
+        <slot />
+        <div class="explore-wrap">
+          <section class="explore-fill" aria-label="继续探索">
+            <div class="explore-head">
+              <h2>✦ 继续探索</h2>
+              <div class="row">
+                <a class="ghost explore-btn" href={url('/#star-stage')}>🌌 回首页星图</a>
+                <button class="ghost explore-btn" type="button" id="randomPostMain">🎲 随机文章</button>
+                <a class="ghost explore-btn" href={url('/archive/')}>全部归档</a>
+              </div>
+            </div>
+            <div class="explore-grid">
+              {posts.slice(0, 3).map((p) => (
+                <a class="explore-item" href={url(`/posts/${p.id}/`)}>
+                  <span class="explore-cat">{p.data.category}</span>
+                  <span class="explore-title">{p.data.title}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
     </div>
 
     <footer class="site">
