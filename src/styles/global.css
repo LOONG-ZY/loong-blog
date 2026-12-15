@@ -1062,3 +1062,33 @@ aside .reveal{opacity:1;transform:none;transition:none}
   .star-stage.star-home{height:520px;min-height:480px}
 }
 #star-stage{scroll-margin-top:92px}
+
+/* ===== v8：修左栏顶部个人卡被压成一条（用户截图） =====
+   根因1（主因）：aside 是限高独立滚动的 flex 纵列，子项默认
+   flex-shrink:1；个人卡 .profile 带 overflow:hidden，其自动最小
+   高度为 0，于是整栏超高时压缩量几乎全压到个人卡上，把它压成
+   一条白长条、横幅只露一截、头像/名字全被裁掉。
+   修法：左栏子项一律 flex:0 0 auto 不压缩，超高靠栏内滚动。 */
+aside>*{flex:0 0 auto}
+/* 根因2：v3 间距段 .panel{padding:21px 22px} 在 .profile{padding:0}
+   之后且特异性相同，个人卡被加上内边距，横幅缩进一圈露出白边。
+   用 aside .profile 提高特异性夺回 padding:0，横幅满幅、头像压边。 */
+aside .profile{padding:0}
+aside .profile .banner{height:106px;background:var(--wall) center/cover no-repeat}
+/* 首页内容上叠银河面板 58px 只让右侧主内容交叠；左栏第一张卡
+   退回面板下缘以下完整显示，不钻到面板底下与底栏/小地图打架。 */
+/* 上叠改挂到右侧 main 身上，layout 本身不再负边距：
+   左栏从面板下缘自然开始，sticky 定位也不受影响 */
+.wrap:has(>.star-stage.star-home) .layout{margin-top:0}
+.wrap:has(>.star-stage.star-home) .layout>main{margin-top:-58px}
+@media(min-width:921px){
+  /* 左栏滚动条调细调淡：4px + 低透明度，悬停才明显 */
+  aside{scrollbar-color:color-mix(in srgb,var(--primary) 18%,transparent) transparent}
+  aside::-webkit-scrollbar{width:4px}
+  aside::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--primary) 18%,transparent)}
+  aside:hover::-webkit-scrollbar-thumb,aside:focus-within::-webkit-scrollbar-thumb{
+    background:color-mix(in srgb,var(--primary) 38%,transparent)}
+}
+@media(max-width:860px){
+  .wrap:has(>.star-stage.star-home) .layout>main{margin-top:-42px}
+}
