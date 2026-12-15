@@ -1,5 +1,5 @@
 /* 星辰探索引擎 v2：原生 Canvas，原创实现，零依赖。
-   首页首屏即大星图导航，/stars/ 复用同一引擎全屏版。
+   首页首屏即大星图导航，深链 ?focus/?q/?constellation 在首页处理。
    流畅策略：
    - 背景星按深度预渲染进 3 张离屏层画布，每帧只贴 3 张图（不再逐颗画几千星）
    - 星云预渲染、节点辉光/行星用精灵图缓存（不再每帧 createRadialGradient）
@@ -1103,7 +1103,7 @@ export function initStarMap(root: HTMLElement) {
   root.querySelector('[data-star-connect-share]')?.addEventListener('click', async (e) => {
     if (userPath.length < 2) { connectCount.textContent = '先连至少 2 颗星再分享 ✧'; return; }
     userName = connectName.value.trim() || userName || '无名星座';
-    const url = `${location.origin}${location.pathname}?constellation=${userPath.map((n) => encodeURIComponent(n.id)).join(',')}&cname=${encodeURIComponent(userName)}`;
+    const url = `${location.origin}${location.pathname}?constellation=${userPath.map((n) => encodeURIComponent(n.id)).join(',')}&cname=${encodeURIComponent(userName)}#star-stage`;
     const btn = e.currentTarget as HTMLElement;
     try {
       await navigator.clipboard.writeText(url);
