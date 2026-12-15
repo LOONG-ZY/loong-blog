@@ -887,3 +887,27 @@ button.star-setrow:hover{background:rgba(120,160,255,.18)}
   .star-hero-sub{display:none}
   .star-hero-overlay{top:72px}
 }
+
+/* ===== v5：修小地图/底栏遮挡 =====
+   根因1：.star-stage canvas{inset:0} 特异性(0,1,1)高于 .star-minimap(0,1,0)，
+   小地图的 right/bottom 一直被 inset 压住、钉在左上角与搜索框重叠。
+   用 .star-stage .star-minimap(0,2,0) + inset:auto 夺回定位，回到右下角。
+   根因2：底部栏 bottom:14px 与固定播放器(bottom:16px+高约77px)同区重叠。
+   给底栏留播放器净空 --star-player-clear；播放器常驻无收起态，故恒定留空，
+   全屏时播放器不在全屏层内，净空收回 14px 不留空洞。 */
+.star-stage{--star-player-clear:102px}
+.star-stage:fullscreen{--star-player-clear:14px}
+.star-stage .star-minimap{inset:auto;right:16px;bottom:calc(var(--star-player-clear) + 50px);cursor:pointer}
+.star-bottombar{bottom:var(--star-player-clear)}
+.star-card{bottom:calc(var(--star-player-clear) + 50px)}
+.star-subtitle{bottom:calc(var(--star-player-clear) + 50px)}
+@media(max-width:720px){
+  /* 移动端播放器高约69px+bottom16px，净空92px；小地图本就隐藏 */
+  .star-stage{--star-player-clear:92px}
+  .star-stage:fullscreen{--star-player-clear:10px}
+  .star-bottombar{bottom:var(--star-player-clear)}
+  .star-card{bottom:calc(var(--star-player-clear) + 48px)}
+  .star-subtitle{bottom:calc(var(--star-player-clear) + 48px)}
+  .star-zoomctl{bottom:calc(var(--star-player-clear) + 48px)}
+  .star-connect-panel{bottom:calc(var(--star-player-clear) + 48px)}
+}
