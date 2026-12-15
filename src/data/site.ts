@@ -18,7 +18,6 @@ export const NAV = [
   { label: '项目', href: '/projects/', icon: '✦' },
   { label: '工具', href: '/tools/', icon: '⚒' },
   { label: '友链', href: '/friends/', icon: '♡' },
-  { label: '时间线', href: '/timeline/', icon: '◷' },
   { label: '短札', href: '/notes/', icon: '✎' },
   { label: '追番书单', href: '/shelf/', icon: '▣' },
   { label: '留言板', href: '/guestbook/', icon: '✉' },
@@ -64,16 +63,17 @@ export const PROJECTS = [
   },
 ];
 
-// 友链：示例条目，换成朋友的站点即可（name/desc/url/avatar 任改）。
+// 友链：真实站点；新朋友往这里加一条即可。
 export const FRIENDS = [
   { name: '松坂日记', desc: 'Shirone 主题作者的笔记博客，本站质感的参考来源。', url: 'https://blog.mysqil.com', glyph: '松' },
   { name: 'RyuChan', desc: 'Astro 静态博客模板，最初让我想做个人博客的项目。', url: 'https://github.com/kobaridev/RyuChan', glyph: 'R' },
   { name: 'Astro', desc: '本站使用的静态站点框架官方站。', url: 'https://astro.build', glyph: 'A' },
-  { name: '示例友链', desc: '这里放朋友的博客，一句话介绍，点开就能串门。（可替换）', url: 'https://github.com/LOONG-ZY', glyph: '友' },
 ];
 
 // 时间线 / 动态：真实节点；新动态往最前面加。
 export const TIMELINE = [
+  { date: '2026-12-15', title: '星图搬进首页', text: '打开博客就是一片银河：板块是行星，文章连成星座，点一颗星跃迁过去。' },
+  { date: '2026-12-15', title: '集百家之长', text: '参考 Fuwari、AstroPaper、Butterfly 等开源主题，补齐短札、追番书单、歌词同步与留言板。' },
   { date: '2026-12-14', title: '博客迁移到 Astro 框架', text: '从单个 HTML 文件拆成正规项目：文章 Markdown 化、壁纸独立存放、GitHub Actions 自动部署。' },
   { date: '2026-12-14', title: '「LOONG 的小站」开站', text: '第一版上线：8 篇开站文章、5 张主题壁纸、音乐播放器与工具箱。' },
   { date: '2026-12-14', title: '整理仓库', text: '把练习仓库与旧站点设为私人可见，留下的都是想认真对待的。' },
@@ -108,11 +108,9 @@ export const QUOTES = [
   { text: '所谓活着，就是收集这些看起来没什么用的瞬间。', from: '日常随笔' },
 ];
 
-// 追番与书单：数据驱动，示例条目请替换成你真正在看的（status: 在看/想看/看完，progress 0-100）
+// 追番与书单：数据驱动，在看/想看往这里加（status: 在看/想看/看完，progress 0-100）
 export const SHELF = [
-  { kind: '番剧', title: '葬送的芙莉莲', meta: '示例 · 请替换', status: '在看', progress: 62, rating: 5, note: '慢慢收集魔法的故事，和这个小站的气质最合。', cover: 'forest' },
-  { kind: '番剧', title: '示例番剧（可替换）', meta: '在 src/data/site.ts 的 SHELF 里改', status: '想看', progress: 0, rating: 0, note: '把你追的番写在这里，进度条和评分会自动渲染。', cover: 'sakura' },
-  { kind: '书籍', title: '示例书单（可替换）', meta: '在 src/data/site.ts 的 SHELF 里改', status: '在看', progress: 35, rating: 4, note: '书、漫画、轻小说都能放，kind 写「书籍」即可。', cover: 'desk' },
+  { kind: '番剧', title: '葬送的芙莉莲', meta: '番剧', status: '在看', progress: 62, rating: 5, note: '慢慢收集魔法的故事，和这个小站的气质最合。', cover: 'forest' },
   { kind: '书籍', title: '印尼语学习笔记（自整理）', meta: '语言学习', status: '在看', progress: 48, rating: 4, note: '每天一个词，慢慢攒成自己的词库。', cover: 'sea' },
 ];
 
