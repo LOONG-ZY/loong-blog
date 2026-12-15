@@ -2,7 +2,7 @@ import { getCollection } from 'astro:content';
 import { allPosts, isoDate, url } from './posts';
 import type { StarNode } from '../scripts/stars';
 
-/** 星图数据源：首页首屏与 /stars/ 共用同一份，保证两处一致。
+/** 星图数据源：首页首屏星图导航使用。
  *  文章=命名星（按分类成星座），短札=小星，全部模块=行星信标。
  *  以后加文章/短札会自动多星，无需改这里。 */
 export async function buildStarNodes(): Promise<StarNode[]> {
