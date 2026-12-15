@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { allPosts, taxonomy, url } from '../lib/posts';
-import { SITE, SKILLS } from '../data/site';
+import { SITE, SKILLS, TIMELINE } from '../data/site';
 import { readingStats } from '../lib/posts';
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
@@ -60,6 +60,16 @@ const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
       {SKILLS.map((s) => (
         <div class="bar-row"><span>{s.name}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" rx="5" class="bar-bg" /><rect width={s.level} height="10" rx="5" class="bar-fill" /></svg><b>{s.level}%</b></div>
       ))}
+      <h2>小站足迹</h2>
+      <div class="timeline">
+        {TIMELINE.map((item) => (
+          <div class="tl-item"><span class="date">{item.date}</span><h3>{item.title}</h3><p>{item.text}</p></div>
+        ))}
+      </div>
+      <div class="namecard">
+        <div><b>✦ LOONG 的小站</b><span>慢慢收集，认真生活 · AI / 音乐 / 印尼语 / 工具</span></div>
+        <button class="btn tonal" type="button" data-copy-card>复制名片</button>
+      </div>
       <p class="row" style="margin-top:22px">
         <a class="btn primary" href={url('/archive/')}>翻翻文章</a>
         <a class="btn tonal" href={url('/friends/')}>友链串门</a>

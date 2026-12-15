@@ -5,7 +5,7 @@ import { url } from '../lib/posts';
 // 追番与书单（借鉴 Butterfly/安知鱼追番页）：数据文件驱动 + Bangumi 公开 API 搜索预览
 const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - r);
 ---
-<BaseLayout title="追番与书单 · LOONG 的小站" pageTitle="▣ 追番与书单" pageDesc="在看、想看、看完的番和书。条目在 src/data/site.ts 的 SHELF 里维护，示例条目请替换成你真正在看的。" crumb="首页 / 追番书单">
+<BaseLayout title="追番与书单 · LOONG 的小站" pageTitle="▣ 追番与书单" pageDesc="在看、想看、看完的番和书。慢慢看，慢慢记。" crumb="首页 / 追番书单">
   <div class="seg reveal" role="group" aria-label="筛选状态" id="shelfFilter">
     <button class="on" data-filter="全部">全部</button>
     <button data-filter="在看">在看</button>

@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import StarStage from '../components/StarStage.astro';
@@ -7,20 +8,32 @@ const posts = await allPosts();
 const pinned = posts.filter((p) => p.data.pinned);
 const latest = posts.filter((p) => !p.data.pinned);
 const { cats } = taxonomy(posts);
+const notes = (await getCollection('notes', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const daySeed = Math.floor(Date.now() / 86400000);
+const dailyPost = posts[daySeed % posts.length];
+const noteTexts = notes.map((n) => (n.body || '').trim().replace(/[#>*`]/g, '').slice(0, 42));
 const CAT_ICON: Record<string, string> = {
   '日常随笔': '☾', 'AI 探索': '✦', '语言学习': '🪄', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
 };
 ---
-<BaseLayout>
+<BaseLayout explore={false}>
   <StarStage slot="bleed" variant="home" />
   <div id="home-content" class="home-content-anchor"></div>
-  <div class="panel reveal" style="display:flex;gap:16px;align-items:center">
-    <span style="font-size:34px">✨</span>
-    <div>
-      <b>最近在折腾</b>
-      <p class="muted" style="margin:2px 0 0">AI Agent 与 Skills、印尼语学习、音乐播放器，还有把这个博客打磨成一本真正的魔导书。</p>
+  <section class="daily-pick reveal" aria-label="今日星签">
+    <div class="daily-pick-main">
+      <span class="eyebrow-lite">✦ 今日星签 · 每天换一颗</span>
+      <a class="daily-pick-title" href={url(`/posts/${dailyPost.id}/`)}>{dailyPost.data.title}</a>
+      <p>{dailyPost.data.description}</p>
+      <div class="row"><a class="btn primary" href={url(`/posts/${dailyPost.id}/`)}>读这篇 →</a><a class="btn tonal" href={url('/notes/')}>翻短札</a></div>
     </div>
-  </div>
+    <div class="daily-notes">
+      <b>✎ 最新短札</b>
+      {notes.map((n, i) => (
+        <a href={url('/notes/')}><span>{n.data.mood || '短札'}</span>{noteTexts[i]}…</a>
+      ))}
+    </div>
+  </section>
 
   {pinned.length > 0 && (
     <>
@@ -74,17 +87,8 @@ const CAT_ICON: Record<string, string> = {
     ))}
   </div>
 
-  <div class="section-head reveal"><h2>♡ 站内好去处</h2><span class="line"></span></div>
-  <div class="catgrid">
-    <a class="catcard reveal" href="#star-stage"><span class="g">✦</span><b>星空导航</b><span>回到首屏，探索每一颗星辰</span></a>
-    <a class="catcard reveal" href={url('/music/')}><span class="g">♪</span><b>音乐</b><span>试听、开放曲库与本地文件</span></a>
-    <a class="catcard reveal" href={url('/gallery/')}><span class="g">▦</span><b>相册</b><span>主题壁纸原画画廊</span></a>
-    <a class="catcard reveal" href={url('/projects/')}><span class="g">✦</span><b>项目</b><span>正在做的东西</span></a>
-    <a class="catcard reveal" href={url('/tools/')}><span class="g">⚒</span><b>工具箱</b><span>查词、番茄钟与小工具</span></a>
-    <a class="catcard reveal" href={url('/timeline/')}><span class="g">◷</span><b>时间线</b><span>小站的足迹</span></a>
-    <a class="catcard reveal" href={url('/friends/')}><span class="g">♡</span><b>友链</b><span>去朋友家串门</span></a>
-    <a class="catcard reveal" href={url('/notes/')}><span class="g">✎</span><b>短札</b><span>碎碎念瀑布流</span></a>
-    <a class="catcard reveal" href={url('/shelf/')}><span class="g">▣</span><b>追番书单</b><span>在看与想看</span></a>
-    <a class="catcard reveal" href={url('/guestbook/')}><span class="g">✉</span><b>留言板</b><span>给小站留封信</span></a>
-  </div>
+  <section class="subscribe-band reveal" aria-label="订阅">
+    <div><b>✉ 把小站收进你的阅读器</b><p>RSS 订阅新文章，或去 GitHub 看看这本魔导书是怎么写的。</p></div>
+    <div class="row"><a class="btn primary" href={url('/rss.xml')}>RSS 订阅</a><a class="btn tonal" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">GitHub 源码</a></div>
+  </section>
 </BaseLayout>
