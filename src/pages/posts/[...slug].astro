@@ -73,7 +73,7 @@ const orbit = rel.map((p, i) => {
 
       {rel.length > 0 && (
         <>
-          <div class="section-head"><h2>✦ 相关文章 · 轨道星图</h2><span class="line"></span><a href={url(`/stars/?focus=${post.id}`)}>在星图里看这颗星 →</a></div>
+          <div class="section-head"><h2>✦ 相关文章 · 轨道星图</h2><span class="line"></span><a href={url(`/?focus=${post.id}#star-stage`)}>在星图里看这颗星 →</a></div>
           <div class="orbit-map reveal" aria-label="相关文章轨道星图">
             <span class="orbit-ring r1"></span><span class="orbit-ring r2"></span>
             <div class="orbit-core" title={post.data.title}>✦<span>本篇</span></div>
