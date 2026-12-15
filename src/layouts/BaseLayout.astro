@@ -154,6 +154,8 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       </section>
     )}
 
+    <slot name="bleed" />
+
     <div class="layout">
       <Sidebar />
       <main><slot /></main>
