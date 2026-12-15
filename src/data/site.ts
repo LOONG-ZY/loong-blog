@@ -19,6 +19,9 @@ export const NAV = [
   { label: '工具', href: '/tools/', icon: '⚒' },
   { label: '友链', href: '/friends/', icon: '♡' },
   { label: '时间线', href: '/timeline/', icon: '◷' },
+  { label: '短札', href: '/notes/', icon: '✎' },
+  { label: '追番书单', href: '/shelf/', icon: '▣' },
+  { label: '留言板', href: '/guestbook/', icon: '✉' },
   { label: '关于', href: '/about/', icon: '☾' },
 ];
 
@@ -84,3 +87,50 @@ export const GALLERY = WALLS.map((w) => ({
   title: w.name,
   caption: `${w.sub}。${w.line}`,
 }));
+
+// 首页打字机副标题（借鉴 Butterfly 全屏 banner + 打字机）
+export const TYPEWRITER = [
+  '慢慢收集，认真生活。',
+  '把折腾过的工具，收进魔导书。',
+  '每天捡一个印尼语单词。',
+  '歌单掌握在自己手里才安心。',
+  '让 AI Agent 替我干活，我负责慢慢走。',
+];
+
+// 每日一言（本地轮换，不依赖外部接口）
+export const QUOTES = [
+  { text: '收集本身，就是旅行的意义。', from: '小站信条' },
+  { text: 'Pelan-pelan saja. 慢慢来就好。', from: '印尼语日常' },
+  { text: '模型决定智商上限，工具和流程决定它能干多少活。', from: 'AI 探索笔记' },
+  { text: '播放器是容器，歌才是内容；但一个好容器，会让你更想打开它。', from: '音乐笔记' },
+  { text: '安静地整理自己，也是一种前进。', from: '日常随笔' },
+  { text: '把日子过成值得记录的样子，再把记录写成值得回看的文章。', from: '开站记' },
+  { text: '所谓活着，就是收集这些看起来没什么用的瞬间。', from: '日常随笔' },
+];
+
+// 追番与书单：数据驱动，示例条目请替换成你真正在看的（status: 在看/想看/看完，progress 0-100）
+export const SHELF = [
+  { kind: '番剧', title: '葬送的芙莉莲', meta: '示例 · 请替换', status: '在看', progress: 62, rating: 5, note: '慢慢收集魔法的故事，和这个小站的气质最合。', cover: 'forest' },
+  { kind: '番剧', title: '示例番剧（可替换）', meta: '在 src/data/site.ts 的 SHELF 里改', status: '想看', progress: 0, rating: 0, note: '把你追的番写在这里，进度条和评分会自动渲染。', cover: 'sakura' },
+  { kind: '书籍', title: '示例书单（可替换）', meta: '在 src/data/site.ts 的 SHELF 里改', status: '在看', progress: 35, rating: 4, note: '书、漫画、轻小说都能放，kind 写「书籍」即可。', cover: 'desk' },
+  { kind: '书籍', title: '印尼语学习笔记（自整理）', meta: '语言学习', status: '在看', progress: 48, rating: 4, note: '每天一个词，慢慢攒成自己的词库。', cover: 'sea' },
+];
+
+// 关于页技能/兴趣标签
+export const SKILLS = [
+  { name: 'AI Agent / Skills', level: 86 },
+  { name: '音乐播放器与音源', level: 82 },
+  { name: '印尼语', level: 58 },
+  { name: '桌面与搞机工具', level: 78 },
+  { name: 'Astro / 静态站点', level: 72 },
+  { name: '慢慢生活', level: 95 },
+];
+
+// 留言板 Giscus 配置：填好 repoId/categoryId 后自动启用，未填时只展示信封墙与启用说明。
+// 获取方式：https://giscus.app 选择仓库 LOONG-ZY/loong-blog（需开启 Discussions 并安装 giscus app）
+export const GISCUS = {
+  repo: 'LOONG-ZY/loong-blog',
+  repoId: '',
+  category: 'Announcements',
+  categoryId: '',
+};
