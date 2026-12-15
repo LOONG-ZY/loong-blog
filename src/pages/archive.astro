@@ -1,15 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { allPosts, isoDate, url } from '../lib/posts';
+import { allPosts, isoDate, taxonomy, url } from '../lib/posts';
 const posts = await allPosts();
 const years = new Map<number, typeof posts>();
 for (const p of posts) {
   const y = p.data.date.getFullYear();
   years.set(y, [...(years.get(y) || []), p]);
 }
+// 星座视图：横轴时间、纵轴分类泳道，同分类连成星座折线，星的大小随字数
+const { cats } = taxonomy(posts);
+const CAT_COLORS = ['#ffd98a', '#8affc1', '#ffb7d5', '#8ad8ff', '#c4a6ff', '#ffa07a'];
+const times = posts.map((p) => p.data.date.valueOf());
+const tMin = Math.min(...times), tMax = Math.max(...times);
+const starPos = posts.map((p) => {
+  const lane = cats.findIndex(([c]) => c === p.data.category);
+  const x = tMax === tMin ? 50 : 7 + ((p.data.date.valueOf() - tMin) / (tMax - tMin)) * 86;
+  const y = cats.length <= 1 ? 50 : 12 + (lane / (cats.length - 1)) * 76;
+  return { p, x, y, color: CAT_COLORS[lane % CAT_COLORS.length] };
+});
+const lanes = cats.map(([c], i) => ({
+  c,
+  y: cats.length <= 1 ? 50 : 12 + (i / (cats.length - 1)) * 76,
+  color: CAT_COLORS[i % CAT_COLORS.length],
+  points: starPos.filter((s) => s.p.data.category === c).sort((a, b) => a.x - b.x),
+}));
 ---
-<BaseLayout title="归档 · LOONG 的小站" pageTitle="归档" pageDesc={`魔导书的目录页：一共 ${posts.length} 篇，按时间倒序收好。`} crumb="首页 / 归档">
-  <div class="card reveal">
+<BaseLayout title="归档 · LOONG 的小站" pageTitle="归档" pageDesc={`魔导书的目录页：一共 ${posts.length} 篇，按时间倒序收好。也可以切到星座视图，把文章当星星看。`} crumb="首页 / 归档">
+  <div class="row reveal" style="margin-bottom:16px">
+    <div class="seg" role="group" aria-label="归档视图切换">
+      <button data-archive-view="timeline" class="on" aria-pressed="true">▤ 时间轴</button>
+      <button data-archive-view="constellation" aria-pressed="false">✦ 星座视图</button>
+    </div>
+    <a class="btn tonal" href={url('/stars/')}>🌌 去全屏星图探索</a>
+  </div>
+
+  <div class="card reveal" data-archive-pane="timeline">
     {[...years.entries()].map(([year, items]) => (
       <>
         <div class="archive-year">{year} <span>{items.length} 篇</span></div>
@@ -24,4 +49,43 @@ for (const p of posts) {
     ))}
     {posts.length === 0 && <div class="empty"><span class="big">🍃</span>还没有文章，第一页魔法等你来写。</div>}
   </div>
+
+  <div class="archive-stars reveal" data-archive-pane="constellation" hidden>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {lanes.map((l) => l.points.length > 1 && (
+        <polyline points={l.points.map((s) => `${s.x},${s.y}`).join(' ')} style={`stroke:${l.color}`} />
+      ))}
+    </svg>
+    {lanes.map((l) => (
+      <span class="as-lane" style={`top:${l.y}%;color:${l.color}`}>{l.c}座</span>
+    ))}
+    {starPos.map(({ p, x, y, color }) => (
+      <a class="as-star" href={url(`/posts/${p.id}/`)} style={`left:${x}%;top:${y}%;--c:${color}`} title={`${p.data.title} · ${isoDate(p.data.date)}`}>
+        <i></i><span>{p.data.title}</span>
+      </a>
+    ))}
+    <p class="as-axis"><span>← 更早</span><span>时间 →</span></p>
+  </div>
+  <script>
+    function initArchiveView() {
+      const btns = document.querySelectorAll<HTMLElement>('[data-archive-view]');
+      btns.forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.archiveView;
+          btns.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          document.querySelectorAll<HTMLElement>('[data-archive-pane]').forEach((pane) => {
+            pane.hidden = pane.dataset.archivePane !== view;
+          });
+        });
+      });
+    }
+    document.addEventListener('astro:page-load', initArchiveView);
+    initArchiveView();
+  </script>
 </BaseLayout>
