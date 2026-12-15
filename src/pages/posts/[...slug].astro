@@ -19,6 +19,11 @@ const { post, prev, next, rel } = Astro.props;
 const { Content, headings } = await render(post);
 const stats = readingStats(post);
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+// 相关文章轨道小星图：本篇在中心，相关文章绕轨道排布
+const orbit = rel.map((p, i) => {
+  const a = (i / Math.max(1, rel.length)) * Math.PI * 2 - Math.PI / 2.4;
+  return { p, x: 50 + Math.cos(a) * 36, y: 50 + Math.sin(a) * 33 };
+});
 ---
 <BaseLayout
   title={`${post.data.title} · LOONG 的小站`}
@@ -68,7 +73,16 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
       {rel.length > 0 && (
         <>
-          <div class="section-head"><h2>✦ 相关文章</h2><span class="line"></span></div>
+          <div class="section-head"><h2>✦ 相关文章 · 轨道星图</h2><span class="line"></span><a href={url(`/stars/?focus=${post.id}`)}>在星图里看这颗星 →</a></div>
+          <div class="orbit-map reveal" aria-label="相关文章轨道星图">
+            <span class="orbit-ring r1"></span><span class="orbit-ring r2"></span>
+            <div class="orbit-core" title={post.data.title}>✦<span>本篇</span></div>
+            {orbit.map(({ p, x, y }) => (
+              <a class="orbit-star" href={url(`/posts/${p.id}/`)} style={`left:${x}%;top:${y}%`} title={`${p.data.title} · ${p.data.category}`}>
+                <i></i><span>{p.data.title}</span>
+              </a>
+            ))}
+          </div>
           <div class="related-grid">
             {rel.map((p) => (
               <a class="mini-card reveal" href={url(`/posts/${p.id}/`)}>
