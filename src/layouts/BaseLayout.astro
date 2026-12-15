@@ -78,6 +78,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       if (localStorage.getItem('loong-motion') === 'reduce') root.dataset.motion = 'reduce';
       root.dataset.width = localStorage.getItem('loong-width') || 'normal';
       root.dataset.fontsize = localStorage.getItem('loong-fontsize') || 'normal';
+      root.dataset.stars = localStorage.getItem('loong-stars') || 'standard';
     } catch (e) {}
   </script>
 </head>
@@ -123,13 +124,15 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <div class="wrap">
     {hero ? (
       <section class="hero">
+        <canvas class="hero-stars" data-hero-stars aria-hidden="true"></canvas>
         <div class="hero-in">
           <span class="eyebrow">✦ LOONG'S GRIMOIRE</span>
           <h1>{SITE.name}</h1>
           <p class="tagline"><span id="typewriter" data-lines={JSON.stringify(TYPEWRITER)}>{TYPEWRITER[0]}</span><span class="caret" aria-hidden="true">▍</span></p>
           <p class="hero-sub">AI Agent、音乐、印尼语与实用工具——把折腾过的、学过的、听过的，一页页收进自己的魔导书。</p>
           <div class="hero-actions">
-            <a class="btn primary" href="#latest">开始阅读 ↓</a>
+            <a class="btn primary" href={url('/stars/')}>✦ 进入星辰探索</a>
+            <a class="btn glass" href="#latest">开始阅读 ↓</a>
             <a class="btn glass" href={url('/music/')}>♪ 打开音乐</a>
             <button class="btn glass" id="wallBtn2">🖼 换一张壁纸</button>
             <button class="btn glass" id="randomWall">🎲 随机壁纸</button>
@@ -230,6 +233,14 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
             <button data-font-pref="small">小</button>
             <button data-font-pref="normal">标准</button>
             <button data-font-pref="large">大</button>
+          </div>
+        </div>
+        <div class="setrow">
+          <div><b>星空特效</b><span>首页星空层与星图密度</span></div>
+          <div class="seg" id="starsSeg">
+            <button data-stars-pref="off">关闭</button>
+            <button data-stars-pref="standard">标准</button>
+            <button data-stars-pref="rich">繁星</button>
           </div>
         </div>
         <div class="setrow">
