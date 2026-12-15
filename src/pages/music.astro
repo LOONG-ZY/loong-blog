@@ -1,182 +1,535 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="音乐 · LOONG 的小站" pageTitle="♪ 音乐" pageDesc="合法公开来源：iTunes 官方 30 秒试听、Audius 开放平台完整曲目，也可以播放你本地的音频文件。播放时翻到其它页面，底部播放器不会中断。" crumb="首页 / 音乐">
-  <div class="card reveal">
-    <div class="seg" role="group" aria-label="选择音源">
-      <button class="on" data-source="itunes">iTunes 试听</button>
-      <button data-source="audius">Audius 开放曲库</button>
-      <label>本地文件<input id="localFiles" type="file" accept="audio/*" multiple hidden /></label>
-    </div>
-    <p class="row" style="margin-top:14px">
-      <span class="grow"><input id="musicQuery" placeholder="搜索歌曲或歌手，如 lofi / 周杰伦" /></span>
-      <button class="primary" id="musicSearch">搜索</button>
-      <button class="ghost" id="musicHot">Audius 热门</button>
-    </p>
-    <div id="musicStatus" class="muted" style="margin-top:14px">搜一首歌，或者点「Audius 热门」看看今天大家在听什么。</div>
-    <div id="musicResults"></div>
-  </div>
+<BaseLayout title="音乐 · LOONG 的小站" pageTitle="♪ 音乐" pageDesc="打开就能听：24 小时电台、开放曲库全曲、主流歌曲 30 秒试听，还有你本地的文件。播放时翻到其它页面，底部播放器不会中断。" crumb="首页 / 音乐">
+<!-- 正在播放：大唱片 + 氛围光 -->
+<section class="music-hero" id="musicHero">
+<div class="music-hero-glow" aria-hidden="true"></div>
+<div class="music-disc-wrap">
+<div class="music-disc" id="heroDisc"><span class="music-disc-note">♪</span></div>
+<div class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="music-hero-main">
+<p class="music-hero-eyebrow"><span class="music-live-dot"></span><span id="heroBadge">夜晚电台</span></p>
+<h2 id="heroTitle">挑一首，或者直接开电台</h2>
+<p class="music-hero-artist" id="heroArtist">电台和开放全曲可以一直听下去，不用等加载歌单。</p>
+<div class="music-hero-controls">
+<button class="music-ctl" id="heroPrev" aria-label="上一首">⏮</button>
+<button class="music-ctl main" id="heroToggle" aria-label="播放或暂停">▶</button>
+<button class="music-ctl" id="heroNext" aria-label="下一首">⏭</button>
+<a class="music-ext" id="heroExt" href="#" target="_blank" rel="noopener" hidden>去原平台听全曲 ↗</a>
+</div>
+<p class="music-boundary">主流版权歌在这里是官方 30 秒试听，想听完整版点「去原平台」；<b>电台、开放全曲和本地文件，随便听完整首。</b></p>
+</div>
+</section>
 
-  <div class="card reveal lyrics-card" id="lyricsCard">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">🎤 歌词</h2>
-      <span class="muted small">开放歌词库 LRCLIB · 同步滚动高亮</span>
-    </div>
-    <p class="muted" id="lyricsHint">播放一首歌，这里会自动去 LRCLIB 查同步歌词；也可以手动搜歌词。</p>
-    <p class="row">
-      <span class="grow"><input id="lyricsQuery" placeholder="歌名 + 歌手，如 晴天 周杰伦" /></span>
-      <button class="primary" id="lyricsSearch">查歌词</button>
-    </p>
-    <div class="lyrics-box" id="lyricsBox">
-      <div class="empty"><span class="big">🎵</span>还没有歌词。先播放一首歌，或者在上面搜一搜。</div>
-    </div>
-  </div>
-  <script>
-    function initMusic() {
-    if (!document.getElementById('musicSearch')) return;
-    let source = 'itunes';
-    let tracks: any[] = [];
-    const status = document.getElementById('musicStatus')!;
-    const results = document.getElementById('musicResults')!;
-    const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-    function render() {
-      results.innerHTML = tracks.map((t, i) => `
-        <div class="track">
-          ${t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async">` : '<span class="noimg">♪</span>'}
-          <div class="info"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>
-          <button class="primary" data-play="${i}">▶ 播放</button>
-        </div>`).join('') || '<div class="empty"><span class="big">🍃</span>没有结果，换个关键词试试。Audius 是开放曲库，主流歌手可能搜不到，试试 lofi。</div>';
-      results.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
-        (window as any).__loongPlayer?.setList(tracks, Number((b as HTMLElement).dataset.play));
-      }));
-    }
-    async function search() {
-      const q = (document.getElementById('musicQuery') as HTMLInputElement).value.trim();
-      if (!q) { status.textContent = '先输入关键词。'; return; }
-      status.innerHTML = '<div class="skeleton" style="height:52px"></div>';
-      try {
-        if (source === 'itunes') {
-          const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=24&country=CN`);
-          if (!r.ok) throw new Error('bad');
-          const d = await r.json();
-          tracks = (d.results || []).filter((x: any) => x.previewUrl).map((x: any) => ({
-            title: x.trackName, artist: x.artistName, src: x.previewUrl, cover: x.artworkUrl100,
-          }));
-        } else {
-          const r = await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=LOONG_BLOG`);
-          if (!r.ok) throw new Error('bad');
-          const d = await r.json();
-          tracks = (d.data || []).map((x: any) => ({
-            title: x.title, artist: x.user?.name || 'Audius',
-            src: `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=LOONG_BLOG`,
-            cover: x.artwork?.['150x150'],
-          }));
-        }
-        status.textContent = `找到 ${tracks.length} 首。`;
-        render();
-      } catch { status.textContent = '搜索失败，网络或接口暂时不可用，稍后再试。'; }
-    }
-    document.querySelectorAll('[data-source]').forEach(b => b.addEventListener('click', () => {
-      source = (b as HTMLElement).dataset.source!;
-      document.querySelectorAll('[data-source]').forEach(x => x.classList.toggle('on', x === b));
-    }));
-    document.getElementById('musicSearch')?.addEventListener('click', search);
-    document.getElementById('musicQuery')?.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
-    document.getElementById('musicHot')?.addEventListener('click', async () => {
-      status.innerHTML = '<div class="skeleton" style="height:52px"></div>';
-      try {
-        const r = await fetch('https://api.audius.co/v1/tracks/trending?app_name=LOONG_BLOG');
-        if (!r.ok) throw new Error('bad');
-        const d = await r.json();
-        tracks = (d.data || []).slice(0, 24).map((x: any) => ({
-          title: x.title, artist: x.user?.name || 'Audius',
-          src: `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=LOONG_BLOG`,
-          cover: x.artwork?.['150x150'],
-        }));
-        status.textContent = `热门曲目 ${tracks.length} 首。`;
-        render();
-      } catch { status.textContent = '热门榜读取失败，稍后再试。'; }
-    });
-    document.getElementById('localFiles')?.addEventListener('change', e => {
-      const files = [...((e.target as HTMLInputElement).files || [])];
-      tracks = files.map(f => ({ title: f.name.replace(/\.[^.]+$/, ''), artist: '本地文件', src: URL.createObjectURL(f) }));
-      status.textContent = `已载入 ${tracks.length} 个本地文件。`;
-      render();
-    });
-    }
-    // ---- 歌词（LRCLIB 开放 API）----
-    let lyricLines: { t: number; text: string }[] = [];
-    let lyricFor = '';
-    function parseLrc(lrc: string) {
-      const out: { t: number; text: string }[] = [];
-      for (const line of lrc.split('\n')) {
-        const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
-        if (m) out.push({ t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() });
-      }
-      return out.filter((x) => x.text).sort((a, b) => a.t - b.t);
-    }
-    async function fetchLyrics(title: string, artist: string) {
-      const key = `${title} ${artist}`.trim();
-      if (!key || key === lyricFor) return;
-      lyricFor = key;
-      const box = document.getElementById('lyricsBox')!;
-      const hint = document.getElementById('lyricsHint')!;
-      box.innerHTML = '<div class="skeleton" style="height:120px"></div>';
-      try {
-        const qs = new URLSearchParams({ track_name: title, artist_name: artist });
-        let r = await fetch(`https://lrclib.net/api/get?${qs}`);
-        let d = r.ok ? await r.json() : null;
-        if (!d?.syncedLyrics && !d?.plainLyrics) {
-          const r2 = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(key)}`);
-          const arr = r2.ok ? await r2.json() : [];
-          d = (arr || []).find((x: any) => x.syncedLyrics) || (arr || [])[0] || null;
-        }
-        if (d?.syncedLyrics) {
-          lyricLines = parseLrc(d.syncedLyrics);
-          hint.textContent = `《${d.trackName || title}》· ${d.artistName || artist}，歌词会跟着播放滚动。`;
-          box.innerHTML = lyricLines.map((l, i) => `<p class="lyric-line" data-i="${i}">${esc(l.text)}</p>`).join('');
-        } else if (d?.plainLyrics) {
-          lyricLines = [];
-          hint.textContent = `《${d.trackName || title}》只有纯文本歌词，没有同步时间轴。`;
-          box.innerHTML = d.plainLyrics.split('\n').filter(Boolean).map((l: string) => `<p class="lyric-line plain">${esc(l)}</p>`).join('');
-        } else {
-          lyricLines = [];
-          hint.textContent = 'LRCLIB 里没找到这首歌的歌词。';
-          box.innerHTML = '<div class="empty"><span class="big">🍃</span>这首歌暂时没有歌词，换一首主流一点的试试，或者手动搜歌名。</div>';
-        }
-      } catch {
-        lyricLines = [];
-        box.innerHTML = '<div class="empty"><span class="big">🌧</span>歌词接口暂时读不到，音乐本身不受影响，稍后再试。</div>';
-      }
-    }
-    function initLyrics() {
-      const btn = document.getElementById('lyricsSearch');
-      if (!btn || (btn as HTMLElement).dataset.bound) return;
-      (btn as HTMLElement).dataset.bound = '1';
-      const go = () => {
-        const q = (document.getElementById('lyricsQuery') as HTMLInputElement).value.trim();
-        if (q) { lyricFor = ''; fetchLyrics(q, ''); }
-      };
-      btn.addEventListener('click', go);
-      document.getElementById('lyricsQuery')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-      document.addEventListener('loong:track', (e: any) => {
-        const t = e.detail || {};
-        if (document.getElementById('lyricsBox')) fetchLyrics(t.title || '', t.artist || '');
-      });
-      document.addEventListener('loong:time', (e: any) => {
-        if (!lyricLines.length) return;
-        const cur = e.detail?.currentTime ?? 0;
-        let idx = -1;
-        for (let i = 0; i < lyricLines.length; i++) if (lyricLines[i].t <= cur) idx = i;
-        document.querySelectorAll('.lyric-line').forEach((el, i) => {
-          const on = i === idx;
-          if (on && !el.classList.contains('on')) {
-            el.classList.add('on');
-            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          } else if (!on) el.classList.remove('on');
-        });
-      });
-    }
-    document.addEventListener('astro:page-load', () => { initMusic(); initLyrics(); });
-  </script>
+<div class="card music-card">
+<div class="seg music-seg" role="group" aria-label="选择音源">
+<button class="on" data-source="radio">📻 电台 · 打开即听</button>
+<button data-source="openverse">🌿 开放全曲</button>
+<button data-source="itunes">🎧 主流试听</button>
+<button data-source="audius">🎛 Audius</button>
+<button data-source="local">📁 本地文件</button>
+</div>
+<p class="music-source-note" id="sourceNote"></p>
+<p class="row music-search-row">
+<span class="grow"><input id="musicQuery" placeholder="搜电台，如 lofi / jazz / chill" autocomplete="off" /></span>
+<button class="primary" id="musicSearch">搜索</button>
+<button class="ghost" id="musicHot">精选推荐</button>
+</p>
+<div class="music-chips" id="musicChips"></div>
+<div class="music-drop" id="musicDrop" hidden>
+<span class="big">🎵</span>
+<p>把音频文件拖到这里，或者点下面按钮选择。可以多选，文件只在本机播放，不会上传。</p>
+<label class="primary music-file-btn">选择本地音频<input id="localFiles" type="file" accept="audio/*" multiple hidden /></label>
+</div>
+<div id="musicStatus" class="music-status" role="status"></div>
+<div id="musicResults" class="music-results"></div>
+</div>
+
+<div class="card lyrics-card" id="lyricsCard">
+<div class="row" style="justify-content:space-between">
+<h2 style="margin:0">🎤 歌词</h2>
+<span class="muted small">开放歌词库 LRCLIB · 同步滚动高亮 · 点歌词可跳转</span>
+</div>
+<p class="muted" id="lyricsHint">播放一首歌，这里会自动查同步歌词；也可以手动搜。</p>
+<p class="row">
+<span class="grow"><input id="lyricsQuery" placeholder="歌名 + 歌手，如 晴天 周杰伦" autocomplete="off" /></span>
+<button class="primary" id="lyricsSearch">查歌词</button>
+</p>
+<div class="lyrics-box" id="lyricsBox">
+<div class="empty"><span class="big">🎵</span>还没有歌词。先播放一首歌，或者在上面搜一搜。</div>
+</div>
+</div>
+
+<script>
+/* ============ 音乐页 v2 ============
+音源（全部合法公开来源，不抓取版权歌曲）：
+- 电台：精选公开电台流 + Radio Browser 目录搜索，打开即听、无限续播
+- 开放全曲：Openverse（CC 授权，含 Jamendo 等）完整曲目
+- 主流试听：iTunes 官方 30 秒试听（多区轮换，CN 区无结果的坑已绕开）
+- Audius：开放平台完整曲目（多节点轮换）
+- 本地文件：拖放/选择，本机播放
+歌词：LRCLIB，标题清洗 + 模糊搜索 + 缓存（旧版 esc 作用域 bug 已修） */
+const esc = (s: string) =>
+String(s?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]!));
+const fmtDur = (sec?: number) =>
+sec && Number.isFinite(sec)? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`: '';
+
+type Track = {
+title: string; artist: string; src: string; cover?: string;
+badge?: string; link?: string; live?: boolean; duration?: number; source?: string;
+};
+
+const CURATED_RADIO: Track[] = [
+{ title: 'Lofi 24/7', artist: 'laut.fm · lofi 嘻哈节拍', src: 'https://stream.laut.fm/lofi', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'Radio Paradise', artist: '精选摇滚 / 独立音乐', src: 'https://stream.radioparadise.com/mp3-192', badge: '电台 LIVE', live: true, source: 'radio', link: 'https://radioparadise.com'},
+{ title: 'Smooth Chill', artist: '放松 / 氛围', src: 'https://media-ssl.musicradio.com/ChillMP3', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'Nightwave Plaza', artist: '蒸汽波 / future funk', src: 'https://radio.plaza.one/mp3', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'Antenne Chillout', artist: 'chillout 慢摇', src: 'https://mp3channels.webradio.antenne.de/chillout', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: '0n Smooth Jazz', artist: '顺滑爵士', src: 'https://0n-smoothjazz.radionetz.de/0n-smoothjazz.aac', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'Your Classical Relax', artist: '古典放松', src: 'https://relax.stream.publicradio.org/relax.mp3', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'MANGORADIO', artist: '流行 / 舞曲', src: 'https://mangoradio.stream.laut.fm/mangoradio', badge: '电台 LIVE', live: true, source: 'radio'},
+];
+
+const SOURCE_META: Record<string, { note: string; placeholder: string; chips: string[]; hotLabel: string}> = {
+radio: {
+note: '24 小时公开电台，点开就响、一直播下去。某一台连不上会自动跳到下一台。',
+placeholder: '搜电台，如 lofi / jazz / chill / classical',
+chips: ['lofi', 'jazz', 'chillout', 'classical', 'ambient'],
+hotLabel: '精选电台',
+},
+openverse: {
+note: 'CC 开放授权的完整曲目（多来自 Jamendo），随便听完整首，卡片上标了授权类型。',
+placeholder: '搜开放全曲，如 lofi / piano / jazz / ambient',
+chips: ['lofi', 'piano', 'jazz', 'ambient', 'acoustic'],
+hotLabel: '随便来点',
+},
+itunes: {
+note: '主流歌曲的官方 30 秒试听，搜歌手名最准；想听全曲，点卡片右边的 ↗ 去原平台。',
+placeholder: '搜歌曲或歌手，如 周杰伦 / Taylor Swift / 晴天',
+chips: ['周杰伦', '林俊杰', 'Taylor Swift', '邓紫棋', 'lofi'],
+hotLabel: '热门试听',
+},
+audius: {
+note: 'Audius 开放平台的完整曲目，电子 / lofi / 独立音乐人居多，主流歌手可能搜不到。',
+placeholder: '搜 Audius，如 lofi / house / piano',
+chips: ['lofi', 'house', 'piano', 'chill', 'jazz'],
+hotLabel: '今日热门',
+},
+local: {
+note: '你自己的音频文件，完整播放，文件只留在本机。',
+placeholder: '',
+chips: [],
+hotLabel: '精选推荐',
+},
+};
+
+let source = 'radio';
+let tracks: Track[] = [];
+let searchSeq = 0;
+
+const $ = (id: string) => document.getElementById(id)!;
+const player = () => (window as any).__loongPlayer;
+
+async function fetchJSON(url: string, timeout = 9000): Promise<any> {
+const ctl = new AbortController();
+const timer = setTimeout(() => ctl.abort(), timeout);
+try {
+const r = await fetch(url, { signal: ctl.signal});
+if (!r.ok) throw new Error(`HTTP ${r.status}`);
+return await r.json();
+} finally { clearTimeout(timer);}
+}
+
+/* ---------- 各音源 ---------- */
+async function searchRadio(q: string): Promise<Track[]> {
+if (!q) return CURATED_RADIO;
+const hosts = ['de1.api.radio-browser.info', 'de2.api.radio-browser.info', 'nl1.api.radio-browser.info'];
+let lastErr: unknown;
+for (const host of hosts) {
+try {
+const d = await fetchJSON(
+`https://${host}/json/stations/search?name=${encodeURIComponent(q)}&limit=40&hidebroken=true&order=votes&reverse=true`,
+);
+const list = (d || [])
+.filter((s: any) => String(s.url_resolved || '').startsWith('https://'))
+.slice(0, 24)
+.map((s: any) => ({
+title: s.name.trim(), artist: [s.country, (s.tags || '').split(',').slice(0, 2).join(' / ')].filter(Boolean).join(' · ') || '公开电台',
+src: s.url_resolved, cover: s.favicon || undefined, badge: '电台 LIVE', live: true, source: 'radio',
+link: s.homepage || undefined,
+}));
+if (list.length) return list;
+lastErr = new Error('empty');
+} catch (e) { lastErr = e;}
+}
+throw lastErr || new Error('radio failed');
+}
+
+async function searchOpenverse(q: string): Promise<Track[]> {
+const term = q || ['lofi', 'piano', 'jazz', 'ambient'][Math.floor(Math.random() * 4)];
+const d = await fetchJSON(
+`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(term)}&categories=music&page_size=24&filter_dead=false`,
+);
+return (d.results || [])
+.filter((x: any) => x.url && (x.duration || 0) >= 60000)
+.map((x: any) => ({
+title: String(x.title || '未命名').replace(/\s+/g, ' ').trim(),
+artist: x.creator || 'Openverse',
+src: x.url,
+cover: x.thumbnail || undefined,
+badge: `全曲 · CC ${String(x.license || '').toUpperCase()}`.trim(),
+link: x.foreign_landing_url || undefined,
+duration: x.duration? Math.round(x.duration / 1000): undefined,
+source: 'openverse',
+}));
+}
+
+async function searchItunes(q: string): Promise<Track[]> {
+// CN 区 iTunes 搜索恒返回 0 条（实测），依次试 TW/HK/JP/US，哪个有结果用哪个
+for (const country of ['TW', 'HK', 'JP', 'US']) {
+try {
+const d = await fetchJSON(
+`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=24&country=${country}`,
+);
+const list = (d.results || []).filter((x: any) => x.previewUrl).map((x: any) => ({
+title: x.trackName, artist: x.artistName, src: x.previewUrl,
+cover: String(x.artworkUrl100 || '').replace('100x100', '600x600'),
+badge: '试听 30 秒', link: x.trackViewUrl,
+duration: x.trackTimeMillis? Math.round(x.trackTimeMillis / 1000): undefined,
+source: 'itunes',
+}));
+if (list.length) return list;
+} catch { /* 换下一个区 */}
+}
+return [];
+}
+
+const AUDIUS_HOSTS = ['api.audius.co', 'discoveryprovider.audius.co', 'discoveryprovider2.audius.co', 'discoveryprovider3.audius.co'];
+async function audiusFetch(path: string): Promise<any> {
+let lastErr: unknown;
+for (const host of AUDIUS_HOSTS) {
+try { return await fetchJSON(`https://${host}/v1/${path}`, 8000);}
+catch (e) { lastErr = e;}
+}
+throw lastErr || new Error('audius failed');
+}
+const mapAudius = (arr: any[]): Track[] => (arr || []).map((x: any) => ({
+title: x.title, artist: x.user?.name || 'Audius',
+src: `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=LOONG_BLOG`,
+cover: x.artwork?.['480x480'] || x.artwork?.['150x150'],
+badge: '全曲', duration: x.duration || undefined, source: 'audius',
+link: x.permalink? `https://audius.co${x.permalink}`: undefined,
+}));
+
+async function loadTracks(kind: 'search' | 'hot') {
+const seq = ++searchSeq;
+const status = $('musicStatus');
+const q = ($('musicQuery') as HTMLInputElement).value.trim();
+if (kind === 'search' &&!q && source!== 'radio' && source!== 'openverse') {
+status.textContent = '先输入关键词，或者点「精选推荐」直接听。';
+return;
+}
+status.innerHTML = '<div class="skeleton" style="height:58px"></div><div class="skeleton" style="height:58px;margin-top:10px"></div>';
+try {
+let list: Track[] = [];
+if (source === 'radio') list = await searchRadio(kind === 'hot'? '': q);
+else if (source === 'openverse') list = await searchOpenverse(kind === 'hot'? '': q);
+else if (source === 'itunes') list = await searchItunes(kind === 'hot'? '周杰伦': q);
+else if (source === 'audius') {
+const d = kind === 'hot'
+? await audiusFetch('tracks/trending?app_name=LOONG_BLOG')
+: await audiusFetch(`tracks/search?query=${encodeURIComponent(q)}&app_name=LOONG_BLOG`);
+list = mapAudius((d.data || []).slice(0, 24));
+}
+if (seq!== searchSeq) return;
+tracks = list;
+status.textContent = list.length
+? `${list.length} 首/台已就绪，点任意一首开始。播放中翻到别的页面也不会断。`
+: '';
+render();
+} catch {
+if (seq!== searchSeq) return;
+tracks = source === 'radio'? CURATED_RADIO: [];
+status.textContent = tracks.length
+? '在线目录暂时读不到，先听精选电台，不影响播放。'
+: '这个音源暂时连不上，换个音源或稍后再试——电台一般最稳。';
+render();
+}
+}
+
+function currentSrc(): string {
+return player()?.getState?.().track?.src || '';
+}
+function render() {
+const results = $('musicResults');
+const playing = currentSrc();
+results.innerHTML = tracks.map((t, i) => `
+<div class="music-track${t.src === playing? ' is-playing': ''}" data-row="${i}">
+<button class="music-track-main" data-play="${i}" aria-label="播放 ${esc(t.title)}">
+${t.cover? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=\\'music-noimg\\'>♪</span>'">`: '<span class="music-noimg">♪</span>'}
+<span class="music-track-info">
+<b>${esc(t.title)}</b>
+<span>${esc(t.artist)}</span>
+</span>
+${t.badge? `<span class="music-badge">${esc(t.badge)}</span>`: ''}
+${t.live? '<span class="music-dur live">LIVE</span>': t.duration? `<span class="music-dur">${fmtDur(t.duration)}</span>`: ''}
+<span class="music-play-ic">${t.src === playing? '♪': '▶'}</span>
+</button>
+${t.link? `<a class="music-track-ext" href="${esc(t.link)}" target="_blank" rel="noopener" title="去原平台" aria-label="去原平台听 ${esc(t.title)}">↗</a>`: ''}
+</div>`).join('')
+|| '<div class="empty"><span class="big">🍃</span>没有找到。换个关键词，或者切到电台直接听。</div>';
+results.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', () => {
+player()?.setList(tracks, Number((b as HTMLElement).dataset.play));
+}));
+}
+
+function setSource(next: string, load = true) {
+source = next;
+document.querySelectorAll('[data-source]').forEach((x) =>
+x.classList.toggle('on', (x as HTMLElement).dataset.source === next));
+const meta = SOURCE_META[next];
+$('sourceNote').textContent = meta.note;
+const input = $('musicQuery') as HTMLInputElement;
+input.placeholder = meta.placeholder;
+($('musicHot') as HTMLButtonElement).textContent = meta.hotLabel;
+$('musicChips').innerHTML = meta.chips
+.map((c) => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+$('musicChips').querySelectorAll('[data-chip]').forEach((b) => b.addEventListener('click', () => {
+input.value = (b as HTMLElement).dataset.chip!;
+loadTracks('search');
+}));
+const isLocal = next === 'local';
+$('musicDrop').hidden =!isLocal;
+document.querySelector('.music-search-row')?.toggleAttribute('hidden', isLocal);
+$('musicChips').toggleAttribute('hidden', isLocal);
+if (isLocal) {
+tracks = [];
+$('musicStatus').textContent = '选好文件就会出现在这里，点任意一首播放。';
+render();
+} else if (load) loadTracks('hot');
+}
+
+function addLocalFiles(files: File[]) {
+const audio = files.filter((f) => f.type.startsWith('audio/') || /\.(mp3|m4a|flac|wav|ogg|aac)$/i.test(f.name));
+if (!audio.length) { $('musicStatus').textContent = '这些文件里没有能播放的音频，换 mp3 / m4a / flac 试试。'; return;}
+tracks = audio.map((f) => ({
+title: f.name.replace(/\.[^.]+$/, ''), artist: '本地文件',
+src: URL.createObjectURL(f), badge: '本地全曲', source: 'local',
+}));
+$('musicStatus').textContent = `已载入 ${tracks.length} 个本地文件，点任意一首开始。`;
+render();
+}
+
+/* ---------- 正在播放 Hero 同步 ---------- */
+function syncHero() {
+const st = player()?.getState?.();
+const hero = $('musicHero');
+if (!hero) return;
+const t: Track | undefined = st?.track;
+hero.classList.toggle('playing',!!st &&!st.paused &&!!t);
+if (t) {
+$('heroTitle').textContent = t.title;
+$('heroArtist').textContent = t.artist;
+$('heroBadge').textContent = t.badge || '正在播放';
+const disc = $('heroDisc');
+disc.innerHTML = t.cover? `<img src="${esc(t.cover)}" alt="">`: '<span class="music-disc-note">♪</span>';
+hero.style.setProperty('--cover', t.cover? `url("${t.cover.replace(/"/g, '%22')}")`: 'none');
+const ext = $('heroExt') as HTMLAnchorElement;
+if (t.link) { ext.href = t.link; ext.hidden = false;} else ext.hidden = true;
+}
+($('heroToggle') as HTMLButtonElement).textContent = st &&!st.paused && t? '⏸': '▶';
+}
+
+/* ---------- 歌词（LRCLIB） ---------- */
+let lyricLines: { t: number; text: string}[] = [];
+let lyricSeq = 0;
+let lastLyricIdx = -2;
+
+const cleanTitle = (s: string) => String(s || '')
+.replace(/\s*[\(\[（]*(feat\.?|ft\.?|live|remix|remaster|version|版|伴奏|instrumental|explicit|clean)[^)\]）】]*[\)\]）】]/gi, '')
+.replace(/\s*-\s*(single|ep|remaster(ed)?( \d{4})?|live.*|radio edit)$/i, '')
+.replace(/\s+/g, ' ').trim();
+const cleanArtist = (s: string) => String(s || '')
+.split(/\s*(?:&|,|、|feat\.?|ft\.?|with)\s*/i)[0].trim();
+
+function parseLrc(lrc: string) {
+const out: { t: number; text: string}[] = [];
+for (const line of String(lrc).split('\n')) {
+const stamps = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+const text = line.replace(/\[\d+:\d+(?:\.\d+)?\]/g, '').trim();
+if (!text) continue;
+for (const m of stamps) out.push({ t: Number(m[1]) * 60 + Number(m[2]), text});
+}
+return out.sort((a, b) => a.t - b.t);
+}
+
+function scoreLyric(d: any, title: string, artist: string, duration?: number) {
+const norm = (s: string) => cleanTitle(s).toLowerCase().replace(/[\s\-·・'’]/g, '');
+let score = 0;
+if (norm(d.trackName || '') === norm(title)) score += 50;
+else if (norm(d.trackName || '').includes(norm(title)) || norm(title).includes(norm(d.trackName || ''))) score += 25;
+if (artist && norm(d.artistName || '').includes(norm(cleanArtist(artist)))) score += 30;
+if (d.syncedLyrics) score += 20;
+if (duration && d.duration) score -= Math.min(20, Math.abs(d.duration - duration) / 6);
+return score;
+}
+
+async function fetchLyrics(title: string, artist: string, duration?: number) {
+const box = $('lyricsBox');
+const hint = $('lyricsHint');
+if (!box) return;
+const seq = ++lyricSeq;
+const t = cleanTitle(title);
+const a = cleanArtist(artist);
+if (!t) return;
+const cacheKey = `loong-lyrics:${t}|${a}`.toLowerCase();
+let cached: any = null;
+try { cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');} catch {}
+const show = (d: any) => {
+if (seq!== lyricSeq) return;
+lastLyricIdx = -2;
+if (d?.syncedLyrics) {
+lyricLines = parseLrc(d.syncedLyrics);
+hint.textContent = `《${d.trackName || t}》· ${d.artistName || a}，歌词会跟着播放滚动，点任意一句可跳到那里。`;
+box.innerHTML = lyricLines.map((l, i) =>
+`<p class="lyric-line" data-i="${i}" data-t="${l.t}">${esc(l.text)}</p>`).join('');
+box.scrollTop = 0;
+} else if (d?.plainLyrics) {
+lyricLines = [];
+hint.textContent = `《${d.trackName || t}》只有纯文本歌词，没有同步时间轴。`;
+box.innerHTML = d.plainLyrics.split('\n').filter(Boolean)
+.map((l: string) => `<p class="lyric-line plain">${esc(l)}</p>`).join('');
+box.scrollTop = 0;
+} else if (d?.instrumental) {
+lyricLines = [];
+hint.textContent = '这首是纯音乐，没有歌词。';
+box.innerHTML = '<div class="empty"><span class="big">🎻</span>纯音乐，安心听旋律就好。</div>';
+} else {
+lyricLines = [];
+hint.textContent = '开放歌词库里没找到这首。电台和开放曲目常常没有歌词，主流歌曲一般都有。';
+box.innerHTML = '<div class="empty"><span class="big">🍃</span>这首暂时没有歌词。可以手动搜「歌名 + 歌手」再试一次。</div>';
+}
+};
+if (cached) { show(cached); return;}
+box.innerHTML = '<div class="skeleton" style="height:120px"></div>';
+hint.textContent = `正在为《${t}》找歌词…`;
+try {
+let best: any = null;
+// 1) 精确查
+try {
+const qs = new URLSearchParams({ track_name: t, artist_name: a});
+if (duration) qs.set('duration', String(Math.round(duration)));
+best = await fetchJSON(`https://lrclib.net/api/get?${qs}`, 8000);
+} catch { /* 404 等，走模糊搜索 */}
+// 2) 模糊搜索兜底：歌名+歌手 → 只搜歌名
+if (!best?.syncedLyrics &&!best?.plainLyrics) {
+const queries = [
+new URLSearchParams({ track_name: t, artist_name: a}),
+new URLSearchParams({ q: `${t} ${a}`.trim()}),
+new URLSearchParams({ q: t}),
+];
+for (const qs of queries) {
+try {
+const arr = await fetchJSON(`https://lrclib.net/api/search?${qs}`, 8000);
+const cand = (arr || [])
+.filter((x: any) => x.syncedLyrics || x.plainLyrics || x.instrumental)
+.sort((x: any, y: any) => scoreLyric(y, t, a, duration) - scoreLyric(x, t, a, duration))[0];
+if (cand && scoreLyric(cand, t, a, duration) >= 25) { best = cand; break;}
+} catch { /* 下一种查法 */}
+}
+}
+if (seq!== lyricSeq) return;
+if (best) {
+try {
+localStorage.setItem(cacheKey, JSON.stringify({
+trackName: best.trackName, artistName: best.artistName,
+syncedLyrics: best.syncedLyrics, plainLyrics: best.plainLyrics,
+instrumental: best.instrumental,
+}));
+} catch {}
+}
+show(best);
+} catch {
+if (seq!== lyricSeq) return;
+lyricLines = [];
+hint.textContent = '歌词接口暂时读不到，音乐本身不受影响。';
+box.innerHTML = '<div class="empty"><span class="big">🌧</span>歌词没加载出来，稍后再点一次「查歌词」试试。</div>';
+}
+}
+
+function highlightLyric(currentTime: number) {
+if (!lyricLines.length) return;
+let idx = -1;
+for (let i = 0; i < lyricLines.length; i++) if (lyricLines[i].t <= currentTime) idx = i;
+if (idx === lastLyricIdx) return;
+lastLyricIdx = idx;
+const box = $('lyricsBox');
+box.querySelectorAll('.lyric-line').forEach((el, i) => el.classList.toggle('on', i === idx));
+const el = box.querySelector(`.lyric-line[data-i="${idx}"]`) as HTMLElement | null;
+if (el) box.scrollTo({ top: el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2, behavior: 'smooth'});
+}
+
+/* ---------- 初始化（支持 Astro 客户端路由反复进入） ---------- */
+function initMusic() {
+if (!$('musicSearch') || ($('musicSearch') as HTMLElement).dataset.bound) { syncHero(); return;}
+($('musicSearch') as HTMLElement).dataset.bound = '1';
+document.querySelectorAll('[data-source]').forEach((b) => b.addEventListener('click', () =>
+setSource((b as HTMLElement).dataset.source!)));
+$('musicSearch').addEventListener('click', () => loadTracks('search'));
+$('musicQuery').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') loadTracks('search');});
+$('musicHot').addEventListener('click', () => loadTracks('hot'));
+$('localFiles').addEventListener('change', (e) =>
+addLocalFiles([...(((e.target as HTMLInputElement).files) || [])]));
+const drop = $('musicDrop');
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => {
+e.preventDefault(); drop.classList.add('over');
+}));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => {
+e.preventDefault(); drop.classList.remove('over');
+}));
+drop.addEventListener('drop', (e) =>
+addLocalFiles([...(((e as DragEvent).dataTransfer?.files) || [])]));
+$('heroToggle').addEventListener('click', () => {
+const p = player();
+if (p?.getState?.().track) p.toggle();
+else if (tracks.length) p?.setList(tracks, 0);
+});
+$('heroPrev').addEventListener('click', () => player()?.prev());
+$('heroNext').addEventListener('click', () => player()?.next());
+const goLyrics = () => {
+const q = ($('lyricsQuery') as HTMLInputElement).value.trim();
+if (!q) return;
+const parts = q.split(/\s+/);
+fetchLyrics(parts.length > 1? parts.slice(0, -1).join(' '): q, parts.length > 1? parts[parts.length - 1]: '');
+};
+$('lyricsSearch').addEventListener('click', goLyrics);
+$('lyricsQuery').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') goLyrics();});
+$('lyricsBox').addEventListener('click', (e) => {
+const line = (e.target as HTMLElement).closest('.lyric-line[data-t]') as HTMLElement | null;
+if (line) player()?.seekTo?.(Number(line.dataset.t));
+});
+setSource('radio');
+syncHero();
+const st = player()?.getState?.();
+if (st?.track) fetchLyrics(st.track.title, st.track.artist, st.track.duration);
+}
+
+if (!(window as any).__loongMusicBound) {
+(window as any).__loongMusicBound = true;
+document.addEventListener('loong:track', (e: any) => {
+syncHero(); render();
+const t = e.detail || {};
+if (document.getElementById('lyricsBox')) fetchLyrics(t.title || '', t.artist || '', t.duration);
+});
+document.addEventListener('loong:state', () => { syncHero();});
+document.addEventListener('loong:time', (e: any) => highlightLyric(e.detail?.currentTime?? 0));
+document.addEventListener('loong:player-error', (e: any) => {
+const status = document.getElementById('musicStatus');
+if (status) status.textContent = e.detail?.message || '这一首连不上，已自动跳到下一首。';
+});
+}
+document.addEventListener('astro:page-load', initMusic);
+</script>
 </BaseLayout>
