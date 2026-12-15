@@ -1,6 +1,9 @@
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 
-type Track = { title: string; artist: string; src: string; cover?: string };
+type Track = {
+  title: string; artist: string; src: string; cover?: string;
+  badge?: string; link?: string; live?: boolean; duration?: number; source?: string;
+};
 declare global { interface Window { __loongPlayer?: any } }
 
 const esc = (s: string) =>
@@ -8,53 +11,157 @@ const esc = (s: string) =>
 const fmtTime = (s: number) =>
   Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 
-/* ---------- 播放器（跨页持久） ---------- */
+/* ---------- 播放器（跨页持久，失败自动跳下一首） ---------- */
 function initPlayer() {
   if (window.__loongPlayer) return window.__loongPlayer;
   const audio = document.getElementById('pAudio') as HTMLAudioElement | null;
   if (!audio) return null;
-  const state: { list: Track[]; index: number } = { list: [], index: -1 };
+  const state: { list: Track[]; index: number; failures: number; wantPlay: boolean } =
+    { list: [], index: -1, failures: 0, wantPlay: false };
   const $ = (id: string) => document.getElementById(id)!;
   const title = $('pTitle'), artist = $('pArtist'), toggle = $('pToggle'), disc = $('pDisc');
   const seek = $('pSeek') as HTMLInputElement, vol = $('pVol') as HTMLInputElement;
   const cur = $('pCur'), dur = $('pDur'), player = $('player');
+  const badge = document.getElementById('pBadge');
+  let stallTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const current = () => state.list[state.index] as Track | undefined;
+  const emitState = () => document.dispatchEvent(new CustomEvent('loong:state', {
+    detail: { track: current(), paused: audio!.paused, index: state.index },
+  }));
+
+  function failAndSkip(reason: string) {
+    const t = current();
+    state.failures += 1;
+    const canSkip = state.list.length > 1 && state.failures < state.list.length;
+    artist.textContent = canSkip
+      ? `「${t?.title || '这一首'}」连不上，自动跳到下一首…`
+      : '这一首连不上，换个音源或稍后再试。';
+    document.dispatchEvent(new CustomEvent('loong:player-error', {
+      detail: { message: artist.textContent, reason, track: t },
+    }));
+    emitState();
+    if (canSkip) setTimeout(() => { if (state.wantPlay) playAt(state.index + 1); }, 650);
+    else { state.wantPlay = false; toggle.textContent = '▶'; player.classList.remove('playing'); }
+  }
 
   function playAt(i: number) {
     if (!state.list.length) return;
     state.index = (i + state.list.length) % state.list.length;
     const t = state.list[state.index];
+    state.wantPlay = true;
+    clearTimeout(stallTimer);
     audio!.src = t.src;
     title.textContent = t.title;
     artist.textContent = t.artist;
+    if (badge) { badge.textContent = t.badge || ''; badge.hidden = !t.badge; }
     disc.innerHTML = t.cover ? `<img src="${esc(t.cover)}" alt="">` : '♪';
+    seek.disabled = !!t.live;
+    dur.textContent = t.live ? 'LIVE' : fmtTime(t.duration || NaN);
+    cur.textContent = '0:00';
+    seek.value = '0';
     document.title = `♪ ${t.title} · LOONG 的小站`;
+    try {
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: t.title, artist: t.artist, album: 'LOONG 的小站',
+          artwork: t.cover ? [{ src: t.cover }] : [],
+        });
+      }
+    } catch {}
     document.dispatchEvent(new CustomEvent('loong:track', { detail: t }));
-    audio!.play().catch(() => { artist.textContent = '播放失败，换一首试试'; });
+    emitState();
+    audio!.play().catch((err) => {
+      if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') return;
+      failAndSkip(String(err?.name || err));
+    });
   }
-  toggle.addEventListener('click', () => {
-    if (!audio.src) { location.href = `${BASE}/music/`; return; }
-    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  function togglePlay() {
+    if (!audio!.src) { location.href = `${BASE}/music/`; return; }
+    if (audio!.paused) {
+      state.wantPlay = true;
+      // 电台暂停久了再播会攒延迟：直播流重新载入到实时位置
+      if (current()?.live) audio!.load();
+      audio!.play().catch(() => {});
+    } else {
+      state.wantPlay = false;
+      audio!.pause();
+    }
+  }
+  toggle.addEventListener('click', togglePlay);
+  $('pPrev').addEventListener('click', () => { state.failures = 0; playAt(state.index - 1); });
+  $('pNext').addEventListener('click', () => { state.failures = 0; playAt(state.index + 1); });
+  audio.addEventListener('play', () => {
+    toggle.textContent = '⏸'; player.classList.add('playing'); emitState();
   });
-  $('pPrev').addEventListener('click', () => playAt(state.index - 1));
-  $('pNext').addEventListener('click', () => playAt(state.index + 1));
-  audio.addEventListener('play', () => { toggle.textContent = '⏸'; player.classList.add('playing'); });
-  audio.addEventListener('pause', () => { toggle.textContent = '▶'; player.classList.remove('playing'); });
-  audio.addEventListener('ended', () => playAt(state.index + 1));
-  audio.addEventListener('loadedmetadata', () => { dur.textContent = fmtTime(audio.duration); });
+  audio.addEventListener('playing', () => {
+    state.failures = 0; clearTimeout(stallTimer); emitState();
+  });
+  audio.addEventListener('pause', () => {
+    toggle.textContent = '▶'; player.classList.remove('playing'); clearTimeout(stallTimer); emitState();
+  });
+  audio.addEventListener('error', () => { if (state.wantPlay && audio!.src) failAndSkip('media-error'); });
+  const armStall = () => {
+    clearTimeout(stallTimer);
+    if (!state.wantPlay) return;
+    stallTimer = setTimeout(() => {
+      if (state.wantPlay && audio!.readyState < 3) failAndSkip('stall-timeout');
+    }, 14000);
+  };
+  audio.addEventListener('waiting', armStall);
+  audio.addEventListener('stalled', armStall);
+  audio.addEventListener('ended', () => { if (!current()?.live) playAt(state.index + 1); });
+  audio.addEventListener('loadedmetadata', () => {
+    dur.textContent = current()?.live || !Number.isFinite(audio!.duration) ? 'LIVE' : fmtTime(audio!.duration);
+    seek.disabled = !!current()?.live || !Number.isFinite(audio!.duration);
+  });
   audio.addEventListener('timeupdate', () => {
-    document.dispatchEvent(new CustomEvent('loong:time', { detail: { currentTime: audio.currentTime, duration: audio.duration } }));
-    cur.textContent = fmtTime(audio.currentTime);
-    if (audio.duration && document.activeElement !== seek)
-      seek.value = String((audio.currentTime / audio.duration) * 100);
+    document.dispatchEvent(new CustomEvent('loong:time', {
+      detail: { currentTime: audio!.currentTime, duration: audio!.duration },
+    }));
+    cur.textContent = fmtTime(audio!.currentTime);
+    if (Number.isFinite(audio!.duration) && audio!.duration > 0 && document.activeElement !== seek)
+      seek.value = String((audio!.currentTime / audio!.duration) * 100);
   });
   seek.addEventListener('input', () => {
-    if (audio.duration) audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+    if (Number.isFinite(audio!.duration) && audio!.duration > 0)
+      audio!.currentTime = (Number(seek.value) / 100) * audio!.duration;
   });
-  vol.addEventListener('input', () => (audio.volume = Number(vol.value) / 100));
-  audio.volume = 0.8;
+  vol.addEventListener('input', () => {
+    audio!.volume = Number(vol.value) / 100;
+    try { localStorage.setItem('loong-volume', vol.value); } catch {}
+  });
+  try {
+    const savedVol = Number(localStorage.getItem('loong-volume'));
+    if (savedVol > 0) vol.value = String(Math.min(100, savedVol));
+  } catch {}
+  audio.volume = Number(vol.value) / 100;
+  try {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', togglePlay);
+      navigator.mediaSession.setActionHandler('pause', togglePlay);
+      navigator.mediaSession.setActionHandler('previoustrack', () => playAt(state.index - 1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => playAt(state.index + 1));
+    }
+  } catch {}
   window.__loongPlayer = {
-    setList(list: Track[], index = 0) { state.list = list; playAt(index); },
+    setList(list: Track[], index = 0) { state.list = list; state.failures = 0; playAt(index); },
     playAt,
+    toggle: togglePlay,
+    prev() { state.failures = 0; playAt(state.index - 1); },
+    next() { state.failures = 0; playAt(state.index + 1); },
+    seekTo(sec: number) {
+      if (Number.isFinite(audio!.duration) && !current()?.live) {
+        audio!.currentTime = Math.max(0, Math.min(sec, audio!.duration - 0.5));
+        if (audio!.paused) togglePlay();
+      }
+    },
+    getState() {
+      return {
+        list: state.list, index: state.index, track: current(),
+        paused: audio!.paused, currentTime: audio!.currentTime, duration: audio!.duration,
+      };
+    },
   };
   return window.__loongPlayer;
 }
