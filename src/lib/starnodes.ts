@@ -19,7 +19,6 @@ export async function buildStarNodes(): Promise<StarNode[]> {
     { id: 'shelf', kind: 'beacon', title: '追番书单', category: '板块', desc: '在看与想看的番剧和书，可以搜 Bangumi。', href: url('/shelf/'), glyph: '▣', tags: ['番剧', '书单'] },
     { id: 'friends', kind: 'beacon', title: '友链星座', category: '板块', desc: '去朋友们的站点串串门。', href: url('/friends/'), glyph: '♡', tags: ['友链'] },
     { id: 'guestbook', kind: 'beacon', title: '留言信标', category: '板块', desc: '给小站留一封信，信封墙在这里。', href: url('/guestbook/'), glyph: '✉', tags: ['留言'] },
-    { id: 'timeline', kind: 'beacon', title: '时间线轨道', category: '板块', desc: '小站一路走来的足迹。', href: url('/timeline/'), glyph: '◷', tags: ['时间线'] },
     { id: 'archive', kind: 'beacon', title: '归档星表', category: '板块', desc: '全部文章按时间排开，也有星座视图。', href: url('/archive/'), glyph: '▤', tags: ['归档'] },
     { id: 'about', kind: 'beacon', title: '关于 · 观测站', category: '板块', desc: '站长、统计图与技能条，观测这片星空的地方。', href: url('/about/'), glyph: '☾', tags: ['关于'] },
   ];
