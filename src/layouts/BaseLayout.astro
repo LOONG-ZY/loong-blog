@@ -2,14 +2,14 @@
 import { ClientRouter } from 'astro:transitions';
 import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { NAV, SITE, TYPEWRITER, WALLS } from '../data/site';
+import { NAV, SITE, WALLS } from '../data/site';
 import { allPosts, taxonomy, url } from '../lib/posts';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
-  hero?: boolean;
+  explore?: boolean;
   pageTitle?: string;
   pageDesc?: string;
   crumb?: string;
@@ -19,7 +19,7 @@ interface Props {
 const {
   title = `${SITE.name} · ${SITE.tagline}`,
   description = SITE.description,
-  hero = false,
+  explore = true,
   pageTitle,
   pageDesc,
   crumb,
@@ -79,10 +79,14 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       root.dataset.width = localStorage.getItem('loong-width') || 'normal';
       root.dataset.fontsize = localStorage.getItem('loong-fontsize') || 'normal';
       root.dataset.stars = localStorage.getItem('loong-stars') || 'standard';
+      var h = new Date().getHours();
+      root.dataset.daypart = h < 5 ? 'night' : h < 9 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'dusk' : 'night';
     } catch (e) {}
   </script>
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="cursorDust" aria-hidden="true"></canvas>
   <div id="progress" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -122,31 +126,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   </div>
 
   <div class="wrap">
-    {hero ? (
-      <section class="hero">
-        <canvas class="hero-stars" data-hero-stars aria-hidden="true"></canvas>
-        <div class="hero-in">
-          <span class="eyebrow">✦ LOONG'S GRIMOIRE</span>
-          <h1>{SITE.name}</h1>
-          <p class="tagline"><span id="typewriter" data-lines={JSON.stringify(TYPEWRITER)}>{TYPEWRITER[0]}</span><span class="caret" aria-hidden="true">▍</span></p>
-          <p class="hero-sub">AI Agent、音乐、印尼语与实用工具——把折腾过的、学过的、听过的，一页页收进自己的魔导书。</p>
-          <div class="hero-actions">
-            <a class="btn primary" href={url('/#star-stage')}>✦ 进入星辰探索</a>
-            <a class="btn glass" href="#latest">开始阅读 ↓</a>
-            <a class="btn glass" href={url('/music/')}>♪ 打开音乐</a>
-            <button class="btn glass" id="wallBtn2">🖼 换一张壁纸</button>
-            <button class="btn glass" id="randomWall">🎲 随机壁纸</button>
-            <button class="btn glass" id="randomPost">✦ 随机文章</button>
-          </div>
-          <div class="hero-stats">
-            <div><b>{posts.length}</b><span>篇文章</span></div>
-            <div><b>{cats.length}</b><span>个分类</span></div>
-            <div><b>{tags.length}</b><span>个标签</span></div>
-            <div><b>5</b><span>张主题壁纸</span></div>
-          </div>
-        </div>
-      </section>
-    ) : pageTitle && (
+    {pageTitle && (
       <section class="pagehead">
         {crumb && <div class="crumb">{crumb}</div>}
         <h1>{pageTitle}</h1>
@@ -160,7 +140,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       <Sidebar />
       <main>
         <slot />
-        <div class="explore-wrap">
+        {explore && (<div class="explore-wrap">
           <section class="explore-fill" aria-label="继续探索">
             <div class="explore-head">
               <h2>✦ 继续探索</h2>
@@ -179,7 +159,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
               ))}
             </div>
           </section>
-        </div>
+        </div>)}
       </main>
     </div>
 
@@ -285,7 +265,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
       <p style="margin:18px 0 6px"><input id="searchInput" placeholder="输入关键词，如 音乐 / 印尼语 / Agent" autocomplete="off" /></p>
-      <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词，翻一翻这本魔导书。</div></div>
+      <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词，翻一翻这本魔导书。<div class="chips" style="justify-content:center;margin-top:14px">{tags.slice(0, 8).map(([tag]) => <button class="chip" type="button" data-search-tag={tag}>#{tag}</button>)}</div></div></div>
     </div>
   </div>
 
