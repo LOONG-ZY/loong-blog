@@ -29,3 +29,13 @@ date: 2026-12-14
 tags: [随笔, 开站]
 
 先跑起来，再慢慢装修。博客的灵魂是内容，主题只是衣服——但好看的衣服，确实让人更愿意出门。
+
+
+> [!TIP]
+> 写文章时用提示块把重点标出来，读者扫一眼就知道哪里重要。支持 NOTE / TIP / WARNING / IMPORTANT / CAUTION 五种。
+
+```ts
+// 代码块带语言标签和复制按钮，长代码会自动折叠
+const grimoire = { name: 'LOONG 的小站', spells: 8 };
+console.log(`魔导书已收集 ${grimoire.spells} 页魔法`);
+```
