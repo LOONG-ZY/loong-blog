@@ -535,10 +535,12 @@ export function initStarMap(root: HTMLElement) {
     const labelRects: { x: number; y: number; w: number; h: number }[] = [];
     const labelHits = (x: number, y: number, w: number, h: number) =>
       labelRects.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
-    // 覆盖层区域（顶栏/底栏/左上标题区）内的标签淡出，UI 与星名不打架
+    // 覆盖层区域（顶栏/底栏）内的标签淡出，UI 与星名不打架。
+    // 首页站名已移到面板上方页眉，左上不再有大标题区，星名可正常显示；
+    // 底栏被播放器净空抬高且下方内容上叠面板下缘，底部淡出区相应加高。
     const overlayFade = (x: number, y: number) => {
-      if (y < 68 || y > H - 58) return 0.18;
-      if (root.dataset.variant === 'home' && x < Math.min(470, W * 0.52) && y < 330) return 0.3;
+      if (y < 68 || y > H - (document.fullscreenElement ? 58 : 150)) return 0.18;
+      if (root.dataset.variant !== 'home' && x < Math.min(470, W * 0.52) && y < 330) return 0.3;
       return 1;
     };
 

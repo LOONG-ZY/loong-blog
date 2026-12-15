@@ -216,8 +216,31 @@ function initPage() {
       const open = target.classList.toggle('open');
       el.setAttribute('aria-expanded', String(open));
       el.textContent = open ? '收起 ↑' : el.dataset.label!;
+      // 展开后按钮被新内容顶到左栏可视区外：滚回按钮处，避免找不到收起
+      requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
     });
   });
+  // 左栏折叠面板展开后同样把标题滚回可视区
+  document.querySelectorAll('aside details.fold').forEach((d) => {
+    const el = d as HTMLDetailsElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('toggle', () => {
+      if (el.open) requestAnimationFrame(() => el.querySelector('summary')?.scrollIntoView({ block: 'nearest' }));
+    });
+  });
+  // 左栏未滚到底时底部渐隐提示（.aside-more），滚到底/内容不够高时去掉
+  const asideEl = document.querySelector('aside');
+  if (asideEl && !(asideEl as HTMLElement).dataset.scrollBound) {
+    (asideEl as HTMLElement).dataset.scrollBound = '1';
+    const syncAsideMore = () => {
+      const more = asideEl.scrollHeight - asideEl.clientHeight - asideEl.scrollTop > 24;
+      asideEl.classList.toggle('aside-more', more);
+    };
+    asideEl.addEventListener('scroll', syncAsideMore, { passive: true });
+    requestAnimationFrame(syncAsideMore);
+    setTimeout(syncAsideMore, 600);
+  }
   document.querySelectorAll('[data-drawer-close]').forEach((b) => {
     const el = b as HTMLElement;
     if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', closeAll); }
