@@ -23,7 +23,7 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 <BaseLayout
   title={`${post.data.title} · LOONG 的小站`}
   description={post.data.description}
-  ogImage={coverUrl(post)}
+  ogImage={url(`/og/${post.id}.svg`)}
   type="article"
 >
   <div class="article-shell">
