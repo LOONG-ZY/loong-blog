@@ -86,7 +86,7 @@ const orbit = rel.map((p, i) => {
           <div class="related-grid">
             {rel.map((p) => (
               <a class="mini-card reveal" href={url(`/posts/${p.id}/`)}>
-                <img src={coverUrl(p)} alt="" loading="lazy" />
+                <img src={coverUrl(p)} alt="" loading="lazy" decoding="async" />
                 <div class="b"><b>{p.data.title}</b><span>{fmtDate(p.data.date)} · {p.data.category}</span></div>
               </a>
             ))}
