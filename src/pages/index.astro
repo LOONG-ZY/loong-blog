@@ -12,7 +12,7 @@ const notes = (await getCollection('notes', ({ data }) => import.meta.env.DEV ||
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const daySeed = Math.floor(Date.now() / 86400000);
 const dailyPost = posts[daySeed % posts.length];
-const noteTexts = notes.map((n) => (n.body || '').trim().replace(/[#>*`]/g, '').slice(0, 42));
+const noteTexts = notes.map((n) => (n.body || '').trim().replace(/[#>*`]/g, '').slice(0, 36));
 const CAT_ICON: Record<string, string> = {
   '日常随笔': '☾', 'AI 探索': '✦', '语言学习': '🪄', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
 };
@@ -30,7 +30,7 @@ const CAT_ICON: Record<string, string> = {
     <div class="daily-notes">
       <b>✎ 最新短札</b>
       {notes.map((n, i) => (
-        <a href={url('/notes/')}><span>{n.data.mood || '短札'}</span>{noteTexts[i]}…</a>
+        <a href={url('/notes/')}><span class="dn-mood">{n.data.mood || '短札'}</span><span class="dn-text">{noteTexts[i]}…</span></a>
       ))}
     </div>
   </section>
