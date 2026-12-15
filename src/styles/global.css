@@ -972,3 +972,93 @@ details.fold[open] summary::after{transform:rotate(90deg)}
   .explore-wrap{margin-top:36px}
   .explore-grid{grid-template-columns:1fr}
 }
+
+/* ===== v7：左栏 bug 修复 + 首页星图改内嵌银河面板 =====
+   左栏问题（逐项排查结论见报告）：
+   1) overscroll-behavior:contain 造成滚轮陷阱：鼠标停在左栏上时
+      整页滚不动，滚到左栏底也不链式滚动到页面。改回 auto 链式滚动。
+   2) 滚动条平时全透明 + 面板在视口底被硬裁切，看起来像内容被截断/
+      不知道左栏能滚。改为常驻细滚动条 + 未滚到底时底部渐隐提示。
+   3) 面板 .reveal 入场动画在独立滚动容器内：下方板初始 opacity:0，
+      快速滚动/IO 阈值下会出现空白板。左栏面板取消入场动画直接显示。
+   4) aside .panel 特异性压过 .quote-panel，每日一言渐变底被覆盖丢失。
+   5) 负边距 hack 使面板阴影被 overflow 裁切、左右不对齐：给足内边距。 */
+@media(min-width:921px){
+  aside{
+    overscroll-behavior:auto;
+    padding:6px 12px 18px 6px;margin:-6px -12px -18px -6px;
+    scrollbar-color:color-mix(in srgb,var(--primary) 32%,transparent) transparent;
+  }
+  aside::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--primary) 32%,transparent)}
+  aside.aside-more{
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent);
+    mask-image:linear-gradient(180deg,#000 calc(100% - 34px),transparent);
+  }
+  aside .panel{box-shadow:0 2px 10px rgba(60,45,20,.07)}
+  aside .quote-panel{background:linear-gradient(155deg,var(--primary-container),var(--surface2))}
+  aside :focus-visible{outline-offset:-2px}
+}
+aside .reveal{opacity:1;transform:none;transition:none}
+@media(min-width:921px) and (max-width:1120px){
+  .layout{grid-template-columns:282px minmax(0,1fr);gap:22px}
+}
+@media(min-width:921px) and (max-height:680px){
+  :root{--topbar-clear:86px;--player-clear:104px}
+  aside{gap:12px}
+  aside .panel{padding:17px 19px}
+  aside .profile{padding:0}
+}
+@media(min-width:641px) and (max-width:920px){
+  /* 平板：侧栏在内容下方改双列，不拖一条长尾巴 */
+  aside{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px}
+  aside .profile{grid-column:1/-1}
+}
+@media(max-width:640px){
+  aside{gap:14px}
+}
+
+/* 首页星图：站名移出星空作页眉，星图成为页面版式内的银河面板，
+   不再是满屏深空与浅色内容硬切的两个网站。 */
+.galaxy-head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;
+  margin:30px 6px 18px;flex-wrap:wrap}
+.galaxy-head .eyebrow{display:inline-flex;color:var(--primary);font-size:12px;
+  letter-spacing:.22em;font-weight:700}
+.galaxy-head h1{font-family:var(--font-serif);font-size:clamp(38px,5vw,56px);
+  line-height:1.12;margin:8px 0 4px;font-weight:900;text-wrap:balance}
+.galaxy-head .tagline{font-family:var(--font-serif);font-size:clamp(16px,2vw,20px);
+  margin:0;color:var(--muted)}
+.galaxy-head-side{max-width:430px;padding-bottom:4px}
+.galaxy-head-sub{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.8}
+.galaxy-head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.galaxy-head-actions .btn{padding:10px 20px;min-height:45px;font-size:14px}
+.star-stage.star-home{
+  height:clamp(500px,72svh,740px);min-height:500px;margin:0;
+  border-radius:36px;
+  border:1px solid color-mix(in srgb,var(--seed) 38%,rgba(160,190,255,.35));
+  box-shadow:0 30px 70px rgba(10,16,50,.35),0 0 0 6px color-mix(in srgb,var(--surface) 55%,transparent),
+    0 0 64px color-mix(in srgb,var(--seed) 22%,transparent);
+}
+/* 面板下缘渐隐融进壁纸背景，与下方内容交叠衔接 */
+.star-stage.star-home::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;
+  z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 42%,transparent) 78%,color-mix(in srgb,var(--bg) 72%,transparent))}
+.star-panel-caption{position:absolute;left:18px;top:66px;z-index:3;pointer-events:none;
+  color:rgba(255,233,184,.9);font-size:12px;letter-spacing:.14em;font-weight:600;
+  text-shadow:0 2px 12px rgba(0,0,10,.8)}
+/* 下方内容轻微上叠到面板下缘，像卡片压在银河上 */
+.wrap:has(>.star-stage.star-home) .layout{margin-top:-58px;position:relative;z-index:3}
+@media(max-width:860px){
+  .galaxy-head{margin:24px 2px 14px;gap:14px}
+  .galaxy-head-side{max-width:none}
+  .star-stage.star-home{height:clamp(480px,68svh,640px);min-height:480px;border-radius:28px}
+  .wrap:has(>.star-stage.star-home) .layout{margin-top:-42px}
+}
+@media(max-width:720px){
+  .galaxy-head h1{font-size:34px}
+  .galaxy-head-sub{font-size:13.5px;margin-bottom:11px}
+  .star-panel-caption{display:none}
+}
+@media(max-height:640px){
+  .star-stage.star-home{height:520px;min-height:480px}
+}
+#star-stage{scroll-margin-top:92px}
