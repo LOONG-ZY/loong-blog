@@ -204,6 +204,20 @@ function initPage() {
   bind('drawerSearch', () => { closeAll(); openSearch(); });
   bind('themeBtn', () => applyThemePref(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   bind('menuBtn', () => document.getElementById('drawer')?.classList.add('open'));
+  // 侧栏长列表限量显示：「展开更多」切换（如标签云）
+  document.querySelectorAll('[data-expand]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.dataset.label = el.textContent || '展开更多 ↓';
+    el.addEventListener('click', () => {
+      const target = document.getElementById(el.dataset.expand!);
+      if (!target) return;
+      const open = target.classList.toggle('open');
+      el.setAttribute('aria-expanded', String(open));
+      el.textContent = open ? '收起 ↑' : el.dataset.label!;
+    });
+  });
   document.querySelectorAll('[data-drawer-close]').forEach((b) => {
     const el = b as HTMLElement;
     if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', closeAll); }
@@ -513,7 +527,7 @@ function initExtras() {
       if (urls.length) location.href = urls[Math.floor(Math.random() * urls.length)];
     } catch {}
   };
-  ['randomPost', 'randomPostSide'].forEach((id) => {
+  ['randomPost', 'randomPostSide', 'randomPostMain'].forEach((id) => {
     const el = document.getElementById(id) as HTMLElement | null;
     if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', randomPost); }
   });
