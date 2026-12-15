@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { NAV, SITE, WALLS } from '../data/site';
+import { NAV, SITE, TYPEWRITER, WALLS } from '../data/site';
 import { allPosts, taxonomy, url } from '../lib/posts';
 import '../styles/global.css';
 
@@ -45,6 +45,9 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <meta name="author" content={SITE.author} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+  <link rel="manifest" href={url('/manifest.webmanifest')} />
+  <meta name="theme-color" content="#1f7a4d" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="alternate" type="application/rss+xml" title={SITE.name} href={url('/rss.xml')} />
   <meta property="og:type" content={type} />
   <meta property="og:site_name" content={SITE.name} />
@@ -73,6 +76,8 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         : theme === 'dark' ? 'dark' : '';
       root.dataset.layout = localStorage.getItem('loong-layout') || 'list';
       if (localStorage.getItem('loong-motion') === 'reduce') root.dataset.motion = 'reduce';
+      root.dataset.width = localStorage.getItem('loong-width') || 'normal';
+      root.dataset.fontsize = localStorage.getItem('loong-fontsize') || 'normal';
     } catch (e) {}
   </script>
 </head>
@@ -121,12 +126,14 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <div class="hero-in">
           <span class="eyebrow">✦ LOONG'S GRIMOIRE</span>
           <h1>{SITE.name}</h1>
-          <p class="tagline">{SITE.tagline}。</p>
+          <p class="tagline"><span id="typewriter" data-lines={JSON.stringify(TYPEWRITER)}>{TYPEWRITER[0]}</span><span class="caret" aria-hidden="true">▍</span></p>
           <p class="hero-sub">AI Agent、音乐、印尼语与实用工具——把折腾过的、学过的、听过的，一页页收进自己的魔导书。</p>
           <div class="hero-actions">
             <a class="btn primary" href="#latest">开始阅读 ↓</a>
             <a class="btn glass" href={url('/music/')}>♪ 打开音乐</a>
             <button class="btn glass" id="wallBtn2">🖼 换一张壁纸</button>
+            <button class="btn glass" id="randomWall">🎲 随机壁纸</button>
+            <button class="btn glass" id="randomPost">✦ 随机文章</button>
           </div>
           <div class="hero-stats">
             <div><b>{posts.length}</b><span>篇文章</span></div>
@@ -210,6 +217,22 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           </div>
         </div>
         <div class="setrow">
+          <div><b>阅读宽度</b><span>宽屏更舒展，阅读模式更专注</span></div>
+          <div class="seg" id="widthSeg">
+            <button data-width-pref="reading">阅读</button>
+            <button data-width-pref="normal">标准</button>
+            <button data-width-pref="wide">宽屏</button>
+          </div>
+        </div>
+        <div class="setrow">
+          <div><b>字号</b><span>正文字体大小</span></div>
+          <div class="seg" id="fontSeg">
+            <button data-font-pref="small">小</button>
+            <button data-font-pref="normal">标准</button>
+            <button data-font-pref="large">大</button>
+          </div>
+        </div>
+        <div class="setrow">
           <div><b>减少动效</b><span>关闭入场与滚动动画</span></div>
           <div class="seg" id="motionSeg">
             <button data-motion-pref="full">完整动效</button>
@@ -231,6 +254,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     </div>
   </div>
 
+  <script type="application/json" id="postUrls" set:html={JSON.stringify(posts.map((p) => url(`/posts/${p.id}/`)))} />
   <button id="toTop" aria-label="回到顶部">↑</button>
   <Player />
   <script>
