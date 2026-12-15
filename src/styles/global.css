@@ -791,3 +791,99 @@ footer.site{margin-top:64px}
   .star-hero-sub,.star-hero-stats{display:none}
   .star-hero-overlay{top:96px}
 }
+
+/* ===== v4：星图覆盖层重排——星空是主角，UI 只留三条边 =====
+   版式：顶部一条（左搜索 / 右操作坞）· 左上标题区 · 右侧缩放坞 ·
+   底部一条（图例+HUD+滚动提示合并）· 小地图右下角小窗。
+   玻璃模糊只在容器层（搜索/坞/底栏/面板），按钮本身不 blur。 */
+.star-stage{--sg:rgba(9,14,34,.58);--sgb:rgba(165,195,255,.26);--sgr:16px}
+/* 左上暗角衬底：只压暗标题后方，不做色块 */
+.star-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(560px 380px at 12% 26%,rgba(2,4,14,.55),transparent 70%),
+             linear-gradient(180deg,rgba(2,4,14,.42),transparent 18%,transparent 84%,rgba(2,4,14,.5))}
+.star-stage canvas[data-star-canvas]{z-index:0}
+.star-hero-overlay{z-index:3;top:92px;left:36px;max-width:min(440px,calc(100% - 72px))}
+.star-hero-overlay .eyebrow{background:transparent;border:0;backdrop-filter:none;padding:0;font-size:11.5px;letter-spacing:.22em;color:rgba(255,233,184,.92)}
+.star-hero-overlay h1{font-size:clamp(34px,4.6vw,54px);margin:10px 0 4px}
+.star-hero-overlay .tagline{font-size:clamp(15px,1.8vw,19px);color:rgba(235,242,255,.94)}
+.star-hero-sub{font-size:13px;line-height:1.75;color:rgba(214,228,255,.82);max-width:400px;margin-top:8px}
+.star-hero-actions{margin-top:15px;gap:8px}
+.star-hero-actions .btn{padding:8px 16px;min-height:40px;font-size:13px;border-radius:999px}
+/* 顶部一条 */
+.star-topbar{top:14px;left:16px;right:16px;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:12px}
+.star-searchbox{flex:0 1 300px;max-width:300px;background:var(--sg);border-color:var(--sgb);padding:3px 6px 3px 14px}
+.star-searchbox input{min-height:34px;font-size:13.5px}
+.star-dock{display:flex;align-items:center;gap:2px;background:var(--sg);border:1px solid var(--sgb);
+  border-radius:999px;padding:4px;backdrop-filter:blur(14px);pointer-events:auto}
+.star-dock .star-btn{background:transparent;border:0;backdrop-filter:none;min-height:36px;padding:7px 13px;font-size:13px}
+.star-dock .star-btn:hover{background:rgba(120,160,255,.22);transform:none}
+.star-dock .star-btn[aria-pressed="true"]{background:rgba(84,116,220,.55)}
+.star-dock-sep{width:1px;height:20px;background:rgba(165,195,255,.3);margin:0 3px}
+.star-btn-icon{width:36px;padding:7px 0!important;text-align:center}
+.star-settings{position:absolute;top:calc(100% + 8px);right:0;width:228px;background:rgba(8,13,32,.92);
+  border:1px solid var(--sgb);border-radius:var(--sgr);padding:6px;backdrop-filter:blur(16px);
+  box-shadow:0 24px 56px rgba(0,0,0,.5);pointer-events:auto;z-index:9}
+.star-setrow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;
+  background:transparent;border:0;color:#e8efff;border-radius:11px;padding:10px 12px;font:inherit;
+  font-size:13px;font-weight:600;cursor:pointer;min-height:42px}
+button.star-setrow:hover{background:rgba(120,160,255,.18)}
+.star-setrow[aria-pressed="true"]{color:#ffe9b8}
+.star-density{background:transparent;border:0;backdrop-filter:none;min-height:42px;padding:6px 12px}
+.star-density select{background:rgba(30,45,95,.9)}
+.star-sethelp{margin:6px 12px 8px;font-size:11.5px;line-height:1.7;color:rgba(200,215,255,.62)}
+/* 右侧缩放坞：一个药丸装三钮 */
+.star-zoomctl{right:16px;gap:0;background:var(--sg);border:1px solid var(--sgb);border-radius:999px;
+  padding:4px;backdrop-filter:blur(12px)}
+.star-zoomctl button{width:38px;height:38px;background:transparent;border:0;backdrop-filter:none;font-size:17px}
+.star-zoomctl button:hover{background:rgba(120,160,255,.24);transform:none}
+/* 底部一条：图例 + HUD + 滚动提示 */
+.star-bottombar{position:absolute;left:16px;right:16px;bottom:14px;z-index:4;display:flex;align-items:center;gap:18px;
+  background:var(--sg);border:1px solid var(--sgb);border-radius:999px;padding:7px 18px;backdrop-filter:blur(12px);
+  color:rgba(215,228,255,.85);font-size:12px;pointer-events:none}
+.star-legend{position:static;display:flex;gap:14px;flex:none}
+.star-hud{position:static;display:flex;align-items:center;gap:9px;max-width:none;margin-inline:auto;
+  font-family:var(--font-mono);font-size:12px;color:rgba(230,240,255,.92);white-space:nowrap;overflow:hidden}
+.star-hud span{background:transparent;border:0;backdrop-filter:none;padding:0}
+.star-hud i{width:1px;height:13px;background:rgba(165,195,255,.35);flex:none}
+.star-scrollhint{margin-left:0;flex:none;font-size:12.5px}
+/* 小地图：右下小窗，平时半透，悬停清晰 */
+.star-minimap{right:16px;bottom:64px;width:112px;height:82px;border-radius:14px;opacity:.78;transition:opacity .25s}
+.star-minimap:hover{opacity:1}
+/* 浮层位置统一避开顶/底栏 */
+.star-connect-panel{left:auto;right:16px;top:70px}
+.star-card{left:16px;bottom:64px}
+.star-subtitle{bottom:64px}
+.star-wishtoast{top:70px}
+.star-tip{z-index:8}
+.star-stage.warping .star-bottombar,.star-stage.warping .star-settings{opacity:0;pointer-events:none;transition:opacity .16s ease}
+
+@media(max-width:900px){
+  .star-hero-overlay{top:84px;left:24px;max-width:min(400px,calc(100% - 48px))}
+  .star-searchbox{flex-basis:230px}
+  .star-legend span:nth-child(3){display:none}
+}
+@media(max-width:720px){
+  .star-topbar{top:10px;left:10px;right:10px;gap:8px}
+  .star-searchbox{flex:1 1 auto;max-width:none}
+  .star-dock .star-btn{padding:7px 10px;font-size:12.5px}
+  .star-hero-overlay{top:76px;left:18px;max-width:calc(100% - 36px)}
+  .star-hero-overlay h1{font-size:31px}
+  .star-hero-overlay .tagline{font-size:14.5px}
+  .star-hero-sub{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}
+  .star-hero-actions{margin-top:11px}
+  .star-minimap{display:none}
+  .star-bottombar{left:10px;right:10px;bottom:10px;padding:6px 14px;gap:12px}
+  .star-legend{display:none}
+  .star-hud{margin-inline:0}
+  .star-scrollhint{margin-left:auto}
+  .star-zoomctl{right:10px;top:auto;bottom:64px;transform:none}
+  .star-connect-panel{right:10px;left:10px;width:auto;top:auto;bottom:64px}
+  .star-card{left:10px;right:10px;width:auto;bottom:56px;padding:16px 18px}
+  .star-subtitle{bottom:56px;width:calc(100% - 20px)}
+  .star-wishtoast{top:64px}
+  .star-settings{width:min(228px,calc(100vw - 20px))}
+}
+@media(max-height:560px){
+  .star-hero-sub{display:none}
+  .star-hero-overlay{top:72px}
+}
