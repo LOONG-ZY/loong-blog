@@ -1,9 +1,9 @@
 ---
 import { coverUrl, fmtDate, readingStats, url, type Post } from '../lib/posts';
-const { post } = Astro.props as { post: Post };
+const { post, variant = '' } = Astro.props as { post: Post; variant?: string };
 const stats = readingStats(post);
 ---
-<article class="postcard reveal">
+<article class={`postcard reveal ${variant}`}>
   <a class="cover" href={url(`/posts/${post.id}/`)} aria-label={post.data.title}>
     <img src={coverUrl(post)} alt="" loading="lazy" />
     {post.data.pinned && <span class="pin">📌 置顶</span>}

@@ -28,6 +28,16 @@ const recent = posts.slice(0, 4);
     <p style="margin:0" class="muted">小站已迁移到 Astro 框架，文章、壁纸、音乐与工具都在持续打磨。欢迎常来坐坐，翻页时音乐不会停哦。</p>
   </div>
 
+  <div class="panel reveal quote-panel">
+    <h3>✦ 每日一言</h3>
+    <blockquote class="daily-quote" id="dailyQuote">收集本身，就是旅行的意义。</blockquote>
+    <p class="muted small" id="dailyQuoteFrom">小站信条</p>
+    <p class="row" style="margin:12px 0 0">
+      <button class="ghost" id="quoteNext">换一句</button>
+      <button class="ghost" id="randomPostSide">🎲 随机文章</button>
+    </p>
+  </div>
+
   <div class="panel reveal">
     <h3>🌦 天气</h3>
     <div id="weather"><div class="skeleton" style="height:38px;width:60%"></div><p class="muted small">正在读取天气…</p></div>
