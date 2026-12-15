@@ -17,6 +17,7 @@ export const NAV = [
   { label: '相册', href: '/gallery/', icon: '▦' },
   { label: '项目', href: '/projects/', icon: '✦' },
   { label: '工具', href: '/tools/', icon: '⚒' },
+  { label: '小模型', href: '/ai/', icon: '🤖' },
   { label: '友链', href: '/friends/', icon: '♡' },
   { label: '短札', href: '/notes/', icon: '✎' },
   { label: '追番书单', href: '/shelf/', icon: '▣' },
