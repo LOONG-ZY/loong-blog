@@ -341,7 +341,7 @@ export function initStarMap(root: HTMLElement) {
   let highlightAt = 0;
   let flying: Placed | null = null;
   let tour: { idx: number; waitUntil: number; seq: Placed[] } | null = null;
-  let warp: { node: Placed; t0: number; dur: number } | null = null;
+  let warp: { node: Placed; t0: number; dur: number; navigated: boolean } | null = null;
   let connectMode = false;
   let userPath: Placed[] = [];
   let userName = '';
@@ -386,21 +386,102 @@ export function initStarMap(root: HTMLElement) {
     }, { signal });
   }
 
-  /* 跃迁转场：镜头冲向星、星光拉成光线、白闪后跳转 */
+  /* ---------- 目标页预取：悬停/按下/空闲时提前把 HTML 拉进缓存 ----------
+     跃迁卡顿主因之一：旧版动画播完才 navigate()，取页+解析+换页全挤在白闪之后。
+     现在悬停行星即预取，空闲时逐个预热板块页，跃迁中段就开始换页。 */
+  const prefetched = new Set<string>();
+  function prefetchHref(href: string) {
+    if (!href || prefetched.has(href)) return;
+    prefetched.add(href);
+    fetch(href, { credentials: 'same-origin' }).catch(() => prefetched.delete(href));
+  }
+  function idlePrefetchBeacons() {
+    const conn = (navigator as any).connection;
+    if (conn?.saveData || /2g/.test(conn?.effectiveType || '')) return;
+    const hrefs = nodes.filter((n) => n.kind === 'beacon').map((n) => n.href);
+    let i = 0;
+    const step = () => {
+      if (i >= hrefs.length || warp) return;
+      prefetchHref(hrefs[i++]);
+      window.setTimeout(step, 420);
+    };
+    const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => void) | undefined;
+    if (ric) ric(step, { timeout: 4000 });
+    else window.setTimeout(step, 2500);
+  }
+
+  /* 跃迁转场 v3：短而顺（620ms）。期间切轻量绘制（见 drawWarp），
+     关玻璃模糊层，动画中段（58%）即触发换页与白闪重叠，不等播完。 */
   function startWarp(node: Placed) {
     if (warp) return;
     stopTour();
+    prefetchHref(node.href);
     if (reduced) { navigate(node.href); return; }
-    warp = { node, t0: performance.now(), dur: 820 };
-    tgt.x = node.x; tgt.y = node.y; tgt.lz = Math.log(3.6);
+    warp = { node, t0: performance.now(), dur: 620, navigated: false };
+    tgt.x = node.x; tgt.y = node.y; tgt.lz = Math.log(2.45);
     inertia = { x: 0, y: 0 }; rotVel = 0;
+    dust.length = 0; meteors.length = 0;
     card.hidden = true; tip.hidden = true;
+    root.classList.add('warping');
+    document.documentElement.classList.add('warping');
     subtitle.hidden = false;
     subtitle.textContent = `✦ 跃迁中 · 前往「${node.title}」…`;
+    window.setTimeout(() => {
+      if (warp && warp.node === node && document.body.contains(root)) location.assign(node.href);
+    }, 3200);
   }
 
   /* ---------- 绘制 ---------- */
+  /* 跃迁专用轻量帧：只贴 2 层星 + 批量光线 + 中心辉光。
+     旧版跃迁时仍全量绘制（星云大图缩放/闪烁/标签/星尘/HUD/小地图），
+     且十几个 backdrop-filter 玻璃层压在每帧变化的画布上重算模糊——这是掉帧主因。 */
+  let lastFlash = -1;
+  function drawWarp(now: number) {
+    const t = clamp((now - warp!.t0) / warp!.dur, 0, 1);
+    const z = zoomOf(cam);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 1; i < layers.length; i++) {
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(cam.rot);
+      ctx.scale(z, z);
+      ctx.translate(-cam.x * DEPTHS[i], -cam.y * DEPTHS[i]);
+      ctx.globalAlpha = i === 1 ? 0.75 : 1;
+      ctx.drawImage(layers[i], -EXT_X, -EXT_Y, EXT_X * 2, EXT_Y * 2);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    // 光线：全部并进一条路径、一次描边（旧版 320 次 beginPath+stroke+拼色字符串）
+    const stretch = 0.05 + t * t * 0.8;
+    const sample = quality >= 2 || W < 720 ? streakSample.slice(0, 150) : streakSample.slice(0, 240);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(215,232,255,${(0.3 + t * 0.65).toFixed(3)})`;
+    ctx.lineWidth = 1 + t * 1.5;
+    ctx.beginPath();
+    for (const s of sample) {
+      const p = project(s.x, s.y, 0.85);
+      const dx = p.x - W / 2, dy = p.y - H / 2;
+      if (Math.abs(dx) > W || Math.abs(dy) > H) continue;
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + dx * stretch, p.y + dy * stretch);
+    }
+    ctx.stroke();
+    // 目标星辉光放大，成为视觉锚点
+    const tp = project(warp!.node.x, warp!.node.y);
+    const glow = 90 + t * t * Math.max(W, H) * 0.55;
+    ctx.globalAlpha = 0.35 + t * 0.65;
+    ctx.drawImage(glowSprite(warp!.node.color), tp.x - glow, tp.y - glow, glow * 2, glow * 2);
+    ctx.globalAlpha = 1;
+    const flash = Math.pow(smooth(0.5, 1, t), 1.6);
+    if (Math.abs(flash - lastFlash) > 0.012) {
+      lastFlash = flash;
+      warpFlash.style.opacity = flash.toFixed(3);
+    }
+  }
+
   function draw(now: number) {
+    if (warp) { drawWarp(now); return; }
     const z = zoomOf(cam);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H); // 深空底色由 CSS 渐变承担，省一层全屏填充
@@ -621,24 +702,6 @@ export function initStarMap(root: HTMLElement) {
       }
     }
 
-    // 跃迁光线：背景星向外拉长
-    if (warp) {
-      const t = clamp((now - warp.t0) / warp.dur, 0, 1);
-      const stretch = 0.06 + t * t * 0.85;
-      ctx.lineCap = 'round';
-      for (const s of streakSample) {
-        const p = project(s.x, s.y, 0.85);
-        const dx = p.x - W / 2, dy = p.y - H / 2;
-        if (Math.abs(dx) > W || Math.abs(dy) > H) continue;
-        ctx.strokeStyle = `rgba(215,232,255,${(0.25 + t * 0.7).toFixed(3)})`;
-        ctx.lineWidth = 1 + t * 1.6;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x + dx * stretch, p.y + dy * stretch);
-        ctx.stroke();
-      }
-      warpFlash.style.opacity = String(Math.pow(t, 3.2));
-    }
   }
 
   function spawnMeteor(big: boolean) {
@@ -652,7 +715,7 @@ export function initStarMap(root: HTMLElement) {
   /* ---------- HUD 与小地图（降频） ---------- */
   let hudAt = 0;
   function updateHud(now: number) {
-    if (now - hudAt < 260) return;
+    if (now - hudAt < 480) return;
     hudAt = now;
     const z = zoomOf(cam);
     const ra = ((cam.x / 60) % 24 + 24) % 24;
@@ -737,12 +800,12 @@ export function initStarMap(root: HTMLElement) {
       cam.x += (tgt.x - cam.x) * k;
       cam.y += (tgt.y - cam.y) * k;
       cam.lz += (tgt.lz - cam.lz) * k;
-      draw(now);
-      updateHud(now);
-      if (t >= 1) {
-        const href = warp.node.href;
-        warp = null;
-        navigate(href);
+      draw(now); // 跃迁帧不更新 HUD/小地图，省 innerHTML 与二次画布
+      if (t >= 0.58 && !warp.navigated) {
+        warp.navigated = true;
+        // 中段即换页：取页/解析与白闪重叠，目标页在闪光后露出；
+        // 换页完成前本帧循环继续画光线（before-swap 时统一清理）
+        navigate(warp.node.href).catch(() => { if (warp) location.assign(warp.node.href); });
       }
       return;
     }
@@ -826,6 +889,8 @@ export function initStarMap(root: HTMLElement) {
     if (warp) return;
     canvas.setPointerCapture(e.pointerId);
     const p = pos(e);
+    const downHit = hitTest(p.x, p.y);
+    if (downHit) prefetchHref(downHit.href);
     pointers.set(e.pointerId, p);
     pointerAt = p;
     dragDist = 0; downAt = performance.now();
@@ -857,6 +922,7 @@ export function initStarMap(root: HTMLElement) {
     }
     if (!pointers.has(e.pointerId)) {
       hover = hitTest(p.x, p.y);
+      if (hover && hover.kind === 'beacon') prefetchHref(hover.href);
       canvas.style.cursor = hover ? 'pointer' : 'grab';
       if (hover) {
         tip.hidden = false;
@@ -1155,9 +1221,11 @@ export function initStarMap(root: HTMLElement) {
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; }, { signal });
   document.addEventListener('astro:before-swap', () => {
     cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ac.abort();
+    document.documentElement.classList.remove('warping');
   }, { once: true });
 
   resize();
+  idlePrefetchBeacons();
   draw(performance.now());
   updateHud(performance.now() + 1000);
   if (!reduced) raf = requestAnimationFrame(frame);

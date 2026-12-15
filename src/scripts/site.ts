@@ -288,8 +288,12 @@ function initPage() {
     });
   }
 
-  // 天气与今日词
-  loadWeather();
+  // 天气与今日词（天气请求延到空闲，避免与换页首帧/跃迁落地抢主线程与网络）
+  const idle = (fn: () => void) => {
+    const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => void) | undefined;
+    if (ric) ric(fn, { timeout: 2500 }); else setTimeout(fn, 900);
+  };
+  idle(() => loadWeather());
   bind('weatherLoc', () => {
     navigator.geolocation?.getCurrentPosition(
       (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, '你附近'),
@@ -585,7 +589,12 @@ function initExtras() {
     bq.prepend(head);
   });
 }
-document.addEventListener('astro:page-load', initExtras);
+document.addEventListener('astro:page-load', () => {
+  document.documentElement.classList.remove('warping');
+  const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => void) | undefined;
+  if (ric) ric(() => initExtras(), { timeout: 1200 });
+  else setTimeout(initExtras, 350);
+});
 
 /* PWA：注册 Service Worker（离线缓存基础） */
 if ('serviceWorker' in navigator) {
