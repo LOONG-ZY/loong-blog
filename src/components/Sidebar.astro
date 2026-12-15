@@ -1,9 +1,8 @@
 ---
-import { allPosts, fmtDate, taxonomy, url } from '../lib/posts';
+import { allPosts, taxonomy, url } from '../lib/posts';
 import { SITE } from '../data/site';
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
-const recent = posts.slice(0, 3);
 const TAG_LIMIT = 12;
 ---
 <aside aria-label="侧边栏">
@@ -11,7 +10,7 @@ const TAG_LIMIT = 12;
     <div class="banner"></div>
     <img class="avatar" src={url('/wallpapers/forest.webp')} alt="LOONG 的头像" />
     <div class="name">{SITE.author}</div>
-    <p class="bio">收集魔法的人。AI Agent、音乐、印尼语与实用工具，慢慢收集，认真生活。</p>
+    <p class="bio">收集魔法的人。AI Agent、音乐、印尼语与实用工具，慢慢收集，认真生活。<br /><span class="small">开站于 {SITE.startDate} · 已运行 <b id="runDays">—</b> 天</span></p>
     <div class="stats">
       <a href={url('/archive/')}><b>{posts.length}</b><span>文章</span></a>
       <a href={url('/categories/')}><b>{cats.length}</b><span>分类</span></a>
@@ -24,10 +23,6 @@ const TAG_LIMIT = 12;
     </div>
   </div>
 
-  <details class="panel fold reveal panel-optional">
-    <summary>📣 公告</summary>
-    <p style="margin:10px 0 0" class="muted">小站已迁移到 Astro 框架，文章、壁纸、音乐与工具都在持续打磨。欢迎常来坐坐，翻页时音乐不会停哦。</p>
-  </details>
 
   <div class="panel reveal quote-panel">
     <h3>✦ 每日一言</h3>
@@ -55,26 +50,7 @@ const TAG_LIMIT = 12;
     </p>
   </div>
 
-  <div class="panel reveal">
-    <h3>◈ 分类</h3>
-    <div class="catlist">
-      {cats.map(([c, n]) => (
-        <a href={url(`/categories/${encodeURIComponent(c)}/`)}><span>{c}</span><span class="n">{n}</span></a>
-      ))}
-    </div>
-  </div>
 
-  <div class="panel reveal">
-    <h3>✎ 最近文章</h3>
-    <div class="recent">
-      {recent.map((p) => (
-        <a href={url(`/posts/${p.id}/`)}>
-          <span class="t">{p.data.title}</span>
-          <span class="d">{fmtDate(p.data.date)} · {p.data.category}</span>
-        </a>
-      ))}
-    </div>
-  </div>
 
   <div class="panel reveal">
     <h3># 标签云</h3>
@@ -90,12 +66,4 @@ const TAG_LIMIT = 12;
     )}
   </div>
 
-  <details class="panel fold reveal panel-optional">
-    <summary>✦ 小站信息</summary>
-    <p class="muted" style="margin:10px 0 0;font-size:14px">
-      开站于 {SITE.startDate}，已运行 <b id="runDays">—</b> 天。<br />
-      Astro 构建 · GitHub Pages 托管<br />
-      <a href={SITE.repo} target="_blank" rel="noopener" style="color:var(--primary)">查看本站源码 →</a>
-    </p>
-  </details>
 </aside>
