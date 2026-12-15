@@ -200,7 +200,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       <div class="wallgrid">
         {WALLS.map((w) => (
           <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
-            <img src={url(`/wallpapers/${w.id}.webp`)} alt={w.name} loading="lazy" />
+            <img src={url(`/wallpapers/${w.id}.webp`)} alt={w.name} loading="lazy" decoding="async" />
             <b>{w.name}</b><span>{w.sub}</span>
           </button>
         ))}
