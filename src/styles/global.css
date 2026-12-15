@@ -911,3 +911,64 @@ button.star-setrow:hover{background:rgba(120,160,255,.18)}
   .star-zoomctl{bottom:calc(var(--star-player-clear) + 48px)}
   .star-connect-panel{bottom:calc(var(--star-player-clear) + 48px)}
 }
+
+/* ===== v6：内页左右栏滚动优化 =====
+   根因：aside 虽 sticky(top:92px)，但无 max-height/overflow，
+   9 个面板总高约 2300px 直接撑起 grid 行高；右侧短内容时
+   页面高度由左栏决定，右边大片空白还要一直往下滑。
+   修法：左栏限高为视口减顶栏/播放器净空并独立滚动，
+   页面高度改由右侧内容决定；左栏再长也不撑页。 */
+:root{--topbar-clear:92px;--player-clear:112px}
+@media(min-width:921px){
+  aside{
+    top:var(--topbar-clear);
+    max-height:calc(100dvh - var(--topbar-clear) - var(--player-clear));
+    overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:transparent transparent;
+    scrollbar-gutter:stable;
+    padding:2px 6px 14px 2px;margin:-2px -6px -14px -2px;
+    -webkit-overflow-scrolling:touch;
+  }
+  aside:hover,aside:focus-within{scrollbar-color:color-mix(in srgb,var(--primary) 45%,transparent) transparent}
+  aside::-webkit-scrollbar{width:6px}
+  aside::-webkit-scrollbar-track{background:transparent}
+  aside::-webkit-scrollbar-thumb{background:transparent;border-radius:999px}
+  aside:hover::-webkit-scrollbar-thumb,aside:focus-within::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--primary) 45%,transparent)}
+  /* 左栏独立滚动时逐面板 backdrop-filter 会随滚动重算模糊：
+     改为近不透明底色，滚动更顺，观感几乎不变 */
+  aside .panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--surface) 97%,transparent)}
+  /* 右侧短内容时探索块贴齐行底，与左栏底对齐，不留尾巴空白 */
+  .layout>main{display:flex;flex-direction:column;min-width:0}
+  .layout>main>*{min-width:0}
+  .explore-wrap{margin-top:auto;padding-top:36px}
+}
+/* 折叠面板（公告/小站信息）：默认收起，点标题展开 */
+details.fold summary{cursor:pointer;font-size:15px;font-weight:700;letter-spacing:.08em;list-style:none;display:flex;align-items:center;gap:8px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:"▸";margin-left:auto;color:var(--muted);transition:transform .2s}
+details.fold[open] summary::after{transform:rotate(90deg)}
+/* 标签云限量：默认 12 个，展开显示全部 */
+.chip-extra{display:none}
+.chips.open .chip-extra{display:inline-flex}
+.more-btn{margin-top:12px;border:0;background:transparent;color:var(--primary);font-size:13.5px;font-weight:700;cursor:pointer;padding:4px 2px}
+.more-btn:hover{text-decoration:underline}
+/* 短页填充：继续探索（最近文章 + 星图/随机/归档入口） */
+.explore-fill{border:1px solid var(--outline-soft);border-radius:var(--radius);background:color-mix(in srgb,var(--surface) 93%,transparent);box-shadow:var(--shadow-sm);padding:22px 24px}
+.explore-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.explore-head h2{font-family:var(--font-serif);font-size:20px;margin:0}
+.explore-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);color:var(--on);border:1.5px solid var(--outline);border-radius:999px;min-height:40px;padding:7px 15px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none}
+.explore-btn:hover{border-color:var(--primary);color:var(--primary)}
+.explore-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.explore-item{display:block;background:var(--surface2);border:1px solid var(--outline-soft);border-radius:18px;padding:14px 16px;transition:.2s}
+.explore-item:hover{background:var(--primary-container);transform:translateY(-2px)}
+.explore-cat{display:block;font-size:12px;font-weight:700;color:var(--primary);letter-spacing:.06em;margin-bottom:4px}
+.explore-title{display:block;font-weight:600;line-height:1.55;font-size:14.5px}
+@media(max-width:920px){
+  /* 移动端侧栏在内容下方：隐藏次要面板（公告/天气/印尼语/小站信息），
+     不再拖着一条长尾巴；个人卡/一言/分类/最近/标签保留 */
+  aside{max-height:none;overflow:visible}
+  aside .panel-optional{display:none}
+  .explore-wrap{margin-top:36px}
+  .explore-grid{grid-template-columns:1fr}
+}
