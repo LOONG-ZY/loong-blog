@@ -22,7 +22,7 @@ const CAT_ICON: Record<string, string> = {
   <div id="home-content" class="home-content-anchor"></div>
   <section class="daily-pick reveal" aria-label="今日星签">
     <div class="daily-pick-main">
-      <span class="eyebrow-lite">✦ 今日星签 · 每天换一颗</span>
+      <span class="eyebrow-lite">✦ 今天先看这篇</span>
       <a class="daily-pick-title" href={url(`/posts/${dailyPost.id}/`)}>{dailyPost.data.title}</a>
       <p>{dailyPost.data.description}</p>
       <div class="row"><a class="btn primary" href={url(`/posts/${dailyPost.id}/`)}>读这篇 →</a><a class="btn tonal" href={url('/notes/')}>翻短札</a></div>
@@ -76,7 +76,7 @@ const CAT_ICON: Record<string, string> = {
     document.addEventListener('astro:page-load', initLoadMore);
   </script>
 
-  <div class="section-head reveal"><h2>◈ 按分类逛逛</h2><span class="line"></span><a href={url('/categories/')}>全部分类 →</a></div>
+  <div class="section-head reveal"><h2>◈ 按分类找</h2><span class="line"></span><a href={url('/categories/')}>全部分类 →</a></div>
   <div class="catgrid">
     {cats.map(([c, n]) => (
       <a class="catcard wall reveal" href={url(`/categories/${encodeURIComponent(c)}/`)} style={`--catwall:url('/loong-blog/wallpapers/${['desk','forest','sakura','sea','cyber'][cats.findIndex(([x]) => x === c) % 5]}.webp')`}>
@@ -88,7 +88,7 @@ const CAT_ICON: Record<string, string> = {
   </div>
 
   <section class="subscribe-band reveal" aria-label="订阅">
-    <div><b>✉ 把小站收进你的阅读器</b><p>RSS 订阅新文章，或去 GitHub 看看这本魔导书是怎么写的。</p></div>
+    <div><b>✉ 想追更的话</b><p>订个 RSS，或者去 GitHub 看源码。更新不勤，别抱太高期待。</p></div>
     <div class="row"><a class="btn primary" href={url('/rss.xml')}>RSS 订阅</a><a class="btn tonal" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">GitHub 源码</a></div>
   </section>
 </BaseLayout>

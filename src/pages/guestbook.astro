@@ -4,11 +4,11 @@ import { GISCUS, SITE } from '../data/site';
 // 留言板（借鉴 Butterfly 信封留言墙）：Giscus 配置好后自动启用，未配置不假装能留言
 const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
 const letters = [
-  { from: '芙莉莲', text: '路过的旅人，坐下喝杯茶再走吧。收集魔法的人，慢慢走。', tone: 1 },
-  { from: '站长 LOONG', text: '留言板正在准备中。启用后，你的话会变成这里的一封信。', tone: 3 },
+  { from: '芙莉莲', text: '路过的话，留句话再走吧。不急。', tone: 1 },
+  { from: '站长 LOONG', text: '留言功能还没接好，我知道。接好了第一时间把这条换掉。', tone: 3 },
 ];
 ---
-<BaseLayout title="留言板 · LOONG 的小站" pageTitle="✉ 留言板" pageDesc="给小站留一封信。留言由 GitHub Discussions（Giscus）承载，不用注册新账号。" crumb="首页 / 留言板">
+<BaseLayout title="留言板 · LOONG 的小站" pageTitle="✉ 留言板" pageDesc="路过留句话。留言走 GitHub 账号，不用再注册别的。" crumb="首页 / 留言板">
   <div class="envelope-wall">
     {letters.map((l) => (
       <article class={`envelope reveal tone-${l.tone}`}>
@@ -25,7 +25,7 @@ const letters = [
       <div id="giscusBox"></div>
     ) : (
       <>
-        <p class="muted">留言功能正在准备中，启用后这里会出现留言框。先去 GitHub 上打个招呼吧。</p>
+        <p class="muted">留言框还没接好，先去 GitHub 上找我吧，接好了这里就能直接写。</p>
         <p class="row">
           <a class="btn primary" href={`${SITE.repo}/discussions`} target="_blank" rel="noopener">先去 GitHub Discussions 看看</a>
           <a class="btn tonal" href={SITE.github} target="_blank" rel="noopener">在 GitHub 找到站长</a>

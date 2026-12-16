@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="音乐 · LOONG 的小站" pageTitle="♪ 音乐" pageDesc="打开就能听：24 小时电台、开放曲库全曲、主流歌曲 30 秒试听，还有你本地的文件。播放时翻到其它页面，底部播放器不会中断。" crumb="首页 / 音乐">
+<BaseLayout title="音乐 · LOONG 的小站" pageTitle="♪ 音乐" pageDesc="电台打开即听，开放曲库能听整首，主流歌是 30 秒试听。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
 <!-- 正在播放：大唱片 + 氛围光 -->
 <section class="music-hero" id="musicHero">
 <div class="music-hero-glow" aria-hidden="true"></div>
@@ -12,7 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <div class="music-hero-main">
 <p class="music-hero-eyebrow"><span class="music-live-dot"></span><span id="heroBadge">夜晚电台</span></p>
 <h2 id="heroTitle">挑一首，或者直接开电台</h2>
-<p class="music-hero-artist" id="heroArtist">电台和开放全曲可以一直听下去，不用等加载歌单。</p>
+<p class="music-hero-artist" id="heroArtist">电台和开放全曲能一直听，不用等歌单加载。</p>
 <div class="music-hero-controls">
 <button class="music-ctl" id="heroPrev" aria-label="上一首">⏮</button>
 <button class="music-ctl main" id="heroToggle" aria-label="播放或暂停">▶</button>
@@ -94,25 +94,25 @@ const CURATED_RADIO: Track[] = [
 
 const SOURCE_META: Record<string, { note: string; placeholder: string; chips: string[]; hotLabel: string}> = {
 radio: {
-note: '24 小时公开电台，点开就响、一直播下去。某一台连不上会自动跳到下一台。',
+note: '24 小时电台，点开就响。哪台连不上会自动跳下一台。',
 placeholder: '搜电台，如 lofi / jazz / chill / classical',
 chips: ['lofi', 'jazz', 'chillout', 'classical', 'ambient'],
 hotLabel: '精选电台',
 },
 openverse: {
-note: 'CC 开放授权的完整曲目（多来自 Jamendo），随便听完整首，卡片上标了授权类型。',
+note: '开放授权的完整曲目，随便听整首。',
 placeholder: '搜开放全曲，如 lofi / piano / jazz / ambient',
 chips: ['lofi', 'piano', 'jazz', 'ambient', 'acoustic'],
 hotLabel: '随便来点',
 },
 itunes: {
-note: '主流歌曲的官方 30 秒试听，搜歌手名最准；想听全曲，点卡片右边的 ↗ 去原平台。',
+note: '主流歌只有官方 30 秒试听，搜歌手名最准。听全曲点 ↗ 去原平台。',
 placeholder: '搜歌曲或歌手，如 周杰伦 / Taylor Swift / 晴天',
 chips: ['周杰伦', '林俊杰', 'Taylor Swift', '邓紫棋', 'lofi'],
 hotLabel: '热门试听',
 },
 audius: {
-note: 'Audius 开放平台的完整曲目，电子 / lofi / 独立音乐人居多，主流歌手可能搜不到。',
+note: 'Audius 上的完整曲目，电子和 lofi 居多。主流歌手这儿基本搜不到。',
 placeholder: '搜 Audius，如 lofi / house / piano',
 chips: ['lofi', 'house', 'piano', 'chill', 'jazz'],
 hotLabel: '今日热门',
@@ -253,7 +253,7 @@ render();
 if (seq!== searchSeq) return;
 tracks = source === 'radio'? CURATED_RADIO: [];
 status.textContent = tracks.length
-? '在线目录暂时读不到，先听精选电台，不影响播放。'
+? '目录暂时读不到，先听精选电台吧。'
 : '这个音源暂时连不上，换个音源或稍后再试——电台一般最稳。';
 render();
 }
@@ -408,7 +408,7 @@ hint.textContent = '这首是纯音乐，没有歌词。';
 box.innerHTML = '<div class="empty"><span class="big">🎻</span>纯音乐，安心听旋律就好。</div>';
 } else {
 lyricLines = [];
-hint.textContent = '开放歌词库里没找到这首。电台和开放曲目常常没有歌词，主流歌曲一般都有。';
+hint.textContent = '没找到歌词。电台和开放曲目经常没有，主流歌一般有。';
 box.innerHTML = '<div class="empty"><span class="big">🍃</span>这首暂时没有歌词。可以手动搜「歌名 + 歌手」再试一次。</div>';
 }
 };

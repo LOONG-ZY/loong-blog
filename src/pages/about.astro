@@ -16,25 +16,26 @@ for (const p of posts) {
 const monthList = [...months.entries()].sort();
 const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
 ---
-<BaseLayout title="关于 · LOONG 的小站" pageTitle="关于这个小站" pageDesc="一本慢慢收集的魔导书，和收集它的人。" crumb="首页 / 关于">
+<BaseLayout title="关于 · LOONG 的小站" pageTitle="关于这个小站" pageDesc="我是 LOONG，这是我的博客。写点在折腾的东西。" crumb="首页 / 关于">
   <div class="card article reveal" style="padding:0;overflow:hidden">
     <div class="abody" style="padding-top:34px">
       <h2 style="margin-top:0">你好，我是 LOONG 👋</h2>
-      <p>这里是我的小站，一本慢慢收集的魔导书。社交平台的动态会沉下去，收藏夹里的链接会吃灰；把折腾过的工具、学过的词、听过的歌一页页收进来，是一件让人安心的事。</p>
-      <h2>我喜欢什么</h2>
+      <p>这是我的博客。起因很简单：收藏夹里存了一堆链接，存完就再没打开过。干脆自己搭个站，把折腾过的工具、背过的词、听过的歌往这儿放，至少找得到。</p>
+      <p>说句实话，这个站是我和 AI 一起折腾出来的。我负责提要求和挑毛病——排版遮挡、歌词加载不出来、音乐页太丑，我没少截图发过去——它负责动手改。文章也是这么来的，所以你要是觉得哪篇有点 AI 味，别怀疑，确实有，我正在一篇篇改成人话。</p>
+      <h2>我平时在折腾什么</h2>
       <ul>
-        <li><b>AI Agent 与 Skills</b>——让工具自己学会干活，是我最关注的一条线。</li>
-        <li><b>音乐</b>——播放器、音源与沉浸感，歌单掌握在自己手里才安心。</li>
-        <li><b>印尼语</b>——用拉丁字母、发音规律，每天捡一个词，慢慢来。</li>
-        <li><b>实用工具</b>——远程、代理、搞机与效率小工具，顺手比强大更重要。</li>
+        <li><b>AI Agent 与 Skills</b>——GitHub Star 里一大半是这个。能替我干活的工具，我都想试试。</li>
+        <li><b>音乐</b>——收藏了一排播放器和音源项目。歌单自己攒的才踏实。</li>
+        <li><b>印尼语</b>——没什么用，就是喜欢。每天背一个词，慢慢攒。</li>
+        <li><b>搞机工具</b>——远程、代理、效率小玩意。顺手比强大重要，烦人的直接删。</li>
       </ul>
-      <h2>这个站是怎么做的</h2>
-      <p>站点用 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> 静态框架构建，文章是 Markdown，5 张动漫主题壁纸可切换整站配色，音乐播放器翻页不断播，部署在 GitHub Pages 上，推代码自动上线。质感参考了松坂日记（Shirone 主题），代码与视觉为原创。</p>
-      <blockquote><p>慢慢收集，认真生活。收集本身，就是旅行的意义。</p></blockquote>
+      <h2>这个站怎么来的</h2>
+      <p>起点是我 Star 的一个博客模板 RyuChan，看着顺眼就想自己弄一个。第一版是个快 12MB 的单 HTML 文件，丑不说还臃肿，后来迁到 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>，样子参考了松坂日记。壁纸有 5 张能换，整站颜色跟着变；音乐播放器翻页不断播，这个我专门要求过。部署在 GitHub Pages，推代码自动上线。</p>
+      <p>中间推翻重做过好几回。星图、留言板、追番书单都是后来一点点加的，有些加完又删了——比如有个能在浏览器里跑的小模型，让我电脑卡得不行，第二天就去掉了。</p>
       <h2>小站数据</h2>
-      <p>开站于 {SITE.startDate}，目前有 {posts.length} 篇文章、{cats.length} 个分类、{tags.length} 个标签。可以在 <a href={SITE.github} target="_blank" rel="noopener">GitHub</a> 找到我，本站源码在 <a href={SITE.repo} target="_blank" rel="noopener">loong-blog</a> 仓库。</p>
+      <p>{SITE.startDate} 开的站，现在有 {posts.length} 篇文章、{cats.length} 个分类、{tags.length} 个标签，不算多，慢慢写。GitHub 上能找到我，源码也在那儿公开着。</p>
       <h2>文章统计</h2>
-      <p class="muted">共 {posts.length} 篇 · 约 {totalWords.toLocaleString()} 字。图是构建时用 SVG/CSS 画的，不引图表库。</p>
+      <p class="muted">一共 {posts.length} 篇，约 {totalWords.toLocaleString()} 字。下面的图就是凑个热闹，别太当真。</p>
       <div class="stats-grid">
         <div>
           <h3>按分类</h3>
@@ -56,7 +57,7 @@ const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
           <div class="chips">{tags.slice(0, 10).map(([t, n]) => <span class="chip" style={`font-size:${12 + Math.round((n / maxTag) * 5)}px`}>#{t}<span class="n">{n}</span></span>)}</div>
         </div>
       </div>
-      <h2>技能与兴趣</h2>
+      <h2>我在折腾的东西（自评，不准）</h2>
       {SKILLS.map((s) => (
         <div class="bar-row"><span>{s.name}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" rx="5" class="bar-bg" /><rect width={s.level} height="10" rx="5" class="bar-fill" /></svg><b>{s.level}%</b></div>
       ))}
@@ -67,7 +68,7 @@ const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
         ))}
       </div>
       <div class="namecard">
-        <div><b>✦ LOONG 的小站</b><span>慢慢收集，认真生活 · AI / 音乐 / 印尼语 / 工具</span></div>
+        <div><b>✦ LOONG 的小站</b><span>写 AI、音乐、印尼语和工具，更新随缘</span></div>
         <button class="btn tonal" type="button" data-copy-card>复制名片</button>
       </div>
       <p class="row" style="margin-top:22px">

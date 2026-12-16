@@ -2,10 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url } from '../lib/posts';
 ---
-<BaseLayout title="页面走丢了 · LOONG 的小站" pageTitle="404 · 这一页魔法不存在" pageDesc="你找的页面可能被收进别的魔导书了，或者链接已经过期。" crumb="首页 / 404">
+<BaseLayout title="页面走丢了 · LOONG 的小站" pageTitle="404 · 没这页" pageDesc="链接可能过期了，或者这页被我删了。" crumb="首页 / 404">
   <div class="card empty reveal">
     <span class="big">🪄</span>
-    <p>别担心，魔导书还在。回首页继续翻，或者搜一下你想找的内容。</p>
+    <p>回首页吧，或者搜一下你想找的东西。</p>
     <p class="row" style="justify-content:center;margin-top:18px">
       <a class="btn primary" href={url('/')}>回首页</a>
       <a class="btn tonal" href={url('/archive/')}>看归档</a>

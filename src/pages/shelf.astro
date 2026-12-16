@@ -5,7 +5,7 @@ import { url } from '../lib/posts';
 // 追番与书单（借鉴 Butterfly/安知鱼追番页）：数据文件驱动 + Bangumi 公开 API 搜索预览
 const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - r);
 ---
-<BaseLayout title="追番与书单 · LOONG 的小站" pageTitle="▣ 追番与书单" pageDesc="在看、想看、看完的番和书。慢慢看，慢慢记。" crumb="首页 / 追番书单">
+<BaseLayout title="追番与书单 · LOONG 的小站" pageTitle="▣ 追番与书单" pageDesc="在看的番和书。看得慢，记在这儿免得忘。" crumb="首页 / 追番书单">
   <div class="seg reveal" role="group" aria-label="筛选状态" id="shelfFilter">
     <button class="on" data-filter="全部">全部</button>
     <button data-filter="在看">在看</button>
@@ -38,11 +38,11 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
       </article>
     ))}
   </div>
-  <div class="empty" id="shelfEmpty" hidden><span class="big">🍃</span>这个状态下还没有条目，去 SHELF 里加一条吧。</div>
+  <div class="empty" id="shelfEmpty" hidden><span class="big">🍃</span>这儿还空着，看完新的再往里加。</div>
 
   <div class="card reveal" style="margin-top:26px">
     <h2>🔎 Bangumi 搜索预览</h2>
-    <p class="muted">用 <a href="https://bangumi.tv" target="_blank" rel="noopener" style="color:var(--primary)">Bangumi</a> 公开 API 搜番剧/书籍，看看封面和评分，再决定要不要加进上面的书架。搜索结果不会自动保存。</p>
+    <p class="muted">在 <a href="https://bangumi.tv" target="_blank" rel="noopener" style="color:var(--primary)">Bangumi</a> 上搜番和书，看个封面评分。搜到的不会自动存进书架，放心搜。</p>
     <p class="row">
       <span class="grow"><input id="bgmQuery" placeholder="搜索，如 葬送的芙莉莲" /></span>
       <button class="primary" id="bgmSearch">搜索</button>
@@ -96,7 +96,7 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
               <p>${esc((x.summary || '').slice(0, 90))}${(x.summary || '').length > 90 ? '…' : ''}</p></div>
             </a>`).join('');
         } catch {
-          status.textContent = 'Bangumi 接口暂时读不到，书架本身不受影响，稍后再试。';
+          status.textContent = 'Bangumi 那边暂时连不上，书架本身没事，等会儿再搜。';
         }
       }
       document.getElementById('bgmSearch')?.addEventListener('click', search);

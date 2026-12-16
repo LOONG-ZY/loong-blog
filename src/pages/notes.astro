@@ -7,7 +7,7 @@ const notes = (await getCollection('notes', ({ data }) => import.meta.env.DEV ||
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const rendered = await Promise.all(notes.map(async (n) => ({ n, Content: (await render(n)).Content })));
 ---
-<BaseLayout title="短札 · LOONG 的小站" pageTitle="✎ 短札" pageDesc="不成文章的碎碎念，一张卡片一条。" crumb="首页 / 短札">
+<BaseLayout title="短札 · LOONG 的小站" pageTitle="✎ 短札" pageDesc="不成文章的碎碎念，一条一张卡。" crumb="首页 / 短札">
   <div class="notes-wall">
     {rendered.map(({ n, Content }, i) => (
       <article class={`note-card reveal tone-${i % 5}`}>
@@ -20,5 +20,5 @@ const rendered = await Promise.all(notes.map(async (n) => ({ n, Content: (await 
       </article>
     ))}
   </div>
-  <p class="muted" style="margin-top:22px">想写长一点的？去<a href={url('/archive/')} style="color:var(--primary)">文章归档</a>翻翻魔导书正文。</p>
+  <p class="muted" style="margin-top:22px">长一点的在<a href={url('/archive/')} style="color:var(--primary)">文章归档</a>里。</p>
 </BaseLayout>

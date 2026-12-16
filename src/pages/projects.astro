@@ -3,12 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROJECTS } from '../data/site';
 import { url } from '../lib/posts';
 ---
-<BaseLayout title="项目 · LOONG 的小站" pageTitle="项目" pageDesc="正在做、正在维护的东西。" crumb="首页 / 项目">
+<BaseLayout title="项目 · LOONG 的小站" pageTitle="项目" pageDesc="我在折腾的几个东西，有的还在更新，有的已经收起来了。" crumb="首页 / 项目">
   <div class="card reveal gh-card" id="ghCard">
     <div class="row" style="justify-content:space-between">
       <div>
         <h2 style="margin:0">⌘ LOONG-ZY/loong-blog</h2>
-        <p class="muted" style="margin:6px 0 0" id="ghDesc">本站源码仓库，数据由 GitHub 公开 API 实时读取。</p>
+        <p class="muted" style="margin:6px 0 0" id="ghDesc">本站的源码仓库，Star 数这些是实时从 GitHub 读的。</p>
       </div>
       <a class="btn primary" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">去仓库看看</a>
     </div>
@@ -40,9 +40,9 @@ import { url } from '../lib/posts';
         set('issues', String(d.open_issues_count ?? 0));
         set('updated', d.pushed_at ? new Date(d.pushed_at).toLocaleDateString('zh-CN') : '—');
         if (d.description) document.getElementById('ghDesc')!.textContent = d.description;
-        document.getElementById('ghNote')!.textContent = '数据来自 GitHub 公开 API，刚刚更新。';
+        document.getElementById('ghNote')!.textContent = '刚从 GitHub 读的，新鲜的。';
       } catch {
-        document.getElementById('ghNote')!.textContent = 'GitHub 实时数据暂时读不到，先看下面的静态项目卡片。';
+        document.getElementById('ghNote')!.textContent = 'GitHub 那边暂时读不到，先看下面几张卡片吧。';
       }
     }
     document.addEventListener('astro:page-load', initGh);
