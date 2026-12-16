@@ -15,6 +15,7 @@ interface Props {
   crumb?: string;
   ogImage?: string;
   type?: string;
+  reading?: boolean;
 }
 const {
   title = `${SITE.name} · ${SITE.tagline}`,
@@ -25,6 +26,7 @@ const {
   crumb,
   ogImage = url('/wallpapers/forest.webp'),
   type = 'website',
+  reading = false,
 } = Astro.props;
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
@@ -98,9 +100,17 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         {NAV.slice(0, 8).map((n) => (
           <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}>{n.label}</a>
         ))}
+        <details class="more-nav">
+          <summary class={NAV.slice(8).some((n) => isActive(n.href)) ? 'active' : ''}>更多 ▾</summary>
+          <div class="more-menu">
+            {NAV.slice(8).map((n) => (
+              <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}><span>{n.icon}</span>{n.label}</a>
+            ))}
+          </div>
+        </details>
       </nav>
       <button class="iconbtn hide-m" id="searchBtn">🔍 搜索 <kbd>Ctrl K</kbd></button>
-      <button class="iconbtn square" id="searchBtnM" aria-label="搜索" style="display:none">🔍</button>
+      <button class="iconbtn square search-m" id="searchBtnM" aria-label="搜索">🔍</button>
       <button class="iconbtn square" id="wallBtn" aria-label="外观设置" title="外观设置">🖼</button>
       <button class="iconbtn square" id="themeBtn" aria-label="切换明暗" title="切换明暗">🌙</button>
     </div>
@@ -129,7 +139,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <div class="wrap">
     {pageTitle && (
       <section class="pagehead">
-        {crumb && <div class="crumb">{crumb}</div>}
+        {crumb && <nav class="crumb" aria-label="面包屑"><a href={url('/')}>首页</a><span aria-hidden="true"> / </span><span aria-current="page">{crumb.replace(/^首页\s*\/\s*/, '')}</span></nav>}
         <h1>{pageTitle}</h1>
         {pageDesc && <p>{pageDesc}</p>}
       </section>
@@ -137,8 +147,8 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
 
     <slot name="bleed" />
 
-    <div class="layout">
-      <Sidebar />
+    <div class={`layout${reading ? ' layout-reading' : ''}`}>
+      {!reading && <Sidebar />}
       <main id="main" tabindex="-1">
         <slot />
         {explore && (<div class="explore-wrap">
