@@ -112,7 +112,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
         <button class="iconbtn square" data-drawer-close aria-label="关闭菜单">✕</button>
       </div>
-      <p class="muted small">写 AI、音乐、印尼语和工具，更新随缘。</p>
+      <p class="muted small">写 AI、音乐和工具，更新随缘。</p>
       <nav aria-label="移动导航">
         {NAV.map((n) => (
           <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span>{n.icon}</span>{n.label}</a>
@@ -167,7 +167,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       <div class="foot-grid">
         <div>
           <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
-          <p class="muted" style="max-width:340px">我的个人博客，写 AI、音乐、印尼语和工具。更新不勤，路过看看就行。</p>
+          <p class="muted" style="max-width:340px">我的个人博客，写 AI、音乐和工具。更新不勤，路过看看就行。</p>
           <p class="muted small" id="wallLine">森林里的风很轻，适合慢慢走。</p>
         </div>
         <div>
@@ -264,7 +264,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <div><h2>搜索</h2><p class="sub">标题、正文、分类与标签都能搜，支持 ↑↓ 选择、回车打开。</p></div>
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
-      <p style="margin:18px 0 6px"><input id="searchInput" placeholder="输入关键词，如 音乐 / 印尼语 / Agent" autocomplete="off" /></p>
+      <p style="margin:18px 0 6px"><input id="searchInput" placeholder="输入关键词，如 音乐 / Agent / 工具" autocomplete="off" /></p>
       <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词搜文章，或者点个标签。<div class="chips" style="justify-content:center;margin-top:14px">{tags.slice(0, 8).map(([tag]) => <button class="chip" type="button" data-search-tag={tag}>#{tag}</button>)}</div></div></div>
     </div>
   </div>
