@@ -166,13 +166,7 @@ function initPlayer() {
   return window.__loongPlayer;
 }
 
-/* ---------- 天气 / 今日印尼语 ---------- */
-const WORDS: [string, string][] = [
-  ['bintang', '星星'], ['senja', '黄昏'], ['pelan-pelan', '慢慢地'], ['terima kasih', '谢谢'],
-  ['semangat', '加油'], ['mimpi', '梦'], ['lagu', '歌曲'], ['bahasa', '语言'],
-  ['hari ini', '今天'], ['teman', '朋友'], ['indah', '美丽'], ['kopi', '咖啡'],
-  ['pagi', '早晨'], ['malam', '夜晚'], ['hati', '心'], ['jalan', '道路 / 走'],
-];
+/* ---------- 天气 ---------- */
 const WX: Record<number, string> = {
   0: '☀️ 晴', 1: '🌤 晴间多云', 2: '⛅ 多云', 3: '☁️ 阴', 45: '🌫 雾', 48: '🌫 雾凇',
   51: '🌦 毛毛雨', 53: '🌦 小雨', 55: '🌧 雨', 61: '🌧 小雨', 63: '🌧 中雨', 65: '🌧 大雨',
@@ -455,13 +449,13 @@ function initPage() {
     if (btn.dataset.bound) return;
     btn.dataset.bound = '1';
     btn.addEventListener('click', async () => {
-      const card = '✦ LOONG 的小站 · 慢慢收集，认真生活\nAI Agent / 音乐 / 印尼语 / 实用工具\nhttps://loong-zy.github.io/loong-blog/';
+      const card = '✦ LOONG 的小站 · 慢慢收集，认真生活\nAI Agent / 音乐 / 实用工具\nhttps://loong-zy.github.io/loong-blog/';
       try { await navigator.clipboard.writeText(card); btn.textContent = '✓ 名片已复制'; } catch { btn.textContent = '复制失败'; }
       setTimeout(() => (btn.textContent = '复制名片'), 2200);
     });
   });
 
-  // 天气与今日词（天气请求延到空闲，避免与换页首帧/跃迁落地抢主线程与网络）
+  // 天气（请求延到空闲，避免与换页首帧/跃迁落地抢主线程与网络）
   const idle = (fn: () => void) => {
     const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: object) => void) | undefined;
     if (ric) ric(fn, { timeout: 2500 }); else setTimeout(fn, 900);
@@ -472,18 +466,6 @@ function initPage() {
       (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, '你附近'),
       () => loadWeather(),
     );
-  });
-  const day = Math.floor(Date.now() / 86400000) % WORDS.length;
-  const [w, mean] = WORDS[day];
-  const wEl = document.getElementById('dailyWord');
-  if (wEl) wEl.textContent = w;
-  const meanEl = document.getElementById('dailyMean');
-  if (meanEl) meanEl.textContent = '先猜一猜，再翻开看看';
-  bind('dailyFlip', () => { if (meanEl) meanEl.textContent = mean; });
-  bind('dailySpeak', () => {
-    const u = new SpeechSynthesisUtterance(w);
-    u.lang = 'id-ID';
-    speechSynthesis.speak(u);
   });
   const runDays = document.getElementById('runDays');
   if (runDays) runDays.textContent = String(Math.max(1, Math.floor((Date.now() - new Date('2026-12-14').getTime()) / 86400000) + 1));
@@ -591,7 +573,7 @@ document.addEventListener('astro:page-load', initPage);
 /* ---------- 集百家之长：打字机 / 外观偏好 / 代码块 / 提示块 / 随机 / 每日一言 ---------- */
 const QUOTES: [string, string][] = [
   ['收集本身，就是旅行的意义。', '小站信条'],
-  ['Pelan-pelan saja. 慢慢来就好。', '印尼语日常'],
+  ['慢慢来就好，星星也不赶时间。', '日常随笔'],
   ['模型决定智商上限，工具和流程决定它能干多少活。', 'AI 探索笔记'],
   ['播放器是容器，歌才是内容；但一个好容器，会让你更想打开它。', '音乐笔记'],
   ['安静地整理自己，也是一种前进。', '日常随笔'],
