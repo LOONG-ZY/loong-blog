@@ -236,12 +236,32 @@ function snippet(body: string, q: string) {
   const s = Math.max(0, i - 36);
   return `…${highlight(body.slice(s, i + q.length + 56), q)}…`;
 }
+function rememberSearch(qRaw: string) {
+  const q = qRaw.trim();
+  if (!q) return;
+  try {
+    const recent: string[] = JSON.parse(localStorage.getItem('loong-search-recent') || '[]');
+    localStorage.setItem('loong-search-recent', JSON.stringify([q, ...recent.filter((r) => r !== q)].slice(0, 6)));
+  } catch {}
+}
 async function runSearch(qRaw: string) {
   const results = document.getElementById('searchResults');
   if (!results) return;
   const q = qRaw.trim().toLowerCase();
   if (!q) {
-    results.innerHTML = '<div class="empty"><span class="big">🔍</span>输入关键词，翻一翻这本魔导书。</div>';
+    let recent: string[] = [];
+    try { recent = JSON.parse(localStorage.getItem('loong-search-recent') || '[]'); } catch {}
+    results.innerHTML = '<div class="empty"><span class="big">🔍</span>输入关键词搜文章，或者点个标签。' +
+      (recent.length
+        ? '<div class="chips" style="justify-content:center;margin-top:14px"><span class="muted small">最近搜过：</span>' +
+          recent.map((r) => `<button class="chip" type="button" data-search-tag="${esc(r)}">${esc(r)}</button>`).join('') + '</div>'
+        : '') + '</div>';
+    results.querySelectorAll<HTMLElement>('[data-search-tag]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const inp = document.getElementById('searchInput') as HTMLInputElement | null;
+        if (inp) { inp.value = b.dataset.searchTag || ''; inp.dispatchEvent(new Event('input')); inp.focus(); }
+      });
+    });
     return;
   }
   results.innerHTML = '<div class="skeleton" style="height:64px;margin-top:14px"></div><div class="skeleton" style="height:64px;margin-top:12px"></div>';
@@ -274,6 +294,7 @@ async function runSearch(qRaw: string) {
           `<p class="small">${p.date} · ${p.tags.map((t: string) => `#${esc(t)}`).join(' ')}</p></a>`,
         ).join(''),
       ).join('');
+    results.querySelectorAll('.search-hit').forEach((a) => a.addEventListener('click', () => rememberSearch(qRaw)));
   } catch {
     results.innerHTML = '<div class="empty"><span class="big">🌧</span>搜索索引加载失败，检查网络后重试。</div>';
   }
@@ -289,6 +310,7 @@ function initPage() {
   const closeAll = () => {
     document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
     document.getElementById('drawer')?.classList.remove('open');
+    document.getElementById('menuBtn')?.setAttribute('aria-expanded', 'false');
   };
   const bind = (id: string, fn: () => void) => {
     const el = document.getElementById(id);
@@ -303,7 +325,10 @@ function initPage() {
   bind('searchBtn', openSearch);
   bind('drawerSearch', () => { closeAll(); openSearch(); });
   bind('themeBtn', () => applyThemePref(root.dataset.theme === 'dark' ? 'light' : 'dark'));
-  bind('menuBtn', () => document.getElementById('drawer')?.classList.add('open'));
+  bind('menuBtn', () => {
+    document.getElementById('drawer')?.classList.add('open');
+    document.getElementById('menuBtn')?.setAttribute('aria-expanded', 'true');
+  });
   // 侧栏长列表限量显示：「展开更多」切换（如标签云）
   document.querySelectorAll('[data-expand]').forEach((b) => {
     const el = b as HTMLElement;
@@ -420,6 +445,7 @@ function initPage() {
         hits.forEach((h, i) => h.classList.toggle('sel', i === next));
         hits[next]?.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter' && cur >= 0) {
+        rememberSearch(input.value);
         location.href = (hits[cur] as HTMLAnchorElement).href;
       }
     });
@@ -531,6 +557,51 @@ function initPage() {
       setTimeout(() => (btn.textContent = '🔗 分享 / 复制链接'), 2200);
     });
   });
+
+  // 阅读进度：记在本地，卡片上标「读到哪了」，进文章能接着读
+  const readKey = (id: string) => `loong-read-${id}`;
+  const readPct = (id: string) => {
+    try { const v = JSON.parse(localStorage.getItem(readKey(id)) || 'null'); return v && typeof v.p === 'number' ? v.p : 0; }
+    catch { return 0; }
+  };
+  document.querySelectorAll<HTMLElement>('[data-read-badge]').forEach((el) => {
+    const pct = readPct(el.dataset.readBadge!);
+    if (pct >= 92) { el.textContent = '✓ 读完了'; el.hidden = false; }
+    else if (pct >= 8) { el.textContent = `读到 ${Math.round(pct)}%`; el.hidden = false; }
+  });
+  const article = document.querySelector<HTMLElement>('[data-post-id]');
+  const body = article?.querySelector<HTMLElement>('.abody');
+  if (article && body) {
+    const id = article.dataset.postId!;
+    const chip = document.getElementById('resumeChip') as HTMLButtonElement | null;
+    const saved = readPct(id);
+    if (chip && saved >= 8 && saved < 92 && !chip.dataset.bound) {
+      chip.dataset.bound = '1';
+      chip.textContent = `↩ 上次读到 ${Math.round(saved)}%，点这儿接着看`;
+      chip.hidden = false;
+      chip.addEventListener('click', () => {
+        const top = body.offsetTop + (body.offsetHeight * saved) / 100 - 90;
+        window.scrollTo({ top, behavior: 'smooth' });
+        chip.hidden = true;
+      });
+    }
+    if (!article.dataset.readBound) {
+      article.dataset.readBound = '1';
+      let lastSave = 0;
+      const onScroll = () => {
+        const now = Date.now();
+        if (now - lastSave < 800) return;
+        lastSave = now;
+        const rect = body.getBoundingClientRect();
+        const total = body.offsetHeight - innerHeight * 0.6;
+        if (total <= 0) return;
+        const pct = Math.min(100, Math.max(0, (-rect.top / total) * 100));
+        if (pct < 4) return;
+        try { localStorage.setItem(readKey(id), JSON.stringify({ p: Math.round(pct), t: now })); } catch {}
+      };
+      document.addEventListener('scroll', onScroll, { passive: true });
+    }
+  }
 }
 
 /* 全局：快捷键、进度条、回到顶部 */
@@ -572,13 +643,13 @@ document.addEventListener('astro:page-load', initPage);
 
 /* ---------- 集百家之长：打字机 / 外观偏好 / 代码块 / 提示块 / 随机 / 每日一言 ---------- */
 const QUOTES: [string, string][] = [
-  ['收集本身，就是旅行的意义。', '小站信条'],
-  ['慢慢来就好，星星也不赶时间。', '日常随笔'],
-  ['模型决定智商上限，工具和流程决定它能干多少活。', 'AI 探索笔记'],
-  ['播放器是容器，歌才是内容；但一个好容器，会让你更想打开它。', '音乐笔记'],
-  ['安静地整理自己，也是一种前进。', '日常随笔'],
-  ['把日子过成值得记录的样子，再把记录写成值得回看的文章。', '开站记'],
-  ['所谓活着，就是收集这些看起来没什么用的瞬间。', '日常随笔'],
+  ['慢慢来，急也没用。', '日常随笔'],
+  ['不盯着能把小事干完的 Agent，才值得留下。', '我的土办法'],
+  ['歌说下架就下架，歌单还是自己攒的踏实。', '音乐笔记'],
+  ['练习仓库就是拿来乱写的，不用给人参观。', '日常随笔'],
+  ['收藏夹存完就吃灰，写成文章至少记得为什么存。', '开站记'],
+  ['没什么用的小事，拼起来就是日子。', '日常随笔'],
+  ['新工具试一周，留不下来的删掉。', '工具箱规矩'],
 ];
 
 function initExtras() {
