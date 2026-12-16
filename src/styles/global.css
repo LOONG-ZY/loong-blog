@@ -1295,3 +1295,113 @@ main:focus{outline:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ===== v14 布局专项：导航找得到 / 页眉瘦身 / 阅读版心 / 卡片等高 / 移动端拇指区 =====
+   审计结论：
+   1) 桌面顶栏只露前 8 个板块，短札/追番/留言/关于只能去页脚找；
+      手机顶栏搜索钮被 inline display:none 且未绑定事件，等于没有。
+   2) 内页页眉 42px 内边距+大标题，每页先占一屏的三分之一。
+   3) 文章页左栏(314)+目录(224)双夹，正文实际只剩约 600px，
+      还跟相关文章/再逛逛重复。阅读页改单栏居中，目录留右侧。
+   4) 卡片不等高、板块头在手机上挤成一团、按钮高度四种规格。 */
+:root{--r-sm:16px;--r-md:22px;--r-lg:28px;--gap:18px;--btn-h:44px}
+
+/* --- 顶栏：更多下拉 + 手机搜索钮 --- */
+.more-nav{position:relative}
+.more-nav summary{list-style:none;cursor:pointer;padding:8px 12px;border-radius:999px;
+  color:var(--muted);font-size:15px;font-weight:500;white-space:nowrap;transition:.2s}
+.more-nav summary::-webkit-details-marker{display:none}
+.more-nav summary:hover{background:var(--primary-container);color:var(--on-primary-container)}
+.more-nav summary.active{background:var(--primary);color:var(--on-primary)}
+.more-menu{position:absolute;top:calc(100% + 10px);right:0;min-width:172px;padding:6px;z-index:95;
+  background:var(--surface2);border:1px solid var(--outline-soft);border-radius:var(--r-md);
+  box-shadow:var(--shadow-lg)}
+.more-menu a{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:14px;
+  font-size:15px;font-weight:600;color:var(--on);min-height:var(--btn-h)}
+.more-menu a:hover,.more-menu a.active{background:var(--primary-container);color:var(--on-primary-container)}
+.search-m{display:none}
+@media(max-width:920px){.search-m{display:inline-flex}}
+
+/* --- 内页页眉瘦身：标题还在，内容早点露头 --- */
+.pagehead{margin:20px 0 22px;padding:28px 36px;border-radius:var(--r-lg)}
+.pagehead h1{font-size:clamp(27px,3.6vw,38px)}
+.pagehead p{margin-top:6px;font-size:15px;max-width:640px}
+.crumb{margin-bottom:7px}
+.crumb a{opacity:.92;text-decoration:underline;text-underline-offset:3px}
+.crumb a:hover{color:#ffe9b8}
+@media(max-width:720px){.pagehead{padding:22px 22px;margin:16px 0 18px}}
+
+/* --- 阅读页：单栏居中，正文不再被双栏夹窄 --- */
+.layout-reading{grid-template-columns:minmax(0,1fr);max-width:1060px;margin-inline:auto;width:100%}
+.layout-reading .article-shell{grid-template-columns:minmax(0,1fr) 216px;gap:22px}
+.layout-reading .article .abody{max-width:72ch}
+.layout-reading .toc{top:92px;max-height:calc(100dvh - 92px - 112px);overflow-y:auto}
+.toc-mobile{display:none}
+@media(max-width:1120px){
+  .layout-reading .article-shell{grid-template-columns:minmax(0,1fr)}
+  .toc-mobile{display:block;margin-bottom:16px;border:1px solid var(--outline-soft);
+    border-radius:var(--r-md);background:color-mix(in srgb,var(--surface) 95%,transparent);padding:6px 18px}
+  .toc-mobile summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:var(--btn-h);
+    display:flex;align-items:center}
+  .toc-mobile nav{padding:2px 0 12px}
+  .toc-mobile a{display:block;padding:9px 12px;border-radius:12px;color:var(--muted);font-size:14.5px}
+  .toc-mobile a.lv3{padding-left:28px;font-size:13.5px}
+  .toc-mobile a:hover{background:var(--surface3);color:var(--on)}
+}
+
+/* --- 卡片等高与封面比例 --- */
+.postgrid{align-items:stretch}
+.mag-cell{display:flex}
+.mag-cell .postcard{flex:1;width:100%}
+html[data-layout="grid"] .postgrid.magazine .mag-cell{display:block}
+.postcard .desc{-webkit-line-clamp:2}
+.postcard h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.projgrid,.shelf-grid,.friendgrid,.envelope-wall{align-items:stretch}
+.friend{align-items:flex-start}
+.shelf-card,.proj{height:100%}
+.mini-card{height:100%}
+.mini-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.related-grid{align-items:stretch}
+.catgrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+
+/* --- 板块头：手机上允许换行，不挤压标题 --- */
+.section-head{flex-wrap:wrap;row-gap:8px}
+.section-head .line{min-width:28px}
+@media(max-width:720px){
+  .section-head{margin:30px 2px 14px}
+  .section-head>a{margin-left:auto}
+}
+
+/* --- 按钮/圆角/间距统一 --- */
+.btn{min-height:var(--btn-h);padding:10px 22px}
+button.ghost,button.primary{min-height:var(--btn-h)}
+.explore-btn{min-height:40px}
+.card{border-radius:var(--r-lg)}
+.grid2{align-items:start}
+.grid2 .card{margin-bottom:0}
+.subscribe-band{margin-top:34px}
+footer.site{margin-top:52px;padding:36px 40px 24px}
+@media(max-width:720px){footer.site{margin-top:40px;padding:28px 22px 20px}}
+
+/* --- 左栏与移动端尾巴 --- */
+@media(max-width:920px){
+  aside{margin-top:6px}
+}
+@media(max-width:640px){
+  /* 手机上每日一言不占拇指区，个人卡+标签云足够 */
+  aside .quote-panel{display:none}
+  .layout{gap:18px}
+  .postcard .cover{height:178px;min-height:178px}
+  .article .acover{height:200px}
+  .prevnext{gap:12px}
+  .prevnext a{padding:17px 20px}
+  .explore-fill{padding:19px 18px}
+  .daily-pick-main .btn{flex:1;justify-content:center}
+}
+/* 播放器/回顶避开刘海与手势条 */
+.player{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+#toTop{right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+@media(max-width:720px){#toTop{width:46px;height:46px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+
+/* 锚点落点避开吸顶顶栏 */
+main [id]{scroll-margin-top:96px}
