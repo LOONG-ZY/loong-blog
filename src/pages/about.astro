@@ -41,8 +41,10 @@ const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
           {cats.map(([c, n]) => (
             <div class="bar-row"><span>{c}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10" rx="5" class="bar-bg" /><rect width={Math.round((n / maxCat) * 100)} height="10" rx="5" class="bar-fill" /></svg><b>{n}</b></div>
           ))}
+          <h3 style="margin-top:22px">热门标签</h3>
+          <div class="chips">{tags.slice(0, 10).map(([t, n]) => <span class="chip" style={`font-size:${12 + Math.round((n / maxTag) * 5)}px`}>#{t}<span class="n">{n}</span></span>)}</div>
         </div>
-        <div>
+        <div class="stats-month">
           <h3>按月份</h3>
           <div class="month-chart">
             {monthList.map(([m, n]) => (
@@ -52,8 +54,7 @@ const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
               </div>
             ))}
           </div>
-          <h3 style="margin-top:22px">热门标签</h3>
-          <div class="chips">{tags.slice(0, 10).map(([t, n]) => <span class="chip" style={`font-size:${12 + Math.round((n / maxTag) * 5)}px`}>#{t}<span class="n">{n}</span></span>)}</div>
+          <p class="muted small stats-month-note">刚开站，月份还少。柱子矮不是偷懒，是真的刚开始写。</p>
         </div>
       </div>
       <h2>我在折腾的东西（自评，不准）</h2>

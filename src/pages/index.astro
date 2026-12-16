@@ -25,6 +25,7 @@ const CAT_ICON: Record<string, string> = {
       <span class="eyebrow-lite">✦ 今天先看这篇</span>
       <a class="daily-pick-title" href={url(`/posts/${dailyPost.id}/`)}>{dailyPost.data.title}</a>
       <p>{dailyPost.data.description}</p>
+      <p class="daily-pick-meta">{dailyPost.data.category} · {dailyPost.data.date.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} · 每天换一篇，错过也没事</p>
       <div class="row"><a class="btn primary" href={url(`/posts/${dailyPost.id}/`)}>读这篇 →</a><a class="btn tonal" href={url('/notes/')}>翻短札</a></div>
     </div>
     <div class="daily-notes">
@@ -38,7 +39,7 @@ const CAT_ICON: Record<string, string> = {
   {pinned.length > 0 && (
     <>
       <div class="section-head reveal"><h2>📌 置顶</h2><span class="line"></span></div>
-      <div class="postgrid">{pinned.map((post) => <PostCard post={post} variant="feature" />)}</div>
+      <div class="postgrid pinned-grid">{pinned.map((post) => <PostCard post={post} variant="feature" />)}</div>
     </>
   )}
 

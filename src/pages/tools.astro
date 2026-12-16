@@ -8,7 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </div>
 
 
-  <div class="grid2">
+  <div class="grid2 tools-grid">
     <div class="card reveal">
       <h2>🍅 番茄钟</h2>
       <div id="pomoTime" class="pomo">25:00</div>
@@ -25,12 +25,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
     <div class="card reveal">
       <h2>▤ Markdown 预览</h2>
-      <textarea id="mdText" rows="5"># 标题&#10;&#10;这是 **粗体** 和 *斜体*。</textarea>
+      <textarea id="mdText" rows="4"># 标题&#10;&#10;这是 **粗体** 和 *斜体*。</textarea>
       <div id="mdOut" class="result"></div>
     </div>
     <div class="card reveal">
       <h2>{ } JSON 格式化</h2>
-      <textarea id="jsonText" rows="5" placeholder='{"hello":"world"}'></textarea>
+      <textarea id="jsonText" rows="4" placeholder='{"hello":"world"}'></textarea>
       <p><button class="primary" id="jsonBtn">格式化</button></p>
       <div id="jsonOut" class="result"></div>
     </div>
