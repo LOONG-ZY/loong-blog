@@ -2,7 +2,7 @@
 export const SITE = {
   name: 'LOONG 的小站',
   tagline: '慢慢收集，认真生活',
-  description: 'LOONG 的个人博客，写 AI Agent、音乐、印尼语和各种工具。更新随缘。',
+  description: 'LOONG 的个人博客，写 AI Agent、音乐和各种工具。更新随缘。',
   author: 'LOONG',
   github: 'https://github.com/LOONG-ZY',
   repo: 'https://github.com/LOONG-ZY/loong-blog',
@@ -36,21 +36,12 @@ export const WALLS = [
 export const PROJECTS = [
   {
     name: 'LOONG 的小站（本博客）',
-    desc: '就是你现在看的这个站。Astro 搭的，有星图导航、音乐播放器、印尼语查词，推代码自动部署。',
+    desc: '就是你现在看的这个站。Astro 搭的，有星图导航、音乐播放器，推代码自动部署。',
     url: 'https://github.com/LOONG-ZY/loong-blog',
     site: 'https://loong-zy.github.io/loong-blog/',
     tags: ['Astro', 'TypeScript', 'GitHub Pages'],
     status: '持续更新',
     cover: 'desk',
-  },
-  {
-    name: '印尼语学习小站',
-    desc: '我最早的站点，记印尼语单词用的。已经设成私密收起来了，内容慢慢往这个博客搬。',
-    url: 'https://github.com/LOONG-ZY',
-    site: '',
-    tags: ['HTML', '印尼语', '学习笔记'],
-    status: '已收起来',
-    cover: 'forest',
   },
   {
     name: '桌面工具箱收藏',
@@ -77,7 +68,6 @@ export const TIMELINE = [
   { date: '2026-12-14', title: '换成 Astro', text: '第一版是个 12MB 的单文件，太臃肿，拆成了正经项目。' },
   { date: '2026-12-14', title: '开站', text: '第一版上线。说实话当时挺丑的，后来大改了好几回。' },
   { date: '2026-12-14', title: '仓库全设私密', text: '练习的、旧的都收起来了，清净。' },
-  { date: '2026-12-10', title: '开始记印尼语词', text: '侧栏加了今日词，每天一个，慢慢攒。' },
   { date: '2026-12-01', title: '挑框架', text: 'Astro、Hugo、Hexo 看了一圈，最后选了 Astro。' },
 ];
 
@@ -92,14 +82,14 @@ export const GALLERY = WALLS.map((w) => ({
 export const TYPEWRITER = [
   '慢慢收集，认真生活。',
   '今天又 Star 了什么好东西？',
-  '印尼语今日词，背了吗？',
+  '今天听点什么？',
   '电台开着，慢慢写。',
   '让 AI 干活，我负责挑毛病。',
 ];
 
 // 每日一言（本地轮换，不依赖外部接口）
 export const QUOTES = [
-  { text: 'pelan-pelan，慢慢来，急也没用。', from: '印尼语日常' },
+  { text: '慢慢来，急也没用。', from: '日常随笔' },
   { text: '不盯着能把小事干完的 Agent，才值得留下。', from: '我的土办法' },
   { text: '歌说下架就下架，歌单还是自己攒的踏实。', from: '音乐笔记' },
   { text: '练习仓库就是拿来乱写的，不用给人参观。', from: '日常随笔' },
@@ -111,14 +101,12 @@ export const QUOTES = [
 // 追番与书单：数据驱动，在看/想看往这里加（status: 在看/想看/看完，progress 0-100）
 export const SHELF = [
   { kind: '番剧', title: '葬送的芙莉莲', meta: '番剧', status: '在看', progress: 62, rating: 5, note: '我喜欢芙莉莲的慢，这个站的画风一半是跟她学的。', cover: 'forest' },
-  { kind: '书籍', title: '印尼语学习笔记（自整理）', meta: '语言学习', status: '在看', progress: 48, rating: 4, note: '自己整理的词表，每天往里添一个。', cover: 'sea' },
 ];
 
 // 关于页技能/兴趣标签
 export const SKILLS = [
   { name: 'AI Agent / Skills', level: 86 },
   { name: '音乐播放器与音源', level: 82 },
-  { name: '印尼语', level: 58 },
   { name: '桌面与搞机工具', level: 78 },
   { name: 'Astro / 静态站点', level: 72 },
   { name: '不着急', level: 95 },
