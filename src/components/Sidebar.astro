@@ -10,7 +10,7 @@ const TAG_LIMIT = 12;
     <div class="banner"></div>
     <img class="avatar" src={url('/wallpapers/forest.webp')} alt="LOONG 的头像" />
     <div class="name">{SITE.author}</div>
-    <p class="bio">收集魔法的人。AI Agent、音乐、印尼语与实用工具，慢慢收集，认真生活。<br /><span class="small">开站于 {SITE.startDate} · 已运行 <b id="runDays">—</b> 天</span></p>
+    <p class="bio">写 AI、音乐、印尼语和工具。更新随缘，慢慢来。<br /><span class="small">开站于 {SITE.startDate} · 已运行 <b id="runDays">—</b> 天</span></p>
     <div class="stats">
       <a href={url('/archive/')}><b>{posts.length}</b><span>文章</span></a>
       <a href={url('/categories/')}><b>{cats.length}</b><span>分类</span></a>
@@ -26,8 +26,8 @@ const TAG_LIMIT = 12;
 
   <div class="panel reveal quote-panel">
     <h3>✦ 每日一言</h3>
-    <blockquote class="daily-quote" id="dailyQuote">收集本身，就是旅行的意义。</blockquote>
-    <p class="muted small" id="dailyQuoteFrom">小站信条</p>
+    <blockquote class="daily-quote" id="dailyQuote">pelan-pelan，慢慢来，急也没用。</blockquote>
+    <p class="muted small" id="dailyQuoteFrom">印尼语日常</p>
     <p class="row" style="margin:12px 0 0">
       <button class="ghost" id="quoteNext">换一句</button>
       <button class="ghost" id="randomPostSide">🎲 随机文章</button>
@@ -43,7 +43,7 @@ const TAG_LIMIT = 12;
   <div class="panel reveal panel-optional">
     <h3>🪄 今日印尼语</h3>
     <div class="daily-word" id="dailyWord">bintang</div>
-    <div class="muted" id="dailyMean">先猜一猜，再翻开看看</div>
+    <div class="muted" id="dailyMean">先猜猜是什么意思</div>
     <p class="row" style="margin:14px 0 0">
       <button class="ghost" id="dailyFlip">翻开释义</button>
       <button class="ghost" id="dailySpeak">🔊 朗读</button>
