@@ -4,7 +4,7 @@ import { allPosts, taxonomy, url } from '../../lib/posts';
 const posts = await allPosts();
 const { tags } = taxonomy(posts);
 ---
-<BaseLayout title="标签 · LOONG 的小站" pageTitle="标签" pageDesc="散落在各页的小书签，按关键词找文章。" crumb="首页 / 标签">
+<BaseLayout title="标签 · LOONG 的小站" pageTitle="标签" pageDesc="按关键词找文章。" crumb="首页 / 标签">
   <div class="card reveal">
     <div class="chips">
       {tags.map(([t, n]) => (
