@@ -61,7 +61,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <meta name="twitter:image" content={ogAbs} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
   <title>{title}</title>
   <ClientRouter />
   <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -85,13 +85,14 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到正文</a>
   <div class="aurora" aria-hidden="true"></div>
   <canvas id="cursorDust" aria-hidden="true"></canvas>
   <div id="progress" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="topbar-in">
-      <button class="iconbtn square" id="menuBtn" aria-label="打开菜单">☰</button>
+      <button class="iconbtn square" id="menuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">☰</button>
       <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
       <nav class="main" aria-label="主导航">
         {NAV.slice(0, 8).map((n) => (
@@ -138,7 +139,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
 
     <div class="layout">
       <Sidebar />
-      <main>
+      <main id="main" tabindex="-1">
         <slot />
         {explore && (<div class="explore-wrap">
           <section class="explore-fill" aria-label="继续探索">
@@ -202,7 +203,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       <div class="wallgrid">
         {WALLS.map((w) => (
           <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
-            <img src={url(`/wallpapers/${w.id}.webp`)} alt={w.name} loading="lazy" decoding="async" />
+            <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="560" height="315" alt={w.name} loading="lazy" decoding="async" />
             <b>{w.name}</b><span>{w.sub}</span>
           </button>
         ))}
