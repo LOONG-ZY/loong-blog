@@ -637,9 +637,14 @@ document.addEventListener('click', (e) => {
   if (open && !open.contains(e.target as Node)) closeMoreNav();
   else if ((e.target as HTMLElement).closest?.('.more-menu a')) closeMoreNav();
 });
-document.addEventListener('scroll', () => {
+/* 星图画布会拦截滚轮做缩放（preventDefault），页面不滚动就没有 scroll 事件，
+   所以滚轮/触摸滑动本身也要关下拉，不能只等 scroll */
+const closeMoreOnScrollIntent = () => {
   if (document.querySelector('details.more-nav[open]')) closeMoreNav();
-}, { passive: true });
+};
+window.addEventListener('scroll', closeMoreOnScrollIntent, { passive: true, capture: true });
+window.addEventListener('wheel', closeMoreOnScrollIntent, { passive: true, capture: true });
+window.addEventListener('touchmove', closeMoreOnScrollIntent, { passive: true, capture: true });
 let ticking = false;
 document.addEventListener('scroll', () => {
   if (ticking) return;
