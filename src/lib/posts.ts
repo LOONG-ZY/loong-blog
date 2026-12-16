@@ -19,6 +19,11 @@ export function coverUrl(post: Post): string {
   const c = coverOf(post);
   return c.startsWith('/') || c.startsWith('http') ? c : url(`/wallpapers/${c}.webp`);
 }
+/** 卡片/列表用 560px 缩略图，整站背景与相册大图才用原图，省流量也少卡 */
+export function coverThumbUrl(post: Post): string {
+  const c = coverOf(post);
+  return c.startsWith('/') || c.startsWith('http') ? coverUrl(post) : url(`/wallpapers/thumb/${c}.webp`);
+}
 
 /** 中文按字、英文按词估算字数与阅读时长 */
 export function readingStats(post: Post) {
