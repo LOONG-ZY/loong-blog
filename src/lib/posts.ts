@@ -7,7 +7,6 @@ export const url = (p: string) => `${BASE}${p.startsWith('/') ? p : `/${p}`}`;
 const COVERS: Record<string, string> = {
   '日常随笔': 'desk',
   'AI 探索': 'cyber',
-  '语言学习': 'forest',
   '音乐': 'sea',
   '工具箱': 'cyber',
   '建站笔记': 'sakura',

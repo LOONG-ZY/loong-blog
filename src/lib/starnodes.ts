@@ -12,7 +12,7 @@ export async function buildStarNodes(): Promise<StarNode[]> {
 
   const beacons: StarNode[] = [
     { id: 'music', kind: 'beacon', title: '音乐星云', category: '板块', desc: '试听、开放曲库、本地文件与同步歌词，翻页不断播。', href: url('/music/'), glyph: '♪', tags: ['音乐', '歌词'] },
-    { id: 'tools', kind: 'beacon', title: '工具箱行星', category: '板块', desc: '印尼语查词、番茄钟、Markdown 预览与一堆小工具。', href: url('/tools/'), glyph: '⚒', tags: ['工具', '查词'] },
+    { id: 'tools', kind: 'beacon', title: '工具箱行星', category: '板块', desc: '番茄钟、Markdown 预览与一堆小工具。', href: url('/tools/'), glyph: '⚒', tags: ['工具'] },
     { id: 'gallery', kind: 'beacon', title: '相册星团', category: '板块', desc: '五张主题壁纸原画，点开可以放大，也可以设为整站壁纸。', href: url('/gallery/'), glyph: '▦', tags: ['相册', '壁纸'] },
     { id: 'projects', kind: 'beacon', title: '项目星系', category: '板块', desc: '正在做的东西，含 GitHub 仓库实时卡片。', href: url('/projects/'), glyph: '✦', tags: ['项目', 'GitHub'] },
     { id: 'notes', kind: 'beacon', title: '短札流星雨', category: '板块', desc: '闲言碎语瀑布流，每条短札在星图里都是一颗小星。', href: url('/notes/'), glyph: '✎', tags: ['短札'] },
