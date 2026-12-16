@@ -3,22 +3,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { GALLERY } from '../data/site';
 import { url } from '../lib/posts';
 ---
-<BaseLayout title="相册 · LOONG 的小站" pageTitle="相册" pageDesc="站里这 5 张壁纸的原图。点开能放大，喜欢哪张可以直接设成整站壁纸。" crumb="首页 / 相册">
+<BaseLayout title="相册 · LOONG 的小站" pageTitle="相册" pageDesc="站里这 5 张壁纸。点开看大图，喜欢哪张可以直接设成整站壁纸，也能下载原图。" crumb="首页 / 相册">
   <div class="gallery">
     {GALLERY.map((g, i) => (
       <figure class="gitem reveal" data-gallery={i} tabindex="0" role="button" aria-label={`放大查看 ${g.title}`}>
-        <img src={url(g.src)} alt={g.title} loading="lazy" decoding="async" />
+        <img src={url(g.src.replace('/wallpapers/','/wallpapers/thumb/'))} width="560" height="315" alt={g.title} loading="lazy" decoding="async" />
         <figcaption><b>{g.title}</b><span>{g.caption}</span></figcaption>
       </figure>
     ))}
   </div>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-label="图片预览">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
     <img id="lbImg" alt="" />
-    <div class="cap"><b id="lbTitle"></b><span id="lbCap"></span></div>
+    <div class="cap"><b id="lbTitle"></b><span id="lbCap"></span><span id="lbCount" class="lb-count"></span></div>
     <div class="navbtns">
       <button id="lbPrev">← 上一张</button>
       <button id="lbWall">设为整站壁纸</button>
+      <a id="lbDown" class="lb-down" href="#" download>下载原图</a>
       <button id="lbNext">下一张 →</button>
       <button id="lbClose">关闭 ✕</button>
     </div>
@@ -36,7 +37,9 @@ import { url } from '../lib/posts';
         document.getElementById('lbImg').alt = items[cur].title;
         document.getElementById('lbTitle').textContent = items[cur].title;
         document.getElementById('lbCap').textContent = items[cur].caption;
-        box.classList.add('open');
+        document.getElementById('lbCount').textContent = `${cur + 1} / ${items.length}`;
+        const dl = document.getElementById('lbDown'); dl.href = items[cur].src; dl.setAttribute('download', items[cur].title + '.webp');
+        box.classList.add('open'); document.getElementById('lbClose').focus({ preventScroll: true });
       };
       document.querySelectorAll('[data-gallery]').forEach((el) => {
         el.addEventListener('click', () => show(Number(el.dataset.gallery)));
@@ -55,6 +58,13 @@ import { url } from '../lib/posts';
         document.getElementById('lbWall').textContent = '✓ 已设为壁纸';
         setTimeout(() => (document.getElementById('lbWall').textContent = '设为整站壁纸'), 1800);
       });
+      let touchX = null;
+      box.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', (e) => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+        if (Math.abs(dx) > 48) show(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
       document.addEventListener('keydown', (e) => {
         if (!box.classList.contains('open')) return;
         if (e.key === 'ArrowLeft') show(cur - 1);

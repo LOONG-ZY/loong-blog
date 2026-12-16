@@ -19,7 +19,7 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
     {SHELF.map((s) => (
       <article class="shelf-card reveal" data-status={s.status} data-kind={s.kind}>
         <div class="shelf-cover">
-          <img src={url(`/wallpapers/${s.cover}.webp`)} alt="" loading="lazy" decoding="async" />
+          <img src={url(`/wallpapers/thumb/${s.cover}.webp`)} alt="" loading="lazy" decoding="async" />
           <span class="status">{s.status}</span>
           <span class="shelf-kind">{s.kind}</span>
         </div>

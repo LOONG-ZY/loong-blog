@@ -51,7 +51,7 @@ import { url } from '../lib/posts';
     {PROJECTS.map((p) => (
       <article class="proj reveal">
         <div class="cover">
-          <img src={url(`/wallpapers/${p.cover}.webp`)} alt="" loading="lazy" decoding="async" />
+          <img src={url(`/wallpapers/thumb/${p.cover}.webp`)} alt="" loading="lazy" decoding="async" />
           <span class="status">{p.status}</span>
         </div>
         <div class="body">
