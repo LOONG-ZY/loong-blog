@@ -1405,3 +1405,98 @@ footer.site{margin-top:52px;padding:36px 40px 24px}
 
 /* 锚点落点避开吸顶顶栏 */
 main [id]{scroll-margin-top:96px}
+
+/* ===== v15：线上视觉检查布局修复（1920 实测 9 项） ===== */
+/* 通用：hidden 不能被 display 覆盖（空胶囊按钮的根源） */
+[hidden]{display:none!important}
+
+/* 1) 更多下拉层级（关闭逻辑在 site.ts：Esc/点外部/滚动） */
+.more-menu{z-index:120}
+
+/* 2) 今日星签：左列垂直居中分布，右列小卡均分高度，消左下空白 */
+.daily-pick{align-items:stretch}
+.daily-pick-main{justify-content:center}
+.daily-pick-main .row{margin-top:16px}
+.daily-pick-meta{font-size:13px;color:var(--faint);margin:0!important}
+.daily-notes a{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+/* 3) 网格模式等高：弃瀑布流 columns，改真网格；置顶卡满宽横排 */
+@media(min-width:921px){
+  html[data-layout="grid"] .postgrid.magazine{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+  html[data-layout="grid"] .postgrid.magazine .mag-cell{display:flex;margin-bottom:0}
+  html[data-layout="grid"] .postgrid.magazine .postcard{flex:1;height:100%}
+  html[data-layout="grid"] .postgrid.magazine .postcard.tall .cover,
+  html[data-layout="grid"] .postgrid.magazine .postcard.wide .cover{height:172px;min-height:172px}
+  html[data-layout="grid"] .postgrid.pinned-grid{grid-template-columns:1fr}
+  html[data-layout="grid"] .pinned-grid .postcard{flex-direction:row}
+  html[data-layout="grid"] .pinned-grid .postcard .cover{flex:0 0 42%;height:auto;min-height:240px}
+}
+@media(max-width:920px){
+  html[data-layout="grid"] .postgrid.magazine{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+  html[data-layout="grid"] .postgrid.magazine .mag-cell{display:flex}
+  html[data-layout="grid"] .postgrid.magazine .postcard{flex:1;height:100%}
+}
+@media(max-width:640px){
+  html[data-layout="grid"] .postgrid.magazine{grid-template-columns:1fr}
+}
+
+/* 4) 按分类找：flex 均分，5 张一排、换行后末行也拉满，不留三列空白 */
+.catgrid{display:flex;flex-wrap:wrap;gap:14px}
+.catgrid .catcard{flex:1 1 148px;min-width:0}
+
+/* 5) 页脚避开固定播放器：全站底部留白加大 */
+body{padding-bottom:152px}
+footer.site{padding-bottom:36px}
+.foot-bottom{padding-bottom:6px}
+body.immersive{padding-bottom:40px}
+
+/* 6) 音乐行宽统一：预留外链列；歌词空状态收紧 */
+.music-track{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:stretch}
+.music-track-ext{width:46px}
+.lyrics-box:has(.empty){max-height:none;padding:16px 20px}
+.lyrics-box .empty{padding:14px 10px}
+.lyrics-box .empty .big{font-size:28px;display:inline-block;margin:0 8px 0 0;vertical-align:-4px}
+
+/* 7) 工具页等高：卡片拉伸成列，结果框吃掉余高，空结果有占位话 */
+.tools-grid{align-items:stretch}
+.tools-grid .card{display:flex;flex-direction:column;height:100%}
+.tools-grid .result{flex:1;min-height:56px}
+.tools-grid .result:empty::before{content:"结果会出现在这里";color:var(--faint);font-size:14px}
+.tools-grid textarea{resize:vertical}
+.reveal{transform:translateY(14px);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+
+/* 8) 关于统计：左右两列等高分布，月份图撑满 */
+.stats-grid{align-items:stretch}
+.stats-month{display:flex;flex-direction:column}
+.stats-month .month-chart{flex:1;min-height:150px}
+.stats-month .month-col{display:flex;flex-direction:column;justify-content:flex-end}
+.stats-month .month-col svg{height:118px}
+.stats-month-note{margin:12px 0 0}
+
+/* 9) 文章页：版心放宽与卡片协调，内边距统一 36，目录列补卡，按钮对齐 */
+.layout-reading .article .abody{max-width:none}
+.article .ahead{padding:8px 36px 4px}
+.article .abody{padding:12px 36px 34px}
+.article .post-tags{padding:0 36px 22px}
+.article .note{margin:0 36px 30px}
+.article-actions{padding:0 36px 34px;align-items:center}
+.resume-chip{margin:2px 36px 8px}
+.article-actions .ghost{display:inline-flex;align-items:center;gap:6px;justify-content:center;
+  min-height:var(--btn-h);padding:10px 19px;border-radius:999px;background:var(--surface2);
+  color:var(--on);border:1.5px solid var(--outline);font-weight:600;font-size:15px;transition:.2s}
+.article-actions a.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.toc-col{position:sticky;top:92px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.layout-reading .toc-col .toc{position:static;max-height:calc(100dvh - 92px - 260px);overflow-y:auto}
+.toc-extra h3{margin:0 0 10px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+.toc-extra a{display:block;padding:8px 11px;border-radius:10px;color:var(--muted);font-size:14px;transition:.2s}
+.toc-extra a:hover{background:var(--surface3);color:var(--on)}
+body.immersive .toc-col{display:none}
+@media(max-width:1120px){.toc-col{display:none}}
+@media(max-width:920px){
+  .article .ahead{padding:6px 25px 4px}
+  .article .abody{padding:10px 25px 31px}
+  .article .post-tags{padding:0 25px 20px}
+  .article .note{margin:0 25px 28px}
+  .article-actions{padding:0 25px 31px}
+  .resume-chip{margin:2px 25px 8px}
+}
