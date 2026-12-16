@@ -60,7 +60,7 @@ const orbit = rel.map((p, i) => {
         </div>
         <button class="resume-chip" id="resumeChip" type="button" hidden></button>
         <div class="abody"><Content /></div>
-        <div class="chips" style="padding:0 44px 22px" id="postTags">
+        <div class="chips post-tags" id="postTags">
           {post.data.tags.map((t) => (
             <a class="chip" href={url(`/tags/${encodeURIComponent(t)}/`)}>#{t}</a>
           ))}
@@ -110,15 +110,20 @@ const orbit = rel.map((p, i) => {
     </div>
 
     {toc.length > 0 && (
-      <aside class="panel toc" aria-label="文章目录">
-        <h3>目录</h3>
-        {toc.map((h) => (
-          <a href={`#${h.slug}`} class={h.depth === 3 ? 'lv3' : ''}>{h.text}</a>
-        ))}
-      </aside>
+      <div class="toc-col">
+        <aside class="panel toc" aria-label="文章目录">
+          <h3>目录</h3>
+          {toc.map((h) => (
+            <a href={`#${h.slug}`} class={h.depth === 3 ? 'lv3' : ''}>{h.text}</a>
+          ))}
+        </aside>
+        <div class="panel toc-extra">
+          <h3>读完去哪</h3>
+          <a href={url('/archive/')}>▤ 全部归档</a>
+          <a href={url('/#star-stage')}>🌌 回首页星图</a>
+          <a href={url('/music/')}>♪ 开个电台听听</a>
+        </div>
+      </div>
     )}
   </div>
-  <style>
-    @media (max-width: 920px) { #postTags { padding: 0 25px 20px !important; } }
-  </style>
 </BaseLayout>
