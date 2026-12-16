@@ -15,7 +15,7 @@ const posts = defineCollection({
     note: z.string().optional(),
     pinned: z.boolean().default(false),
     draft: z.boolean().default(false),
-    // 封面：壁纸 id（desk/forest/sakura/sea/cyber）或完整图片路径；不填按分类自动选
+    // 封面：壁纸 id（milkyway/aurora/mistwood/sakura/azure/snowpeak/citynight/cloudsea）或完整图片路径；不填按分类自动选
     cover: z.string().optional(),
   }),
 });
