@@ -24,13 +24,23 @@ export const NAV = [
   { label: '关于', href: '/about/', icon: '☾' },
 ];
 
+// 主题壁纸：8 张真实照片（Wikimedia Commons，授权见 credit）+ 4 个动态主题（canvas 轻动画）。
 export const WALLS = [
-  { id: 'desk', name: '黄昏书桌', sub: '暖金黄昏 · 书桌', line: '傍晚的书桌，适合发呆。' },
-  { id: 'forest', name: '薄荷森林', sub: '精灵与萤火 · 薄荷绿', line: '薄荷绿，看着就凉快。' },
-  { id: 'sakura', name: '樱花春日', sub: '河岸樱花 · 樱粉色', line: '春天限定，粉得有点过分。' },
-  { id: 'sea', name: '海边夏日', sub: '灯塔与海浪 · 海蓝色', line: '海边和灯塔，夏天标配。' },
-  { id: 'cyber', name: '赛博夜城', sub: '霓虹雨夜 · 紫青色', line: '下雨的夜晚，霓虹最亮。' },
+  { id: 'milkyway', kind: 'photo', name: '银河天文台', sub: '真实照片 · 星空', line: '天文台头顶就是银河，站里最耐看的一张。', credit: 'Astrobond', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Assy-Turgen_Observatory_against_the_backdrop_of_the_center_of_the_Milky_Way_and_the_star-forming_region_around_Antares.jpg' },
+  { id: 'aurora', kind: 'photo', name: '极光小教堂', sub: '真实照片 · 极光', line: '极光底下有座小教堂，安静得不像话。', credit: 'AstroAnthony', license: 'CC BY 4.0', source: 'https://commons.wikimedia.org/wiki/File:Church_of_light.jpg' },
+  { id: 'mistwood', kind: 'photo', name: '雾林', sub: '真实照片 · 森林', line: '雾里的针叶林，绿得很沉。', credit: 'Jernej Furman', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Misty_forest_in_autumn_in_Triglav_National_Park_(52340856750).jpg' },
+  { id: 'sakura', kind: 'photo', name: '樱花铁道', sub: '真实照片 · 樱花', line: '铁轨两边全是樱花，春天就该这样。', credit: '掬茶', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Rail_tracks_and_cherry_trees_in_Ashino_Park.jpg' },
+  { id: 'azure', kind: 'photo', name: '碧海', sub: '真实照片 · 海洋', line: '这海蓝得有点不真实，但它就是真的。', credit: 'Thank You (23 Millions+) views', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Playa_Kenepa_Grandi_-_Cura%C3%A7ao.jpg' },
+  { id: 'snowpeak', kind: 'photo', name: '梅里雪山', sub: '真实照片 · 雪山', line: '黄昏的梅里雪山，看一眼就静下来。', credit: 'Kevin Poh', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Meili_Snow_Mountain_at_Dusk.jpg' },
+  { id: 'citynight', kind: 'photo', name: '城市夜色', sub: '真实照片 · 夜景', line: '河对岸的城市灯火，适合夜里逛站。', credit: 'Hayden Soloviev', license: 'CC BY 4.0', source: 'https://commons.wikimedia.org/wiki/File:Quebec_City_skyline_at_night_from_the_Saint_Lawrence_River.jpg' },
+  { id: 'cloudsea', kind: 'photo', name: '云海日出', sub: '真实照片 · 云海', line: '山在云上面，太阳刚出来。', credit: 'Basile Morin', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Karst_peaks_with_sea_of_clouds_at_sunrise,_South_view_from_the_top_of_Mount_Nam_Xay,_Vang_Vieng,_Laos.jpg' },
+  { id: 'live-aurora', kind: 'live', name: '极光流动', sub: '动态 · 极光', line: '极光在头顶慢慢飘，盯着看会走神。', credit: '', license: '', source: '' },
+  { id: 'live-stars', kind: 'live', name: '星河漫游', sub: '动态 · 星空', line: '星星一闪一闪，偶尔还有流星。', credit: '', license: '', source: '' },
+  { id: 'live-rain', kind: 'live', name: '雨幕夜话', sub: '动态 · 雨夜', line: '下雨的夜晚，适合开电台写东西。', credit: '', license: '', source: '' },
+  { id: 'live-waves', kind: 'live', name: '海浪呼吸', sub: '动态 · 海浪', line: '海浪一层一层推过来，节奏很慢。', credit: '', license: '', source: '' },
 ] as const;
+export const PHOTO_WALLS = WALLS.filter((w) => w.kind === 'photo');
+export const LIVE_WALLS = WALLS.filter((w) => w.kind === 'live');
 
 // 项目：真实项目，链接可直接访问；新项目往这里加一条即可。
 export const PROJECTS = [
@@ -41,7 +51,7 @@ export const PROJECTS = [
     site: 'https://loong-zy.github.io/loong-blog/',
     tags: ['Astro', 'TypeScript', 'GitHub Pages'],
     status: '持续更新',
-    cover: 'desk',
+    cover: 'cloudsea',
   },
   {
     name: '桌面工具箱收藏',
@@ -50,7 +60,7 @@ export const PROJECTS = [
     site: '',
     tags: ['工具', '效率', '搞机'],
     status: '持续整理',
-    cover: 'cyber',
+    cover: 'citynight',
   },
 ];
 
@@ -71,11 +81,15 @@ export const TIMELINE = [
   { date: '2026-12-01', title: '挑框架', text: 'Astro、Hugo、Hexo 看了一圈，最后选了 Astro。' },
 ];
 
-// 相册：复用 5 张主题壁纸原画；加照片时把图片放 public/gallery/ 并在这里登记。
-export const GALLERY = WALLS.map((w) => ({
+// 相册：8 张真实照片主题，署名与授权都在 caption 里；加照片时把图片放 public/gallery/ 并在这里登记。
+export const GALLERY = PHOTO_WALLS.map((w) => ({
+  id: w.id,
   src: `/wallpapers/${w.id}.webp`,
   title: w.name,
-  caption: `${w.sub}。${w.line}`,
+  caption: `${w.line} 摄影：${w.credit} · ${w.license} · Wikimedia Commons`,
+  credit: w.credit,
+  license: w.license,
+  source: w.source,
 }));
 
 // 首页打字机副标题（借鉴 Butterfly 全屏 banner + 打字机）
@@ -100,7 +114,7 @@ export const QUOTES = [
 
 // 追番与书单：数据驱动，在看/想看往这里加（status: 在看/想看/看完，progress 0-100）
 export const SHELF = [
-  { kind: '番剧', title: '葬送的芙莉莲', meta: '番剧', status: '在看', progress: 62, rating: 5, note: '我喜欢芙莉莲的慢，这个站的画风一半是跟她学的。', cover: 'forest' },
+  { kind: '番剧', title: '葬送的芙莉莲', meta: '番剧', status: '在看', progress: 62, rating: 5, note: '我喜欢芙莉莲的慢，这个站的画风一半是跟她学的。', cover: 'mistwood' },
 ];
 
 // 关于页技能/兴趣标签
