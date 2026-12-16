@@ -30,7 +30,19 @@ const orbit = rel.map((p, i) => {
   description={post.data.description}
   ogImage={url(`/og/${post.id}.svg`)}
   type="article"
+  reading
+  explore={false}
 >
+  {toc.length > 0 && (
+    <details class="toc-mobile">
+      <summary>目录 · {toc.length} 节</summary>
+      <nav aria-label="文章目录（移动端）">
+        {toc.map((h) => (
+          <a href={`#${h.slug}`} class={h.depth === 3 ? 'lv3' : ''}>{h.text}</a>
+        ))}
+      </nav>
+    </details>
+  )}
   <div class="article-shell">
     <div style="min-width:0">
       <article class="card article reveal" data-post-id={post.id}>
