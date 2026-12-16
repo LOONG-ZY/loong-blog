@@ -112,7 +112,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
         <button class="iconbtn square" data-drawer-close aria-label="关闭菜单">✕</button>
       </div>
-      <p class="muted small">{SITE.tagline}。收集魔法的人，慢慢走。</p>
+      <p class="muted small">写 AI、音乐、印尼语和工具，更新随缘。</p>
       <nav aria-label="移动导航">
         {NAV.map((n) => (
           <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span>{n.icon}</span>{n.label}</a>
@@ -143,7 +143,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         {explore && (<div class="explore-wrap">
           <section class="explore-fill" aria-label="继续探索">
             <div class="explore-head">
-              <h2>✦ 继续探索</h2>
+              <h2>✦ 再逛逛</h2>
               <div class="row">
                 <a class="ghost explore-btn" href={url('/#star-stage')}>🌌 回首页星图</a>
                 <button class="ghost explore-btn" type="button" id="randomPostMain">🎲 随机文章</button>
@@ -167,7 +167,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       <div class="foot-grid">
         <div>
           <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
-          <p class="muted" style="max-width:340px">慢慢收集，认真生活。一本关于 AI、音乐、语言与工具的魔导书，不赶时间，慢慢翻。</p>
+          <p class="muted" style="max-width:340px">我的个人博客，写 AI、音乐、印尼语和工具。更新不勤，路过看看就行。</p>
           <p class="muted small" id="wallLine">森林里的风很轻，适合慢慢走。</p>
         </div>
         <div>
@@ -188,7 +188,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       </div>
       <div class="foot-bottom">
         <span>© {new Date().getFullYear()} LOONG · {SITE.tagline}</span>
-        <span>Astro 构建 · GitHub Pages 托管 · 原创设计</span>
+        <span>Astro 搭的，放在 GitHub Pages 上</span>
       </div>
     </footer>
   </div>
@@ -196,7 +196,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <div class="overlay" id="wallOverlay" role="dialog" aria-modal="true" aria-label="外观设置">
     <div class="sheet">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div><h2>外观设置</h2><p class="sub">选一张壁纸，整站配色会跟着它一起变。选择保存在你的浏览器里。</p></div>
+        <div><h2>外观设置</h2><p class="sub">换张壁纸，整站颜色跟着变。选完记在你的浏览器里。</p></div>
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
       <div class="wallgrid">
@@ -224,7 +224,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           </div>
         </div>
         <div class="setrow">
-          <div><b>阅读宽度</b><span>宽屏更舒展，阅读模式更专注</span></div>
+          <div><b>阅读宽度</b><span>文章栏要多宽</span></div>
           <div class="seg" id="widthSeg">
             <button data-width-pref="reading">阅读</button>
             <button data-width-pref="normal">标准</button>
@@ -265,7 +265,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
       <p style="margin:18px 0 6px"><input id="searchInput" placeholder="输入关键词，如 音乐 / 印尼语 / Agent" autocomplete="off" /></p>
-      <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词，翻一翻这本魔导书。<div class="chips" style="justify-content:center;margin-top:14px">{tags.slice(0, 8).map(([tag]) => <button class="chip" type="button" data-search-tag={tag}>#{tag}</button>)}</div></div></div>
+      <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词搜文章，或者点个标签。<div class="chips" style="justify-content:center;margin-top:14px">{tags.slice(0, 8).map(([tag]) => <button class="chip" type="button" data-search-tag={tag}>#{tag}</button>)}</div></div></div>
     </div>
   </div>
 
