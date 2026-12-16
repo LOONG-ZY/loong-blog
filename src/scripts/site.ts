@@ -323,6 +323,7 @@ function initPage() {
     setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
   };
   bind('searchBtn', openSearch);
+  bind('searchBtnM', openSearch);
   bind('drawerSearch', () => { closeAll(); openSearch(); });
   bind('themeBtn', () => applyThemePref(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   bind('menuBtn', () => {
@@ -355,7 +356,7 @@ function initPage() {
     });
   });
   // 左栏未滚到底时底部渐隐提示（.aside-more），滚到底/内容不够高时去掉
-  const asideEl = document.querySelector('aside');
+  const asideEl = document.querySelector('.layout > aside');
   if (asideEl && !(asideEl as HTMLElement).dataset.scrollBound) {
     (asideEl as HTMLElement).dataset.scrollBound = '1';
     const syncAsideMore = () => {
