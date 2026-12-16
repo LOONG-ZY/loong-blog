@@ -497,7 +497,7 @@ function initPage() {
   const runDays = document.getElementById('runDays');
   if (runDays) runDays.textContent = String(Math.max(1, Math.floor((Date.now() - new Date('2026-12-14').getTime()) / 86400000) + 1));
 
-  // 入场动画
+  // 入场动画：首屏内的直接显形，避免刚打开主区一片空白等 IO 回调
   const reveals = document.querySelectorAll('.reveal:not(.in)');
   if (root.dataset.motion === 'reduce' || !('IntersectionObserver' in window)) {
     reveals.forEach((r) => r.classList.add('in'));
@@ -506,9 +506,13 @@ function initPage() {
       (entries) => entries.forEach((en) => {
         if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
       }),
-      { threshold: 0.08 },
+      { threshold: 0.04, rootMargin: '0px 0px 14% 0px' },
     );
-    reveals.forEach((r) => io.observe(r));
+    reveals.forEach((r) => {
+      const rect = r.getBoundingClientRect();
+      if (rect.top < innerHeight && rect.bottom > 0) r.classList.add('in');
+      else io.observe(r);
+    });
   }
 
   // TOC 高亮
@@ -622,8 +626,20 @@ document.addEventListener('keydown', (e) => {
     document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
     document.getElementById('drawer')?.classList.remove('open');
     document.getElementById('lightbox')?.classList.remove('open');
+    document.querySelectorAll<HTMLDetailsElement>('details.more-nav[open]').forEach((d) => { d.open = false; });
   }
 });
+/* 顶栏「更多」下拉：点外部、点菜单项、滚动时都收起，不遮下方内容 */
+const closeMoreNav = () =>
+  document.querySelectorAll<HTMLDetailsElement>('details.more-nav[open]').forEach((d) => { d.open = false; });
+document.addEventListener('click', (e) => {
+  const open = document.querySelector('details.more-nav[open]');
+  if (open && !open.contains(e.target as Node)) closeMoreNav();
+  else if ((e.target as HTMLElement).closest?.('.more-menu a')) closeMoreNav();
+});
+document.addEventListener('scroll', () => {
+  if (document.querySelector('details.more-nav[open]')) closeMoreNav();
+}, { passive: true });
 let ticking = false;
 document.addEventListener('scroll', () => {
   if (ticking) return;
