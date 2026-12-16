@@ -300,9 +300,136 @@ async function runSearch(qRaw: string) {
   }
 }
 
+/* ---------- 动态主题壁纸（canvas 轻动画，30fps 上限，后台/减少动效自动停） ---------- */
+let dynRaf = 0;
+let dynCleanup: (() => void) | null = null;
+function stopDynWall() {
+  cancelAnimationFrame(dynRaf);
+  dynCleanup?.();
+  dynCleanup = null;
+}
+function initDynWall() {
+  stopDynWall();
+  const root = document.documentElement;
+  const kind = root.dataset.wall || '';
+  const canvas = document.getElementById('dynWall') as HTMLCanvasElement | null;
+  if (!canvas || !kind.startsWith('live-')) return;
+  const reduced = root.dataset.motion === 'reduce'
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let W = 0, H = 0;
+  const resize = () => {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+  const stars = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.6, 1.9), p: rnd(0, 6.28), s: rnd(0.4, 1.4) }));
+  const drops = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random(), l: rnd(12, 26), v: rnd(0.35, 0.8) }));
+  let t = rnd(0, 100);
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    if (kind === 'live-aurora') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(6,26,34,0.55)'); g.addColorStop(1, 'rgba(10,44,36,0.25)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let b = 0; b < 3; b++) {
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 24) {
+          const y = H * (0.16 + b * 0.09)
+            + Math.sin(x / W * 4.2 + t * 0.35 + b * 1.7) * H * 0.055
+            + Math.sin(x / W * 9 + t * 0.6 + b) * H * 0.02;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H * 0.62); ctx.lineTo(0, H * 0.62); ctx.closePath();
+        const bg = ctx.createLinearGradient(0, H * 0.08, 0, H * 0.62);
+        const cols = ['64,255,170', '90,220,200', '150,120,255'][b];
+        bg.addColorStop(0, `rgba(${cols},${0.34 - b * 0.08})`);
+        bg.addColorStop(1, `rgba(${cols},0)`);
+        ctx.fillStyle = bg; ctx.fill();
+      }
+      for (const s of stars.slice(0, 90)) {
+        ctx.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * s.s + s.p));
+        ctx.fillStyle = '#eafff4';
+        ctx.beginPath(); ctx.arc(s.x * W, s.y * H * 0.6, s.r * 0.8, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (kind === 'live-stars') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(8,12,40,0.62)'); g.addColorStop(1, 'rgba(24,32,72,0.35)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const band = ctx.createRadialGradient(W * 0.62, H * 0.3, 0, W * 0.62, H * 0.3, W * 0.55);
+      band.addColorStop(0, 'rgba(185,200,255,0.20)'); band.addColorStop(1, 'rgba(185,200,255,0)');
+      ctx.fillStyle = band; ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        const drift = ((s.x + t * 0.0016 * s.s) % 1) * W;
+        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.s + s.p));
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(drift, s.y * H, s.r, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      const meteor = (t % 9);
+      if (meteor < 0.9) {
+        const mx = W * (0.75 - meteor * 0.35), my = H * (0.12 + meteor * 0.28);
+        const mg = ctx.createLinearGradient(mx, my, mx + 130, my - 62);
+        mg.addColorStop(0, 'rgba(255,255,255,0.9)'); mg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = mg; ctx.lineWidth = 2; ctx.beginPath();
+        ctx.moveTo(mx, my); ctx.lineTo(mx + 130, my - 62); ctx.stroke();
+      }
+    } else if (kind === 'live-rain') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(18,30,44,0.5)'); g.addColorStop(1, 'rgba(36,52,74,0.3)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(190,220,255,0.4)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const d of drops) {
+        const x = d.x * W, y = ((d.y + t * d.v * 0.14) % 1.1) * H;
+        ctx.moveTo(x, y); ctx.lineTo(x - d.l * 0.22, y + d.l);
+      }
+      ctx.stroke();
+    } else if (kind === 'live-waves') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(160,220,240,0.35)'); g.addColorStop(1, 'rgba(20,120,165,0.45)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let b = 0; b < 4; b++) {
+        ctx.beginPath();
+        const base = H * (0.52 + b * 0.12);
+        for (let x = 0; x <= W; x += 20) {
+          const y = base + Math.sin(x / W * 5 + t * (0.5 + b * 0.13) + b * 1.4) * (10 + b * 5);
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+        ctx.fillStyle = `rgba(${[255, 190, 90, 25][b]},${[255, 235, 190, 125][b]},${[255, 250, 225, 170][b]},${0.16 + b * 0.1})`;
+        ctx.fill();
+      }
+    }
+  };
+  if (reduced) { draw(); return; }
+  let last = 0;
+  const loop = (now: number) => {
+    dynRaf = requestAnimationFrame(loop);
+    if (document.hidden || now - last < 33) return; // 约 30fps 上限
+    last = now; t += 0.033;
+    draw();
+  };
+  dynRaf = requestAnimationFrame(loop);
+  const onVis = () => { if (!document.hidden) last = 0; };
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('resize', resize);
+  dynCleanup = () => {
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('resize', resize);
+  };
+}
+
 /* ---------- 每页初始化 ---------- */
 function initPage() {
   initPlayer();
+  initDynWall();
   const root = document.documentElement;
   markSegs();
 
@@ -393,6 +520,7 @@ function initPage() {
       const line = document.getElementById('wallLine');
       if (line && el.dataset.line) line.textContent = el.dataset.line;
       markSegs();
+      initDynWall();
     });
   });
   document.querySelectorAll('[data-theme-pref]').forEach((b) => {
@@ -421,6 +549,7 @@ function initPage() {
       if (v === 'reduce') root.dataset.motion = 'reduce'; else delete root.dataset.motion;
       try { localStorage.setItem('loong-motion', v); } catch {}
       markSegs();
+      initDynWall();
       if (v === 'reduce') document.querySelectorAll('.reveal').forEach((r) => r.classList.add('in'));
     });
   });
