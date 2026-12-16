@@ -1,24 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import dictData from '../data/id-dict.json';
-const dictCount = (dictData as [string, string][]).length;
 ---
-<BaseLayout title="工具 · LOONG 的小站" pageTitle="⚒ 工具箱" pageDesc="几个能直接用的小工具：查词、番茄钟、格式化。都是我自己会用到的。" crumb="首页 / 工具">
+<BaseLayout title="工具 · LOONG 的小站" pageTitle="⚒ 工具箱" pageDesc="几个能直接用的小工具：番茄钟、格式化、字数统计。都是我自己会用到的。" crumb="首页 / 工具">
   <div class="card reveal">
     <h2>🐙 GitHub</h2>
     <div id="ghCard" class="muted">正在读取 LOONG-ZY 的公开数据…</div>
   </div>
 
-  <div class="card reveal">
-    <h2>🇮🇩 印尼语查词</h2>
-    <p class="muted">内置 {dictCount} 个常用词，查过的会记在本机。生词走免费翻译接口，一条不行自动换一条，额度不用你操心。</p>
-    <div class="row">
-      <span class="grow"><input id="idQuery" placeholder="输入印尼语或中文，如 bintang / 谢谢" /></span>
-      <button class="primary" id="idSearch">查词</button>
-      <button class="ghost" id="idSpeak">🔊 朗读</button>
-    </div>
-    <div id="idResult" class="result">试试查 bintang、terima kasih 或「多少钱」。</div>
-  </div>
 
   <div class="grid2">
     <div class="card reveal">
@@ -61,10 +49,8 @@ const dictCount = (dictData as [string, string][]).length;
   </div>
 
   <script>
-    import dictData from '../data/id-dict.json';
     function initTools() {
-    if (!document.getElementById('idSearch')) return;
-    const dict = dictData as [string, string][];
+    if (!document.getElementById('pomoStart')) return;
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 
@@ -83,95 +69,6 @@ const dictCount = (dictData as [string, string][]).length;
         $('ghCard').innerHTML = 'GitHub 数据暂时读不到，可直接打开 <a href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">github.com/LOONG-ZY/loong-blog</a> 查看。';
       }
     })();
-
-    // 印尼语查词：内置词库 → 本地缓存 → Google 免费接口 → MyMemory 兜底
-    // 免费翻译源都有各自的限流/额度，所以多备一条路，查过的词缓存下来不再重复消耗。
-    const CACHE_KEY = 'loong-id-cache-v1';
-    const CACHE_MAX = 300;
-    const CACHE_TTL = 90 * 24 * 3600 * 1000;
-    type CacheEntry = { t: string; ts: number };
-    function cacheRead(): Record<string, CacheEntry> {
-      try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch { return {}; }
-    }
-    function cacheGet(key: string): string | null {
-      const c = cacheRead();
-      const e = c[key];
-      if (!e) return null;
-      if (Date.now() - e.ts > CACHE_TTL) { delete c[key]; try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch {} return null; }
-      return e.t;
-    }
-    function cacheSet(key: string, t: string) {
-      try {
-        const c = cacheRead();
-        c[key] = { t, ts: Date.now() };
-        const keys = Object.keys(c);
-        if (keys.length > CACHE_MAX) {
-          keys.sort((a, b) => c[a].ts - c[b].ts)
-            .slice(0, keys.length - CACHE_MAX)
-            .forEach(k => delete c[k]);
-        }
-        localStorage.setItem(CACHE_KEY, JSON.stringify(c));
-      } catch {}
-    }
-    function fetchTimeout(url: string, ms = 6000) {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), ms);
-      return fetch(url, { signal: ctl.signal }).finally(() => clearTimeout(timer));
-    }
-    function isQuotaWarning(text: string) {
-      return /MYMEMORY WARNING|YOU USED ALL AVAILABLE FREE TRANSLATIONS|quota|INVALID EMAIL/i.test(text || '');
-    }
-    // 源 1：Google 翻译免费接口（无需密钥，实测双向可达）
-    async function viaGoogle(q: string, isZh: boolean): Promise<string> {
-      const sl = isZh ? 'zh-CN' : 'id';
-      const tl = isZh ? 'id' : 'zh-CN';
-      const r = await fetchTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(q)}`);
-      if (!r.ok) throw new Error('google ' + r.status);
-      const d = await r.json();
-      const text = (d?.[0] || []).map((seg: any) => seg?.[0] || '').join('').trim();
-      if (!text) throw new Error('google empty');
-      return text;
-    }
-    // 源 2：MyMemory（匿名每天约 5000 字符额度，超了返回警告文本，识别后当失败处理）
-    async function viaMyMemory(q: string, isZh: boolean): Promise<string> {
-      const r = await fetchTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${isZh ? 'zh-CN|id' : 'id|zh-CN'}`);
-      const d = await r.json().catch(() => null);
-      const text = (d?.responseData?.translatedText || '').trim();
-      if (!r.ok || !text || isQuotaWarning(text) || d?.quotaFinished) throw new Error('mymemory quota/unavailable');
-      return text;
-    }
-    async function lookupId() {
-      const q = ($('idQuery') as HTMLInputElement).value.trim();
-      const out = $('idResult');
-      if (!q) { out.textContent = '先输入一个词。'; return; }
-      const low = q.toLowerCase();
-      const exact = dict.find(([id, zh]) => id === low || zh.split('/').map(s => s.trim()).includes(q));
-      if (exact) { out.textContent = `${exact[0]} — ${exact[1]}（内置词库）`; return; }
-      const related = dict.filter(([id, zh]) => id.includes(low) || zh.includes(q)).slice(0, 6);
-      const relatedText = related.length ? '\n相关词：' + related.map(([a, b]) => `${a}（${b}）`).join('、') : '';
-      const isZh = /[\u4e00-\u9fff]/.test(q);
-      const cacheKey = (isZh ? 'zh>id:' : 'id>zh:') + low;
-      const cached = cacheGet(cacheKey);
-      if (cached) { out.textContent = cached + '（本地缓存）' + relatedText; return; }
-      out.textContent = '正在查询…';
-      for (const source of [viaGoogle, viaMyMemory]) {
-        try {
-          const text = await source(q, isZh);
-          cacheSet(cacheKey, text);
-          out.textContent = text + relatedText;
-          return;
-        } catch { /* 这一条路不通，自动换下一条 */ }
-      }
-      out.textContent = '免费翻译接口这会儿都忙（额度或限流），稍等一会儿再试。' +
-        (related.length ? '先看看内置词库里的相关词：' + related.map(([a, b]) => `${a}（${b}）`).join('、') : '也可以先查常用词，如 bintang、terima kasih。');
-    }
-    $('idSearch').addEventListener('click', lookupId);
-    $('idQuery').addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') lookupId(); });
-    $('idSpeak').addEventListener('click', () => {
-      const q = ($('idQuery') as HTMLInputElement).value.trim();
-      if (!q) return;
-      const u = new SpeechSynthesisUtterance(q); u.lang = 'id-ID'; speechSynthesis.speak(u);
-    });
 
     // 番茄钟
     let pomoLeft = 25 * 60, pomoTimer: any = null;

@@ -14,7 +14,7 @@ const daySeed = Math.floor(Date.now() / 86400000);
 const dailyPost = posts[daySeed % posts.length];
 const noteTexts = notes.map((n) => (n.body || '').trim().replace(/[#>*`]/g, '').slice(0, 36));
 const CAT_ICON: Record<string, string> = {
-  '日常随笔': '☾', 'AI 探索': '✦', '语言学习': '🪄', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
+  '日常随笔': '☾', 'AI 探索': '✦', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
 };
 ---
 <BaseLayout explore={false}>
