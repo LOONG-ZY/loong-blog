@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { NAV, SITE, WALLS } from '../data/site';
+import { NAV, SITE, PHOTO_WALLS, LIVE_WALLS } from '../data/site';
 import { allPosts, taxonomy, url } from '../lib/posts';
 import '../styles/global.css';
 
@@ -24,7 +24,7 @@ const {
   pageTitle,
   pageDesc,
   crumb,
-  ogImage = url('/wallpapers/forest.webp'),
+  ogImage = url('/wallpapers/milkyway.webp'),
   type = 'website',
   reading = false,
 } = Astro.props;
@@ -70,7 +70,15 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <script is:inline>
     try {
       var root = document.documentElement;
-      root.dataset.wall = localStorage.getItem('loong-wall') || 'forest';
+      var WALL_IDS = ['milkyway','aurora','mistwood','sakura','azure','snowpeak','citynight','cloudsea','live-aurora','live-stars','live-rain','live-waves'];
+      var savedWall = localStorage.getItem('loong-wall');
+      root.dataset.wall = WALL_IDS.indexOf(savedWall) >= 0 ? savedWall : 'milkyway';
+      if (root.dataset.wall.indexOf('live-') !== 0) {
+        var pre = document.createElement('link');
+        pre.rel = 'preload'; pre.as = 'image';
+        pre.href = '/loong-blog/wallpapers/' + root.dataset.wall + '.webp';
+        document.head.appendChild(pre);
+      }
       var theme = localStorage.getItem('loong-theme') || 'auto';
       root.dataset.themePref = theme;
       root.dataset.theme = theme === 'auto'
@@ -89,6 +97,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
   <div class="aurora" aria-hidden="true"></div>
+  <canvas id="dynWall" aria-hidden="true"></canvas>
   <canvas id="cursorDust" aria-hidden="true"></canvas>
   <div id="progress" aria-hidden="true"></div>
 
@@ -179,7 +188,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <div>
           <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
           <p class="muted" style="max-width:340px">我的个人博客，写 AI、音乐和工具。更新不勤，路过看看就行。</p>
-          <p class="muted small" id="wallLine">森林里的风很轻，适合慢慢走。</p>
+          <p class="muted small" id="wallLine">天文台头顶就是银河，站里最耐看的一张。</p>
         </div>
         <div>
           <h4>导航</h4>
@@ -210,14 +219,25 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <div><h2>外观设置</h2><p class="sub">换张壁纸，整站颜色跟着变。选完记在你的浏览器里。</p></div>
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
+      <h3 class="wall-group">真实照片 <span>4K 原图，站内优化版</span></h3>
       <div class="wallgrid">
-        {WALLS.map((w) => (
+        {PHOTO_WALLS.map((w) => (
           <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
             <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="560" height="315" alt={w.name} loading="lazy" decoding="async" />
+            <b>{w.name}</b><span>{w.sub} · {w.credit}</span>
+          </button>
+        ))}
+      </div>
+      <h3 class="wall-group">动态主题 <span>会动，但不卡；切到后台自动停</span></h3>
+      <div class="wallgrid">
+        {LIVE_WALLS.map((w) => (
+          <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
+            <span class={`wall-live-preview ${w.id}`} aria-hidden="true"></span>
             <b>{w.name}</b><span>{w.sub}</span>
           </button>
         ))}
       </div>
+      <p class="muted small wall-credit">照片都来自 Wikimedia Commons，摄影师和授权写在相册页。以前那几张 AI 生成的壁纸已经下线了。</p>
       <div style="margin-top:10px">
         <div class="setrow">
           <div><b>明暗模式</b><span>跟随系统，或手动指定</span></div>
