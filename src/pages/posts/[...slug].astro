@@ -76,10 +76,10 @@ const orbit = rel.map((p, i) => {
         </div>
       </article>
 
-      <nav class="prevnext" aria-label="上一篇下一篇">
-        {prev ? (
+      <nav class={`prevnext${prev && next ? '' : ' single'}`} aria-label="上一篇下一篇">
+        {prev && (
           <a href={url(`/posts/${prev.id}/`)}><span class="dir">← 上一篇（更早）</span><b>{prev.data.title}</b></a>
-        ) : <span></span>}
+        )}
         {next && (
           <a class="next" href={url(`/posts/${next.id}/`)}><span class="dir">下一篇（更新）→</span><b>{next.data.title}</b></a>
         )}
