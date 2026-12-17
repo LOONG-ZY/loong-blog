@@ -359,6 +359,12 @@ function initDynWall() {
   resize();
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
   const stars = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.6, 1.9), p: rnd(0, 6.28), s: rnd(0.4, 1.4) }));
+  const petals = Array.from({ length: 72 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(5, 11), v: rnd(0.5, 1.2), p: rnd(0, 6.28), r: rnd(0, 6.28) }));
+  const flakes = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(1, 3.6), v: rnd(0.35, 1.1), p: rnd(0, 6.28) }));
+  const flies = Array.from({ length: 64 }, () => ({ x: Math.random(), y: Math.random(), p: rnd(0, 6.28), s: rnd(0.4, 1.1) }));
+  let mouseX = -9999, mouseY = -9999;
+  const onMouse = (e: PointerEvent) => { mouseX = e.clientX; mouseY = e.clientY; };
+  window.addEventListener('pointermove', onMouse, { passive: true });
   const drops = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random(), l: rnd(12, 26), v: rnd(0.35, 0.8) }));
   let t = rnd(0, 100);
   const draw = () => {
@@ -436,6 +442,67 @@ function initDynWall() {
         ctx.fillStyle = `rgba(${[255, 190, 90, 25][b]},${[255, 235, 190, 125][b]},${[255, 250, 225, 170][b]},${0.16 + b * 0.1})`;
         ctx.fill();
       }
+    } else if (kind === 'live-sakura') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(255,214,232,0.42)'); g.addColorStop(1, 'rgba(255,240,246,0.22)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (const pt of petals) {
+        const y = ((pt.y + t * 0.018 * pt.v) % 1.08) * H;
+        const x = ((pt.x + t * 0.006 * pt.v) % 1.05) * W + Math.sin(t * 1.4 + pt.p) * 26;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(pt.r + t * 0.7 * pt.v);
+        ctx.globalAlpha = 0.55 + 0.4 * Math.abs(Math.sin(t + pt.p));
+        ctx.fillStyle = pt.s > 8 ? '#ffb7d5' : '#ffd9ea';
+        ctx.beginPath(); ctx.ellipse(0, 0, pt.s, pt.s * 0.55, 0, 0, 6.29); ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    } else if (kind === 'live-fireflies') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(6,26,18,0.66)'); g.addColorStop(1, 'rgba(14,44,28,0.42)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (const f of flies) {
+        let x = (f.x + Math.sin(t * 0.22 * f.s + f.p) * 0.045) * W;
+        let y = (f.y + Math.cos(t * 0.18 * f.s + f.p * 1.7) * 0.05) * H;
+        const dx = mouseX - x, dy = mouseY - y, dist = Math.hypot(dx, dy);
+        if (dist < 260 && dist > 1) { x += dx * 0.10; y += dy * 0.10; }
+        const glow = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 * f.s + f.p));
+        const rg = ctx.createRadialGradient(x, y, 0, x, y, 15);
+        rg.addColorStop(0, `rgba(216,255,154,${0.85 * glow})`); rg.addColorStop(1, 'rgba(216,255,154,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, 15, 0, 6.29); ctx.fill();
+        ctx.globalAlpha = glow; ctx.fillStyle = '#f2ffd0';
+        ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    } else if (kind === 'live-snow') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(120,165,215,0.4)'); g.addColorStop(1, 'rgba(220,238,252,0.28)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (const f of flakes) {
+        const y = ((f.y + t * 0.016 * f.v) % 1.05) * H;
+        const x = f.x * W + Math.sin(t * 0.9 + f.p) * (12 + f.s * 7);
+        ctx.globalAlpha = 0.45 + f.s * 0.16; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(x, y, f.s, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (kind === 'live-meteor') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(7,13,46,0.66)'); g.addColorStop(1, 'rgba(30,38,92,0.4)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.s + s.p));
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      for (let m = 0; m < 5; m++) {
+        const cyc = (t * 0.55 + m * 1.37) % 4.2;
+        if (cyc > 0.85) continue;
+        const sx = W * (0.18 + ((m * 37) % 70) / 100), sy = H * (0.08 + ((m * 23) % 30) / 100);
+        const mx = sx - cyc * W * 0.22, my = sy + cyc * H * 0.3;
+        const mg = ctx.createLinearGradient(mx, my, mx + 150, my - 72);
+        mg.addColorStop(0, `rgba(255,255,255,${0.95 - cyc})`); mg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = mg; ctx.lineWidth = 2.2; ctx.beginPath();
+        ctx.moveTo(mx, my); ctx.lineTo(mx + 150, my - 72); ctx.stroke();
+      }
     }
   };
   if (reduced) { draw(); return; }
@@ -453,6 +520,7 @@ function initDynWall() {
   dynCleanup = () => {
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('resize', resize);
+    window.removeEventListener('pointermove', onMouse);
   };
 }
 
