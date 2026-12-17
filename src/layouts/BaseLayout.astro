@@ -25,7 +25,7 @@ const {
   pageTitle,
   pageDesc,
   crumb,
-  ogImage = url('/wallpapers/milkyway.webp'),
+  ogImage = url('/wallpapers/pink-clouds.webp'),
   type = 'website',
   reading = false,
   noindex = false,
@@ -73,11 +73,11 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <script is:inline>
     try {
       var root = document.documentElement;
-      var WALL_IDS = ['milkyway','aurora-lake','snowpeak','cloudsea','summer-clouds','sakura-sky','sea-dusk','sunset-waves','golden-portrait','wheat-dress','dark-bloom','sea-silhouette','live-aurora','live-stars','live-rain','live-waves'];
-      var WALL_OLD = {aurora:'aurora-lake',mistwood:'sakura-sky',sakura:'sakura-sky',azure:'sea-dusk',citynight:'sea-dusk'};
+      var WALL_IDS = ['pink-clouds','sakura-blue','aurora-violet','maldives-sea','galaxy-dream','anime-sky-girl','anime-ferris','anime-kimono','anime-sea-crossing','anime-glow-sea','hanfu-pink','sakura-girl','white-dress','sunflower-smile','hanfu-red','live-aurora','live-stars','live-rain','live-waves'];
+      var WALL_OLD = {milkyway:'galaxy-dream','aurora-lake':'aurora-violet',snowpeak:'aurora-violet',cloudsea:'pink-clouds','summer-clouds':'anime-sky-girl','sakura-sky':'sakura-blue','sea-dusk':'anime-glow-sea','sunset-waves':'maldives-sea','golden-portrait':'sunflower-smile','wheat-dress':'white-dress','dark-bloom':'hanfu-pink','sea-silhouette':'sakura-girl'};
       if (WALL_OLD[savedWall]) savedWall = WALL_OLD[savedWall];
       var savedWall = localStorage.getItem('loong-wall');
-      root.dataset.wall = WALL_IDS.indexOf(savedWall) >= 0 ? savedWall : 'milkyway';
+      root.dataset.wall = WALL_IDS.indexOf(savedWall) >= 0 ? savedWall : 'pink-clouds';
       if (root.dataset.wall.indexOf('live-') !== 0) {
         var pre = document.createElement('link');
         pre.rel = 'preload'; pre.as = 'image';
@@ -245,7 +245,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           </div>
         </div>
       ))}
-      <p class="muted small wall-credit">照片来自 Pexels 和 Wikimedia Commons，摄影师和授权写在相册页。动漫感那类是真实照片拍出的二次元氛围，没用 AI 图，也没用版权角色图。</p>
+      <p class="muted small wall-credit">风景和人物来自 Pexels，动漫人物从 Wallhaven 精选（原创/通用角色），作者和来源写在相册页。没用 AI 图。</p>
       <div style="margin-top:10px">
         <div class="setrow">
           <div><b>明暗模式</b><span>跟随系统，或手动指定</span></div>
