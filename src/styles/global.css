@@ -1,32 +1,40 @@
 /* LOONG 的小站 — 设计系统：Material 3 Expressive 质感，动态配色随壁纸变化。原创实现。 */
 :root{
-  --wall:url('/loong-blog/wallpapers/milkyway.webp');--seed:#4f5fd5;--seed2:#d4a94e;--bg:#eef0fa;--bg2:#e0e4f6;--surface:#f7f8fd;--surface2:#fdfdff;--surface3:#e6e9f7;--on:#22263a;--muted:#5d637e;--faint:#8b90a8;--primary:#3d4bb8;--on-primary:#f4f6ff;--primary-container:#d7dcf7;--on-primary-container:#141c4d;--secondary-container:#e6e2d4;--on-secondary-container:#3d3a2c;--outline:rgba(60,70,150,.18);--outline-soft:rgba(60,70,150,.10);--glass:rgba(247,248,253,.72);
+  --wall:url('/loong-blog/wallpapers/milkyway.webp');--wall-pos:50% 42%;--wall-dim:.30;--seed:#4f5fd5;--seed2:#d4a94e;--bg:#eef0fa;--bg2:#e0e4f6;--surface:#f7f8fd;--surface2:#fdfdff;--surface3:#e6e9f7;--on:#22263a;--muted:#5d637e;--faint:#8b90a8;--primary:#3d4bb8;--on-primary:#f4f6ff;--primary-container:#d7dcf7;--on-primary-container:#141c4d;--secondary-container:#e6e2d4;--on-secondary-container:#3d3a2c;--outline:rgba(60,70,150,.18);--outline-soft:rgba(60,70,150,.10);--glass:rgba(247,248,253,.72);
   --shadow-sm:0 2px 10px rgba(40,45,90,.08);--shadow:0 12px 36px rgba(40,45,90,.13);--shadow-lg:0 24px 60px rgba(35,40,85,.20);
   --radius:28px;
   --font:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
   --font-serif:"Noto Serif SC","Songti SC","SimSun",serif;
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-html[data-wall="aurora"]{--wall:url('/loong-blog/wallpapers/aurora.webp');--seed:#1d9e75;--seed2:#7c5cd6;--bg:#eaf6f1;--bg2:#d9efe4;--surface:#f5fbf8;--surface2:#fcfffd;--surface3:#e2f2e9;--on:#1d2b26;--muted:#577065;--faint:#84a093;--primary:#0f7a58;--on-primary:#f0fff7;--primary-container:#c9efdd;--on-primary-container:#063d2a;--secondary-container:#e3e0f2;--on-secondary-container:#352c52;--outline:rgba(20,110,80,.18);--outline-soft:rgba(20,110,80,.10);--glass:rgba(245,251,248,.72)}
-html[data-wall="mistwood"]{--wall:url('/loong-blog/wallpapers/mistwood.webp');--seed:#2e7d4f;--seed2:#c9a24e;--bg:#edf4ec;--bg2:#dfece0;--surface:#f6faf5;--surface2:#fcfffc;--surface3:#e4efe3;--on:#1f2b21;--muted:#5c7060;--faint:#879a89;--primary:#256b41;--on-primary:#f2fff5;--primary-container:#cdeeda;--on-primary-container:#0c3d24;--secondary-container:#e9e4d2;--on-secondary-container:#453d28;--outline:rgba(30,90,55,.18);--outline-soft:rgba(30,90,55,.10);--glass:rgba(246,250,245,.72)}
-html[data-wall="sakura"]{--wall:url('/loong-blog/wallpapers/sakura.webp');--seed:#d96b8c;--seed2:#7fae5a;--bg:#fdf2f4;--bg2:#fbe4ea;--surface:#fff8fa;--surface2:#fffcfd;--surface3:#fbe9ee;--on:#332227;--muted:#84646e;--faint:#b08d97;--primary:#b83a63;--on-primary:#fff5f8;--primary-container:#fadbe4;--on-primary-container:#5c1030;--secondary-container:#e4efdc;--on-secondary-container:#33482a;--outline:rgba(150,60,90,.18);--outline-soft:rgba(150,60,90,.10);--glass:rgba(255,248,250,.72)}
-html[data-wall="azure"]{--wall:url('/loong-blog/wallpapers/azure.webp');--seed:#0e8fa8;--seed2:#e8b13a;--bg:#eaf6f8;--bg2:#d7edf2;--surface:#f5fbfc;--surface2:#fbfeff;--surface3:#e0f0f4;--on:#1c2e33;--muted:#557078;--faint:#82a0a8;--primary:#0b7590;--on-primary:#effbff;--primary-container:#c6ecf4;--on-primary-container:#06384a;--secondary-container:#f2e8ce;--on-secondary-container:#4d4020;--outline:rgba(15,110,135,.18);--outline-soft:rgba(15,110,135,.10);--glass:rgba(245,251,252,.72)}
 html[data-wall="snowpeak"]{--wall:url('/loong-blog/wallpapers/snowpeak.webp');--seed:#5a7fa6;--seed2:#e08a3c;--bg:#f0f3f7;--bg2:#e2e9f0;--surface:#f8fafc;--surface2:#fdfeff;--surface3:#e7edf3;--on:#232c36;--muted:#5f6d7c;--faint:#8d9aa8;--primary:#40688f;--on-primary:#f2f8ff;--primary-container:#d6e4f2;--on-primary-container:#17334d;--secondary-container:#f4e3d0;--on-secondary-container:#523a22;--outline:rgba(70,100,135,.18);--outline-soft:rgba(70,100,135,.10);--glass:rgba(248,250,252,.72)}
-html[data-wall="citynight"]{--wall:url('/loong-blog/wallpapers/citynight.webp');--seed:#c9932e;--seed2:#4a6fd4;--bg:#f6f1e6;--bg2:#eee3cd;--surface:#fdf9f0;--surface2:#fffdf7;--surface3:#f3ead6;--on:#2e2820;--muted:#786c58;--faint:#a2947c;--primary:#9a6f1c;--on-primary:#fff8ec;--primary-container:#f6e3bd;--on-primary-container:#4a3505;--secondary-container:#dde3f2;--on-secondary-container:#2c3a5c;--outline:rgba(120,90,35,.18);--outline-soft:rgba(120,90,35,.10);--glass:rgba(253,249,240,.72)}
 html[data-wall="cloudsea"]{--wall:url('/loong-blog/wallpapers/cloudsea.webp');--seed:#7a8fa8;--seed2:#e0a34e;--bg:#f1f3f2;--bg2:#e3e9e6;--surface:#f8faf9;--surface2:#fdfffe;--surface3:#e8edea;--on:#27302c;--muted:#62706a;--faint:#8f9d96;--primary:#546e7e;--on-primary:#f4f9fb;--primary-container:#dbe6ea;--on-primary-container:#22383f;--secondary-container:#f2e6d2;--on-secondary-container:#4f4026;--outline:rgba(85,110,120,.18);--outline-soft:rgba(85,110,120,.10);--glass:rgba(248,250,249,.72)}
-html[data-wall="live-aurora"]{--wall:url('/loong-blog/wallpapers/aurora.webp');--seed:#1d9e75;--seed2:#7c5cd6;--bg:#eaf6f1;--bg2:#d9efe4;--surface:#f5fbf8;--surface2:#fcfffd;--surface3:#e2f2e9;--on:#1d2b26;--muted:#577065;--faint:#84a093;--primary:#0f7a58;--on-primary:#f0fff7;--primary-container:#c9efdd;--on-primary-container:#063d2a;--secondary-container:#e3e0f2;--on-secondary-container:#352c52;--outline:rgba(20,110,80,.18);--outline-soft:rgba(20,110,80,.10);--glass:rgba(245,251,248,.72)}
+html[data-wall="aurora-lake"]{--wall:url('/loong-blog/wallpapers/aurora-lake.webp');--wall-pos:50% 38%;--wall-dim:0.32;--seed:#1d9e75;--seed2:#7c5cd6;--bg:#edf7f4;--bg2:#dbefe9;--surface:#f6fbf9;--surface2:#ffffff;--surface3:#e4f3ee;--on:#132f2c;--muted:#2d6a5d;--faint:#549688;--primary:#188260;--on-primary:#ffffff;--primary-container:#d2ece3;--on-primary-container:#0b3c2c;--secondary-container:#eae5f8;--on-secondary-container:#382960;--outline:rgba(29,158,117,0.18);--outline-soft:rgba(29,158,117,0.1);--glass:rgba(246,251,249,0.72)}
+html[data-wall="summer-clouds"]{--wall:url('/loong-blog/wallpapers/summer-clouds.webp');--wall-pos:50% 36%;--wall-dim:0.22;--seed:#1f6fd0;--seed2:#57a639;--bg:#edf3fb;--bg2:#dbe8f7;--surface:#f6f9fd;--surface2:#ffffff;--surface3:#e4eef9;--on:#132540;--muted:#2e5586;--faint:#547fb5;--primary:#195bab;--on-primary:#ffffff;--primary-container:#d2e2f6;--on-primary-container:#0c2a4f;--secondary-container:#e4f1df;--on-secondary-container:#274b1a;--outline:rgba(31,111,208,0.18);--outline-soft:rgba(31,111,208,0.1);--glass:rgba(246,249,253,0.72)}
+html[data-wall="sakura-sky"]{--wall:url('/loong-blog/wallpapers/sakura-sky.webp');--wall-pos:50% 34%;--wall-dim:0.24;--seed:#d96b8c;--seed2:#4a7fd4;--bg:#fcf3f6;--bg2:#f9e7ed;--surface:#fdf9fa;--surface2:#ffffff;--surface3:#faedf1;--on:#3c2432;--muted:#825368;--faint:#b27d93;--primary:#b25873;--on-primary:#ffffff;--primary-container:#f7e1e8;--on-primary-container:#522935;--secondary-container:#e2ebf8;--on-secondary-container:#21395f;--outline:rgba(217,107,140,0.18);--outline-soft:rgba(217,107,140,0.1);--glass:rgba(253,249,250,0.72)}
+html[data-wall="sea-dusk"]{--wall:url('/loong-blog/wallpapers/sea-dusk.webp');--wall-pos:50% 46%;--wall-dim:0.28;--seed:#c46a2e;--seed2:#2e6f8e;--bg:#faf3ee;--bg2:#f6e7de;--surface:#fdf9f7;--surface2:#ffffff;--surface3:#f8ede6;--on:#38241d;--muted:#78523d;--faint:#a77d64;--primary:#a15726;--on-primary:#ffffff;--primary-container:#f3e1d5;--on-primary-container:#4a2811;--secondary-container:#dee8ed;--on-secondary-container:#153240;--outline:rgba(196,106,46,0.18);--outline-soft:rgba(196,106,46,0.1);--glass:rgba(253,249,247,0.72)}
+html[data-wall="sunset-waves"]{--wall:url('/loong-blog/wallpapers/sunset-waves.webp');--wall-pos:50% 42%;--wall-dim:0.26;--seed:#b85c4a;--seed2:#5a5aa8;--bg:#f9f2f1;--bg2:#f4e5e2;--surface:#fcf8f8;--surface2:#ffffff;--surface3:#f6ebe9;--on:#352123;--muted:#734c4a;--faint:#a17672;--primary:#974b3d;--on-primary:#ffffff;--primary-container:#f1dedb;--on-primary-container:#46231c;--secondary-container:#e5e5f1;--on-secondary-container:#28284c;--outline:rgba(184,92,74,0.18);--outline-soft:rgba(184,92,74,0.1);--glass:rgba(252,248,248,0.72)}
+html[data-wall="golden-portrait"]{--wall:url('/loong-blog/wallpapers/golden-portrait.webp');--wall-pos:50% 42%;--wall-dim:0.24;--seed:#b87a2e;--seed2:#8a4a3a;--bg:#f9f4ee;--bg2:#f4eade;--surface:#fcfaf7;--surface2:#ffffff;--surface3:#f6efe6;--on:#35271d;--muted:#735a3d;--faint:#a18464;--primary:#976426;--on-primary:#ffffff;--primary-container:#f1e4d5;--on-primary-container:#462e11;--secondary-container:#ece2df;--on-secondary-container:#3e211a;--outline:rgba(184,122,46,0.18);--outline-soft:rgba(184,122,46,0.1);--glass:rgba(252,250,247,0.72)}
+html[data-wall="wheat-dress"]{--wall:url('/loong-blog/wallpapers/wheat-dress.webp');--wall-pos:58% 40%;--wall-dim:0.22;--seed:#c09a3e;--seed2:#7a8a4a;--bg:#faf7f0;--bg2:#f5efe0;--surface:#fcfbf7;--surface2:#ffffff;--surface3:#f7f3e8;--on:#372e20;--muted:#766845;--faint:#a5946c;--primary:#9d7e33;--on-primary:#ffffff;--primary-container:#f2ebd8;--on-primary-container:#493b18;--secondary-container:#eaece2;--on-secondary-container:#373e21;--outline:rgba(192,154,62,0.18);--outline-soft:rgba(192,154,62,0.1);--glass:rgba(252,251,247,0.72)}
+html[data-wall="dark-bloom"]{--wall:url('/loong-blog/wallpapers/dark-bloom.webp');--wall-pos:50% 38%;--wall-dim:0.3;--seed:#5a7a52;--seed2:#c9a24e;--bg:#f2f4f1;--bg2:#e5eae3;--surface:#f8faf8;--surface2:#ffffff;--surface3:#ebefea;--on:#202725;--muted:#485a4e;--faint:#728476;--primary:#4a6443;--on-primary:#ffffff;--primary-container:#dee4dc;--on-primary-container:#222e1f;--secondary-container:#f6f0e3;--on-secondary-container:#5a4923;--outline:rgba(90,122,82,0.18);--outline-soft:rgba(90,122,82,0.1);--glass:rgba(248,250,248,0.72)}
+html[data-wall="sea-silhouette"]{--wall:url('/loong-blog/wallpapers/sea-silhouette.webp');--wall-pos:56% 46%;--wall-dim:0.26;--seed:#d98a3a;--seed2:#3a6a8a;--bg:#fcf6ef;--bg2:#f9ecdf;--surface:#fdfaf7;--surface2:#ffffff;--surface3:#faf1e7;--on:#3c2b1f;--muted:#826143;--faint:#b28c6a;--primary:#b27130;--on-primary:#ffffff;--primary-container:#f7e8d8;--on-primary-container:#523416;--secondary-container:#dfe7ec;--on-secondary-container:#1a303e;--outline:rgba(217,138,58,0.18);--outline-soft:rgba(217,138,58,0.1);--glass:rgba(253,250,247,0.72)}
+html[data-wall="live-aurora"]{--wall:url('/loong-blog/wallpapers/aurora-lake.webp');--wall-pos:50% 38%;--seed:#1d9e75;--seed2:#7c5cd6;--bg:#eaf6f1;--bg2:#d9efe4;--surface:#f5fbf8;--surface2:#fcfffd;--surface3:#e2f2e9;--on:#1d2b26;--muted:#577065;--faint:#84a093;--primary:#0f7a58;--on-primary:#f0fff7;--primary-container:#c9efdd;--on-primary-container:#063d2a;--secondary-container:#e3e0f2;--on-secondary-container:#352c52;--outline:rgba(20,110,80,.18);--outline-soft:rgba(20,110,80,.10);--glass:rgba(245,251,248,.72)}
 html[data-wall="live-stars"]{--wall:url('/loong-blog/wallpapers/milkyway.webp');--seed:#4f5fd5;--seed2:#d4a94e;--bg:#eef0fa;--bg2:#e0e4f6;--surface:#f7f8fd;--surface2:#fdfdff;--surface3:#e6e9f7;--on:#22263a;--muted:#5d637e;--faint:#8b90a8;--primary:#3d4bb8;--on-primary:#f4f6ff;--primary-container:#d7dcf7;--on-primary-container:#141c4d;--secondary-container:#e6e2d4;--on-secondary-container:#3d3a2c;--outline:rgba(60,70,150,.18);--outline-soft:rgba(60,70,150,.10);--glass:rgba(247,248,253,.72)}
-html[data-wall="live-rain"]{--wall:url('/loong-blog/wallpapers/citynight.webp');--seed:#5a7fa6;--seed2:#c9932e;--bg:#eef2f6;--bg2:#dde6ee;--surface:#f7fafc;--surface2:#fcfeff;--surface3:#e5ecf2;--on:#222b34;--muted:#5c6b78;--faint:#8a99a6;--primary:#3f6484;--on-primary:#f2f8ff;--primary-container:#d3e2ef;--on-primary-container:#16324a;--secondary-container:#f2e6d2;--on-secondary-container:#4f4026;--outline:rgba(70,100,135,.18);--outline-soft:rgba(70,100,135,.10);--glass:rgba(247,250,252,.72)}
-html[data-wall="live-waves"]{--wall:url('/loong-blog/wallpapers/azure.webp');--seed:#0e8fa8;--seed2:#3a7bd4;--bg:#eaf6f8;--bg2:#d7edf2;--surface:#f5fbfc;--surface2:#fbfeff;--surface3:#e0f0f4;--on:#1c2e33;--muted:#557078;--faint:#82a0a8;--primary:#0b7590;--on-primary:#effbff;--primary-container:#c6ecf4;--on-primary-container:#06384a;--secondary-container:#dbe6f7;--on-secondary-container:#243a5c;--outline:rgba(15,110,135,.18);--outline-soft:rgba(15,110,135,.10);--glass:rgba(245,251,252,.72)}
+html[data-wall="live-rain"]{--wall:url('/loong-blog/wallpapers/sea-dusk.webp');--wall-pos:50% 46%;--seed:#5a7fa6;--seed2:#c9932e;--bg:#eef2f6;--bg2:#dde6ee;--surface:#f7fafc;--surface2:#fcfeff;--surface3:#e5ecf2;--on:#222b34;--muted:#5c6b78;--faint:#8a99a6;--primary:#3f6484;--on-primary:#f2f8ff;--primary-container:#d3e2ef;--on-primary-container:#16324a;--secondary-container:#f2e6d2;--on-secondary-container:#4f4026;--outline:rgba(70,100,135,.18);--outline-soft:rgba(70,100,135,.10);--glass:rgba(247,250,252,.72)}
+html[data-wall="live-waves"]{--wall:url('/loong-blog/wallpapers/sunset-waves.webp');--wall-pos:50% 42%;--seed:#0e8fa8;--seed2:#3a7bd4;--bg:#eaf6f8;--bg2:#d7edf2;--surface:#f5fbfc;--surface2:#fbfeff;--surface3:#e0f0f4;--on:#1c2e33;--muted:#557078;--faint:#82a0a8;--primary:#0b7590;--on-primary:#effbff;--primary-container:#c6ecf4;--on-primary-container:#06384a;--secondary-container:#dbe6f7;--on-secondary-container:#243a5c;--outline:rgba(15,110,135,.18);--outline-soft:rgba(15,110,135,.10);--glass:rgba(245,251,252,.72)}
 html[data-theme="dark"]{--bg:#14161c;--bg2:#101218;--surface:#1d2029;--surface2:#232633;--surface3:#2a2e3e;--on:#eceaf2;--muted:#a7a3b8;--faint:#7c7791;--primary-container:#3a3355;--on-primary-container:#e6defc;--secondary-container:#2e3448;--on-secondary-container:#dbe4f5;--outline:rgba(255,255,255,.14);--outline-soft:rgba(255,255,255,.08);--glass:rgba(24,26,36,.72);--shadow-sm:0 2px 10px rgba(0,0,0,.35);--shadow:0 12px 36px rgba(0,0,0,.45);--shadow-lg:0 24px 60px rgba(0,0,0,.55)}
 html[data-theme="dark"][data-wall="milkyway"]{--primary:#a9b4ff;--on-primary:#10173d}
-html[data-theme="dark"][data-wall="aurora"]{--primary:#6fe3b4;--on-primary:#04301f}
-html[data-theme="dark"][data-wall="mistwood"]{--primary:#7fd6a4;--on-primary:#06331a}
-html[data-theme="dark"][data-wall="sakura"]{--primary:#f2a7bd;--on-primary:#4d0f26}
-html[data-theme="dark"][data-wall="azure"]{--primary:#6fd3e8;--on-primary:#04303d}
 html[data-theme="dark"][data-wall="snowpeak"]{--primary:#a8c8e8;--on-primary:#12283d}
-html[data-theme="dark"][data-wall="citynight"]{--primary:#eec27a;--on-primary:#3d2a04}
 html[data-theme="dark"][data-wall="cloudsea"]{--primary:#b4cdd8;--on-primary:#1c3038}
+html[data-theme="dark"][data-wall="aurora-lake"]{--primary:#83cab3;--on-primary:#082c21}
+html[data-theme="dark"][data-wall="summer-clouds"]{--primary:#84b0e5;--on-primary:#091f3a}
+html[data-theme="dark"][data-wall="sakura-sky"]{--primary:#eaaec0;--on-primary:#3d1e27}
+html[data-theme="dark"][data-wall="sea-dusk"]{--primary:#dfad8c;--on-primary:#371e0d}
+html[data-theme="dark"][data-wall="sunset-waves"]{--primary:#d8a59b;--on-primary:#341a15}
+html[data-theme="dark"][data-wall="golden-portrait"]{--primary:#d8b68c;--on-primary:#34220d}
+html[data-theme="dark"][data-wall="wheat-dress"]{--primary:#dcc795;--on-primary:#362b11}
+html[data-theme="dark"][data-wall="dark-bloom"]{--primary:#a4b6a0;--on-primary:#192217}
+html[data-theme="dark"][data-wall="sea-silhouette"]{--primary:#eabf93;--on-primary:#3d2710}
 html[data-theme="dark"][data-wall="live-aurora"]{--primary:#6fe3b4;--on-primary:#04301f}
 html[data-theme="dark"][data-wall="live-stars"]{--primary:#a9b4ff;--on-primary:#10173d}
 html[data-theme="dark"][data-wall="live-rain"]{--primary:#a8c8e8;--on-primary:#12283d}
@@ -35,7 +43,7 @@ html[data-theme="dark"][data-wall="live-waves"]{--primary:#6fd3e8;--on-primary:#
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--font);color:var(--on);background:var(--bg);line-height:1.75;padding-bottom:112px;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;background:var(--wall) center/cover no-repeat;opacity:.30;z-index:-2}
+body::before{content:"";position:fixed;inset:0;background:var(--wall) var(--wall-pos,50% 42%)/cover no-repeat;opacity:var(--wall-dim,.30);z-index:-2}
 html[data-theme="dark"] body::before{opacity:.20}
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 30%,transparent),var(--bg) 68%)}
 ::selection{background:var(--primary-container);color:var(--on-primary-container)}
@@ -70,7 +78,7 @@ kbd{font-family:var(--font-mono);font-size:11px;background:var(--surface3);borde
 .btn.outline{background:transparent;border:1.5px solid var(--outline);color:var(--on)}
 .btn.outline:hover{border-color:var(--primary);color:var(--primary)}
 
-.pagehead{margin:26px 0 24px;padding:42px 44px;border-radius:34px;position:relative;overflow:hidden;color:#fff;background:var(--wall) center/cover;box-shadow:var(--shadow);isolation:isolate}
+.pagehead{margin:26px 0 24px;padding:42px 44px;border-radius:34px;position:relative;overflow:hidden;color:#fff;background:var(--wall) var(--wall-pos,50% 42%)/cover;box-shadow:var(--shadow);isolation:isolate}
 .pagehead::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(8,16,22,.74),rgba(8,16,22,.24))}
 .pagehead h1{font-family:var(--font-serif);font-size:clamp(31px,4.5vw,46px);margin:0;line-height:1.2}
 .pagehead p{margin:9px 0 0;opacity:.93;max-width:700px}
@@ -84,7 +92,7 @@ aside{position:sticky;top:92px;display:flex;flex-direction:column;gap:18px}
 .panel h3{margin:0 0 14px;font-size:15px;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
 .panel h3::after{content:"";flex:1;height:1px;background:var(--outline-soft)}
 .profile{padding:0;overflow:hidden;text-align:center}
-.profile .banner{height:106px;background:var(--wall) center/cover}
+.profile .banner{height:106px;background:var(--wall) var(--wall-pos,50% 42%)/cover}
 .profile .avatar{width:98px;height:98px;border-radius:50%;object-fit:cover;border:4px solid var(--surface);margin:-49px auto 0;display:block;box-shadow:var(--shadow);background:var(--surface)}
 .profile .name{font-family:var(--font-serif);font-size:25px;font-weight:900;margin-top:10px}
 .profile .bio{color:var(--muted);font-size:14px;padding:0 24px;margin:4px 0 0}
@@ -1019,7 +1027,7 @@ aside>*{flex:0 0 auto}
    之后且特异性相同，个人卡被加上内边距，横幅缩进一圈露出白边。
    用 aside .profile 提高特异性夺回 padding:0，横幅满幅、头像压边。 */
 aside .profile{padding:0}
-aside .profile .banner{height:106px;background:var(--wall) center/cover no-repeat}
+aside .profile .banner{height:106px;background:var(--wall) var(--wall-pos,50% 42%)/cover no-repeat}
 /* 首页内容上叠银河面板 58px 只让右侧主内容交叠；左栏第一张卡
    退回面板下缘以下完整显示，不钻到面板底下与底栏/小地图打架。 */
 /* 上叠改挂到右侧 main 身上，layout 本身不再负边距：
@@ -1554,3 +1562,13 @@ html[data-theme="dark"][data-wall^="live-"] body::before{opacity:.10}
 @media(max-width:640px){.wall-live-preview{height:92px}.wallgrid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.wall-live-preview::before,.wall-live-preview::after{animation:none}}
 html[data-motion="reduce"] .wall-live-preview::before,html[data-motion="reduce"] .wall-live-preview::after{animation:none}
+
+/* v17 主题分类标签页 */
+.wall-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.wall-tab{border:1.5px solid var(--outline);background:var(--surface2);color:var(--muted);border-radius:999px;padding:7px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
+.wall-tab:hover{color:var(--on);border-color:var(--primary)}
+.wall-tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.wall-hint{margin:10px 2px 0}
+.wall-panel .wallgrid{margin-top:14px}
+.gallery-tabs{margin:4px 0 18px}
+@media(max-width:640px){.wall-tab{padding:6px 14px;font-size:13.5px}}
