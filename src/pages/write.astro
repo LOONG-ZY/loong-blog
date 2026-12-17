@@ -21,11 +21,16 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       <div class="seg wd-seg" role="tablist" aria-label="写作模式">
         <button type="button" id="wdModePost" class="on" aria-pressed="true">写文章</button>
         <button type="button" id="wdModeNote" aria-pressed="false">写短札</button>
+        <button type="button" id="wdModeManage" aria-pressed="false">管理已发布</button>
       </div>
     </div>
 
     <div class="wd-grid">
       <div class="card wd-editor">
+        <div class="wd-editing" id="wdEditing" hidden>
+          <span id="wdEditingText"></span>
+          <button type="button" class="wd-clear" id="wdCancelEdit">取消编辑，回到我的草稿</button>
+        </div>
         <!-- 文章字段 -->
         <div id="wdPostFields">
           <label class="wd-field">
@@ -99,13 +104,26 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       </div>
     </div>
 
+    <!-- 管理已发布：用令牌从仓库拉列表，编辑/顶置/删除都直接提交 -->
+    <div class="card wd-manage" id="wdManage" hidden>
+      <div class="wd-manage-head">
+        <div>
+          <b>已经发出去的，都在这儿</b>
+          <span class="muted small">改标题、改正文、顶置、删除都行，保存后约一分钟站上就变。删之前会跟你确认两次。</span>
+        </div>
+        <button type="button" class="ghost" id="wdManageRefresh">重新拉取</button>
+      </div>
+      <p class="wd-manage-state" id="wdManageState" role="status" aria-live="polite"></p>
+      <div id="wdManageList"></div>
+    </div>
+
     <div class="card wd-actions">
-      <div class="wd-actions-text">
+      <div class="wd-actions-text" id="wdActionsText">
         <b>写完了？直接发。</b>
         <span>这个站是静态的、没有后台，浏览器没法凭空往仓库里写东西，所以要用你自己的 GitHub 令牌当钥匙。令牌只存在这台设备的浏览器里，只发给 api.github.com，不经过任何第三方。</span>
         <span class="muted small" id="wdFilename"></span>
       </div>
-      <div class="wd-actions-btns">
+      <div class="wd-actions-btns" id="wdActionsBtns">
         <button type="button" class="primary" id="wdPublish">直接发布</button>
         <button type="button" class="ghost" id="wdCopy">复制全文发给芙莉莲</button>
         <button type="button" class="ghost" id="wdDownload">下载 .md</button>
@@ -210,6 +228,27 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
     .wd-msg a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
     .wd-msg.err{color:#c0392b}
     button[disabled]{opacity:.55;pointer-events:none}
+    .wd-editing{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      margin-bottom:16px;padding:12px 15px;border:1px dashed var(--primary);border-radius:16px;
+      background:color-mix(in srgb,var(--primary) 8%,transparent);line-height:1.7;font-size:14.5px}
+    .wd-manage{margin-top:20px;margin-bottom:0}
+    .wd-manage-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+    .wd-manage-head>div{display:flex;flex-direction:column;gap:3px;line-height:1.7;min-width:0}
+    .wd-manage-state{color:var(--muted);margin:14px 0 4px;line-height:1.8}
+    .wd-manage-state:empty{display:none}
+    .wd-manage-group{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin:20px 0 4px}
+    .wd-row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      padding:13px 4px;border-bottom:1px solid var(--outline-soft)}
+    .wd-row:last-child{border-bottom:0}
+    .wd-row-main{min-width:0;flex:1 1 260px;line-height:1.65}
+    .wd-row-title{font-weight:700;overflow-wrap:anywhere}
+    .wd-row-meta{color:var(--faint);font-size:13px;display:flex;gap:8px;flex-wrap:wrap}
+    .wd-badge{color:var(--primary);font-weight:700}
+    .wd-row-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .wd-row-btns button{padding:8px 14px;border-radius:999px;border:1px solid var(--outline);
+      background:var(--surface);color:var(--text);cursor:pointer;font-size:13.5px}
+    .wd-row-btns button:hover{border-color:var(--primary);color:var(--primary)}
+    .wd-row-btns button.wd-danger:hover{border-color:#c0392b;color:#c0392b}
     @media(max-width:860px){
       .wd-grid{grid-template-columns:minmax(0,1fr)}
       .wd-body-post{min-height:300px}
@@ -236,6 +275,11 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       const els = {
         modePost: $('wdModePost') as unknown as HTMLButtonElement,
         modeNote: $('wdModeNote') as unknown as HTMLButtonElement,
+        modeManage: $('wdModeManage') as unknown as HTMLButtonElement,
+        grid: document.querySelector('.wd-grid') as HTMLElement,
+        manage: $('wdManage'), manageList: $('wdManageList'), manageState: $('wdManageState'),
+        editingBox: $('wdEditing'), editingText: $('wdEditingText'),
+        actionsText: $('wdActionsText'), actionsBtns: $('wdActionsBtns'),
         postFields: $('wdPostFields'), noteFields: $('wdNoteFields'),
         title: $('wdTitle'), category: $('wdCategory'), postTags: $('wdPostTags'),
         desc: $('wdDesc'), postBody: $('wdPostBody'), pinned: $('wdPinned'),
@@ -243,10 +287,14 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         draftStatus: $('wdDraftStatus'), count: $('wdCount'),
         preview: $('wdPreview'), filename: $('wdFilename'), msg: $('wdMsg'),
       };
-      type Mode = 'post' | 'note';
+      type Mode = 'post' | 'note' | 'manage';
+      type Kind = 'post' | 'note';
       let mode: Mode = 'post';
-      const KEY: Record<Mode, string> = { post: 'loong-write-post', note: 'loong-write-note' };
-      const savedAt: Record<Mode, number> = { post: 0, note: 0 };
+      // 正在改已发布的那一篇（与新文草稿完全分开，改的时候不往草稿里存）
+      let editing: any = null;
+      const KEY: Record<Kind, string> = { post: 'loong-write-post', note: 'loong-write-note' };
+      const savedAt: Record<Kind, number> = { post: 0, note: 0 };
+      const formKind = (): Kind => editing ? editing.kind : (mode === 'note' ? 'note' : 'post');
       let saveTimer = 0;
 
       const esc = (s: string) => s.replace(/[&<>"']/g, (c) =>
@@ -257,16 +305,16 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       const parseTags = (s: string) => [...new Set(s.split(/[,，、]/).map((t) => t.trim()).filter(Boolean))];
 
       // ---------- 草稿 ----------
-      function collect(m: Mode) {
+      function collect(m: Kind) {
         return m === 'post'
           ? { title: els.title.value, category: els.category.value, tags: els.postTags.value, desc: els.desc.value, body: els.postBody.value, pinned: els.pinned.checked }
           : { mood: els.mood.value, tags: els.noteTags.value, body: els.noteBody.value };
       }
-      function isEmpty(m: Mode) {
+      function isEmpty(m: Kind) {
         // pinned 是布尔：只开了顶置、还没写字，也算有草稿状态要存
         return Object.values(collect(m)).every((v) => typeof v === 'boolean' ? !v : !String(v).trim());
       }
-      function save(m: Mode) {
+      function save(m: Kind) {
         try {
           if (isEmpty(m)) { localStorage.removeItem(KEY[m]); savedAt[m] = 0; }
           else {
@@ -276,30 +324,41 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         } catch { /* 存不了就算了，不打断写作 */ }
         renderStatus();
       }
-      function restore() {
+      function applyDraft(kind: Kind) {
         try {
-          const p = JSON.parse(localStorage.getItem(KEY.post) || 'null');
-          if (p) {
-            els.title.value = p.title || ''; els.category.value = p.category || '';
-            els.postTags.value = p.tags || ''; els.desc.value = p.desc || '';
-            els.postBody.value = p.body || ''; els.pinned.checked = !!p.pinned; savedAt.post = p.savedAt || 0;
+          const d = JSON.parse(localStorage.getItem(KEY[kind]) || 'null');
+          if (kind === 'post') {
+            els.title.value = d?.title || ''; els.category.value = d?.category || '';
+            els.postTags.value = d?.tags || ''; els.desc.value = d?.desc || '';
+            els.postBody.value = d?.body || ''; els.pinned.checked = !!d?.pinned;
+            savedAt.post = d?.savedAt || 0;
+          } else {
+            els.mood.value = d?.mood || ''; els.noteTags.value = d?.tags || '';
+            els.noteBody.value = d?.body || ''; savedAt.note = d?.savedAt || 0;
           }
-          const n = JSON.parse(localStorage.getItem(KEY.note) || 'null');
-          if (n) {
-            els.mood.value = n.mood || ''; els.noteTags.value = n.tags || '';
-            els.noteBody.value = n.body || ''; savedAt.note = n.savedAt || 0;
-          }
-          if (localStorage.getItem('loong-write-mode') === 'note') mode = 'note';
         } catch { /* 草稿坏了就当没有 */ }
       }
+      function restore() {
+        applyDraft('post');
+        applyDraft('note');
+        try {
+          const m = localStorage.getItem('loong-write-mode');
+          if (m === 'note' || m === 'manage') mode = m;
+        } catch { /* ignore */ }
+      }
       function renderStatus() {
-        els.draftStatus.textContent = savedAt[mode]
-          ? `已存草稿 · ${clock(savedAt[mode])}`
-          : '还没写，写了会自动存草稿。';
-        const body = mode === 'post' ? els.postBody.value : els.noteBody.value;
+        const kind = formKind();
+        els.draftStatus.textContent = editing
+          ? '改的是已发布的这篇，不会动你没写完的新草稿。'
+          : savedAt[kind]
+            ? `已存草稿 · ${clock(savedAt[kind])}`
+            : '还没写，写了会自动存草稿。';
+        const body = kind === 'post' ? els.postBody.value : els.noteBody.value;
         const chars = body.replace(/\s/g, '').length;
         els.count.textContent = `${chars} 字`;
-        els.filename.textContent = `导出文件名：${makeFilename()}`;
+        els.filename.textContent = editing
+          ? `正在改：${editing.path}（日期和没让你改的字段都原样保留）`
+          : `导出文件名：${makeFilename()}`;
       }
 
       // ---------- Markdown 子集预览（先转义，再渲染，防注入） ----------
@@ -377,20 +436,22 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
 
       function renderPreview() {
         let head = '';
-        if (mode === 'post') {
+        const kind = formKind();
+        const dateStr = editing?.date || today();
+        if (kind === 'post') {
           const title = els.title.value.trim();
           const desc = els.desc.value.trim() || autoDesc(els.postBody.value);
           const tags = parseTags(els.postTags.value);
           if (title) head += `<div class="wd-pv-title">${esc(title)}</div>`;
-          const meta = [today(), els.category.value.trim() || '日常随笔', ...tags.map((t) => `#${t}`)];
+          const meta = [dateStr, els.category.value.trim() || '日常随笔', ...tags.map((t) => `#${t}`)];
           head += `<div class="wd-pv-meta">${els.pinned.checked ? '<span class="wd-pv-pin">📌 置顶</span>' : ''}${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
           if (desc) head += `<p class="wd-pv-lead">${esc(desc)}</p>`;
         } else {
           const tags = parseTags(els.noteTags.value);
-          const meta = [today(), els.mood.value.trim(), ...tags.map((t) => `#${t}`)].filter(Boolean);
+          const meta = [dateStr, els.mood.value.trim(), ...tags.map((t) => `#${t}`)].filter(Boolean);
           head += `<div class="wd-pv-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
         }
-        const body = mode === 'post' ? els.postBody.value : els.noteBody.value;
+        const body = kind === 'post' ? els.postBody.value : els.noteBody.value;
         const html = renderMd(body);
         els.preview.innerHTML = head + (html || '<div class="wd-pv-empty">还没写，预览先空着。<br>写点什么，这里就跟着变。</div>');
       }
@@ -400,14 +461,14 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         const d = new Date();
         const hhmm = `${pad(d.getHours())}${pad(d.getMinutes())}`;
         const hhmmss = `${hhmm}${pad(d.getSeconds())}`;
-        if (mode === 'note') return `${today()}-${hhmmss}.md`;
+        if (formKind() === 'note') return `${today()}-${hhmmss}.md`;
         const parts = els.title.value.toLowerCase().match(/[a-z0-9]+/g);
         const slug = parts ? parts.join('-').slice(0, 60).replace(/-+$/, '') : '';
         return slug ? `${today()}-${slug}-${hhmm}.md` : `${today()}-${hhmmss}.md`;
       }
       const yq = (s: string) => JSON.stringify(s);
       function buildMarkdown(): string | null {
-        if (mode === 'post') {
+        if (formKind() === 'post') {
           const title = els.title.value.trim();
           const body = els.postBody.value.trim();
           if (!title) { say('先起个标题吧，不然发出去没名字。'); els.title.focus(); return null; }
@@ -440,25 +501,35 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
 
       // ---------- 模式切换 ----------
       function setMode(m: Mode) {
+        if (editing && !cancelEdit(true)) return; // 正在改已发布的，先问清楚再走
         mode = m;
         try { localStorage.setItem('loong-write-mode', m); } catch { /* ignore */ }
         els.postFields.hidden = m !== 'post';
         els.noteFields.hidden = m !== 'note';
+        els.grid.hidden = m === 'manage';
+        els.manage.hidden = m !== 'manage';
+        // 管理模式下发布按钮没意义，只留令牌区；写新文时全显示
+        els.actionsText.hidden = m === 'manage';
+        els.actionsBtns.hidden = m === 'manage';
         els.modePost.classList.toggle('on', m === 'post');
         els.modeNote.classList.toggle('on', m === 'note');
+        els.modeManage.classList.toggle('on', m === 'manage');
         els.modePost.setAttribute('aria-pressed', String(m === 'post'));
         els.modeNote.setAttribute('aria-pressed', String(m === 'note'));
+        els.modeManage.setAttribute('aria-pressed', String(m === 'manage'));
         say('');
         renderStatus();
         renderPreview();
+        if (m === 'manage') loadManage(false);
       }
 
       // ---------- 事件 ----------
       const onInput = () => {
         renderPreview();
         renderStatus();
+        if (editing) return; // 改已发布的不进草稿，免得盖掉没写完的新文
         window.clearTimeout(saveTimer);
-        const m = mode;
+        const m = formKind();
         saveTimer = window.setTimeout(() => save(m), 300);
       };
       [els.title, els.category, els.postTags, els.desc, els.postBody,
@@ -466,8 +537,10 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       els.pinned.addEventListener('change', onInput);
       els.modePost.addEventListener('click', () => setMode('post'));
       els.modeNote.addEventListener('click', () => setMode('note'));
+      els.modeManage.addEventListener('click', () => setMode('manage'));
 
       $('wdClear').addEventListener('click', () => {
+        if (editing) { say('现在改的是已发布的，想放弃改动点上面「取消编辑」。'); return; }
         const name = mode === 'post' ? '文章' : '短札';
         if (!window.confirm(`把这份${name}草稿清空？清了就找不回来了。`)) return;
         if (mode === 'post') {
@@ -476,7 +549,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         } else {
           els.mood.value = ''; els.noteTags.value = ''; els.noteBody.value = '';
         }
-        save(mode);
+        save(formKind());
         renderPreview();
         say(`这份${name}草稿清掉了，重新写吧。`);
       });
@@ -519,7 +592,9 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       root.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
           e.preventDefault();
-          save(mode);
+          if (editing) { say('改已发布的要点下面「保存修改」，才会真的更新线上那篇。'); return; }
+          if (mode === 'manage') return;
+          save(formKind());
           say('草稿存好了。');
         }
       });
@@ -557,11 +632,15 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         tokenInput.value = '';
         renderToken();
         say('令牌存好了。写完点「直接发布」就行。');
+        if (mode === 'manage') loadManage(true);
       });
       $('wdTokenClear').addEventListener('click', () => {
         try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
         renderToken();
+        manageLoaded = false;
+        els.manageList.innerHTML = '';
         say('令牌清除了。这台设备上再发布要重新粘一把。');
+        if (mode === 'manage') loadManage(false);
       });
 
       function sayErr(text: string) {
@@ -606,6 +685,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       }
 
       publishBtn.addEventListener('click', async () => {
+        if (editing) { saveEdit(); return; }
         const md = buildMarkdown(); // 内部校验标题/正文非空
         if (!md) return;
         const tok = getToken();
@@ -663,6 +743,293 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           publishBtn.textContent = '直接发布';
         }
       });
+      // ---------- 管理已发布（文章+短札） ----------
+      // [manage-pure-start] 纯函数：解析/改写 frontmatter，保留没让改的字段和正文原样
+      function fmUnquote(v) {
+        v = String(v == null ? '' : v).trim();
+        if (v.length >= 2 && v[0] === '"' && v[v.length - 1] === '"') {
+          try { return JSON.parse(v); } catch { return v.slice(1, -1); }
+        }
+        if (v.length >= 2 && v[0] === "'" && v[v.length - 1] === "'") return v.slice(1, -1).replace(/''/g, "'");
+        return v;
+      }
+      function parseFmTags(v) {
+        v = String(v == null ? '' : v).trim();
+        if (!v) return [];
+        if (v[0] === '[') {
+          try { const a = JSON.parse(v); if (Array.isArray(a)) return a.map(String); } catch { /* 往下拆 */ }
+          return v.slice(1, -1).split(',').map((t) => fmUnquote(t)).filter(Boolean);
+        }
+        return v.split('\n').map((t) => fmUnquote(t.replace(/^\s*-\s*/, ''))).filter(Boolean);
+      }
+      function parseFrontmatter(raw) {
+        const m = String(raw).match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n[\s\S]*)?$/);
+        if (!m) return { hasFm: false, lines: [], fields: {}, body: String(raw), rest: '\n\n' + String(raw) };
+        const lines = [];
+        for (const line of m[1].split(/\r?\n/)) {
+          const kv = line.match(/^([A-Za-z_][\w-]*):[ \t]?(.*)$/);
+          if (kv) lines.push({ key: kv[1], raw: kv[2] });
+          else if (lines.length && line.trim()) lines[lines.length - 1].raw += '\n' + line;
+        }
+        const fields = {};
+        for (const l of lines) fields[l.key] = l.raw;
+        const rest = m[2] || '\n';
+        return { hasFm: true, lines, fields, body: rest.replace(/^\r?\n+/, ''), rest };
+      }
+      function applyFmUpdates(raw, updates) {
+        const parsed = parseFrontmatter(raw);
+        let lines = parsed.lines.map((l) => ({ key: l.key, raw: l.raw }));
+        for (const key of Object.keys(updates)) {
+          const val = updates[key];
+          const idx = lines.findIndex((l) => l.key === key);
+          if (val === null) lines = lines.filter((l) => l.key !== key);
+          else if (idx >= 0) lines[idx] = { key, raw: val };
+          else lines.push({ key, raw: val });
+        }
+        const fm = lines.map((l) => `${l.key}: ${l.raw}`).join('\n');
+        const rest = parsed.rest.startsWith('\n') ? parsed.rest : '\n' + parsed.rest;
+        return `---\n${fm}\n---${rest}`;
+      }
+      function withBody(raw, body) {
+        const parsed = parseFrontmatter(raw);
+        const fm = parsed.lines.map((l) => `${l.key}: ${l.raw}`).join('\n');
+        return `---\n${fm}\n---\n\n${String(body).trim()}\n`;
+      }
+      // [manage-pure-end]
+
+      let manageLoaded = false;
+      let manageBusy = '';
+      const manageItems: Record<Kind, any[]> = { post: [], note: [] };
+      const apiUrl = (path: string) =>
+        `https://api.github.com/repos/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+      function b64decodeUtf8(b64: string): string {
+        const bin = atob(b64.replace(/\s/g, ''));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+      function itemFromFile(kind: Kind, file: any, raw: string) {
+        const p = parseFrontmatter(raw);
+        const f = p.fields;
+        const firstLine = p.body.split('\n').map((l) => l.trim()).find(Boolean) || '（没正文）';
+        return {
+          kind, path: file.path, name: file.name, sha: file.sha, raw,
+          title: kind === 'post' ? (fmUnquote(f.title) || file.name) : firstLine.slice(0, 42),
+          date: fmUnquote(f.date) || '', category: fmUnquote(f.category),
+          mood: fmUnquote(f.mood), description: fmUnquote(f.description),
+          tags: parseFmTags(f.tags), pinned: fmUnquote(f.pinned) === 'true',
+          draft: fmUnquote(f.draft) === 'true', body: p.body.replace(/\s+$/, ''),
+          hasPinnedKey: 'pinned' in f,
+        };
+      }
+      async function loadManage(force: boolean) {
+        const tok = getToken();
+        if (!tok) {
+          els.manageState.textContent = '管理已发布的也要用那把钥匙。先在下面配好令牌（只配一次），配完这里就会列出你发过的文章和短札。';
+          els.manageList.innerHTML = '';
+          return;
+        }
+        if (manageLoaded && !force) { renderManage(); return; }
+        els.manageState.textContent = '正在从仓库拉你发过的东西…';
+        try {
+          for (const kind of ['post', 'note'] as Kind[]) {
+            const dir = kind === 'post' ? 'src/content/posts' : 'src/content/notes';
+            const res = await fetch(`${apiUrl(dir)}?ref=main`, { headers: ghHeaders(tok) });
+            if (!res.ok) { els.manageState.textContent = errText(res.status); return; }
+            const files = (await res.json()).filter((x: any) => x.type === 'file' && x.name.endsWith('.md'));
+            const items = await Promise.all(files.map(async (file: any) => {
+              const r = await fetch(`${apiUrl(file.path)}?ref=main`, { headers: ghHeaders(tok) });
+              if (!r.ok) throw new Error(String(r.status));
+              const data = await r.json();
+              return itemFromFile(kind, { ...file, sha: data.sha }, b64decodeUtf8(data.content || ''));
+            }));
+            items.sort((a, b) => Number(b.pinned) - Number(a.pinned) || String(b.date).localeCompare(String(a.date)));
+            manageItems[kind] = items;
+          }
+          manageLoaded = true;
+          renderManage();
+        } catch (e: any) {
+          const st = Number(e?.message);
+          els.manageState.textContent = st ? errText(st) : '网络没通，列表没拉下来。检查一下网络，点「重新拉取」。';
+        }
+      }
+      function renderManage() {
+        els.manageState.textContent = manageLoaded
+          ? `文章 ${manageItems.post.length} 篇 · 短札 ${manageItems.note.length} 条。改完约一分钟上线。`
+          : '';
+        const row = (it: any) => {
+          const busy = manageBusy === it.path;
+          const meta = [it.date, it.kind === 'post' ? it.category : it.mood,
+            it.pinned ? '📌 已顶置' : '', it.draft ? '草稿（站上看不到）' : ''].filter(Boolean);
+          return `<div class="wd-row">
+            <div class="wd-row-main">
+              <div class="wd-row-title">${esc(it.title)}</div>
+              <div class="wd-row-meta">${meta.map((m) => `<span class="${String(m).includes('📌') ? 'wd-badge' : ''}">${esc(String(m))}</span>`).join('')}</div>
+            </div>
+            <div class="wd-row-btns">
+              <button type="button" data-act="edit" data-kind="${it.kind}" data-path="${esc(it.path)}" ${busy ? 'disabled' : ''}>编辑</button>
+              ${it.kind === 'post' ? `<button type="button" data-act="pin" data-kind="${it.kind}" data-path="${esc(it.path)}" ${busy ? 'disabled' : ''}>${it.pinned ? '取消顶置' : '顶置'}</button>` : ''}
+              <button type="button" class="wd-danger" data-act="del" data-kind="${it.kind}" data-path="${esc(it.path)}" ${busy ? 'disabled' : ''}>删除</button>
+            </div>
+          </div>`;
+        };
+        els.manageList.innerHTML =
+          `<div class="wd-manage-group">文章</div>` +
+          (manageItems.post.length ? manageItems.post.map(row).join('') : '<p class="muted small">还没有文章。</p>') +
+          `<div class="wd-manage-group">短札</div>` +
+          (manageItems.note.length ? manageItems.note.map(row).join('') : '<p class="muted small">还没有短札。</p>');
+      }
+      async function putFile(it: any, content: string, message: string): Promise<boolean> {
+        const res = await fetch(apiUrl(it.path), {
+          method: 'PUT',
+          headers: { ...ghHeaders(getToken()), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, content: b64utf8(content), branch: 'main', sha: it.sha }),
+        });
+        if (!res.ok) { sayErr(errText(res.status)); return false; }
+        const data = await res.json();
+        it.sha = data?.content?.sha || it.sha;
+        it.raw = content;
+        Object.assign(it, itemFromFile(it.kind, it, content));
+        return true;
+      }
+      async function togglePin(it: any) {
+        manageBusy = it.path; renderManage();
+        try {
+          const next = !it.pinned;
+          const content = applyFmUpdates(it.raw, { pinned: next ? 'true' : 'false' });
+          if (await putFile(it, content, `${next ? 'Pin' : 'Unpin'}: ${it.title}`)) {
+            say(next ? `《${it.title}》顶置了，约一分钟后排到首页最前。` : `《${it.title}》取消顶置了，约一分钟后生效。`);
+          }
+        } catch { sayErr('网络没通，没改成。再点一次试试。'); }
+        manageBusy = ''; renderManage();
+      }
+      async function deleteItem(it: any) {
+        const label = it.kind === 'post' ? `《${it.title}》` : `这条短札「${it.title}」`;
+        if (!window.confirm(`删掉${label}？删完约一分钟，站上就看不到了。`)) return;
+        if (!window.confirm('再确认一次：真的删？（仓库历史里还能找回，但要找芙莉莲帮忙。）')) return;
+        manageBusy = it.path; renderManage();
+        try {
+          const res = await fetch(apiUrl(it.path), {
+            method: 'DELETE',
+            headers: { ...ghHeaders(getToken()), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: `Delete: ${it.title}`, branch: 'main', sha: it.sha }),
+          });
+          if (!res.ok) { sayErr(errText(res.status)); }
+          else {
+            manageItems[it.kind as Kind] = manageItems[it.kind as Kind].filter((x) => x.path !== it.path);
+            say(`${label}删掉了，约一分钟后站上消失。`);
+          }
+        } catch { sayErr('网络没通，没删成。再试一次。'); }
+        manageBusy = ''; renderManage();
+      }
+      function startEdit(it: any) {
+        editing = { kind: it.kind, path: it.path, date: it.date, item: it, snapshot: '' };
+        if (it.kind === 'post') {
+          els.title.value = it.title; els.category.value = it.category;
+          els.postTags.value = it.tags.join(', '); els.desc.value = it.description;
+          els.postBody.value = it.body; els.pinned.checked = it.pinned;
+        } else {
+          els.mood.value = it.mood; els.noteTags.value = it.tags.join(', ');
+          els.noteBody.value = it.body;
+        }
+        editing.snapshot = JSON.stringify(collect(it.kind));
+        els.postFields.hidden = it.kind !== 'post';
+        els.noteFields.hidden = it.kind !== 'note';
+        els.grid.hidden = false;
+        els.manage.hidden = true;
+        els.actionsText.hidden = false;
+        els.actionsBtns.hidden = false;
+        $('wdCopy').hidden = true;
+        $('wdDownload').hidden = true;
+        $('wdClear').hidden = true;
+        publishBtn.textContent = '保存修改';
+        els.editingText.textContent = it.kind === 'post'
+          ? `正在改已发布的《${it.title}》。保存后直接更新线上这篇，你没写完的新草稿不会被动。`
+          : '正在改已发布的这条短札。保存后直接更新线上这条，你没写完的新草稿不会被动。';
+        els.editingBox.hidden = false;
+        say('');
+        renderStatus();
+        renderPreview();
+        els.grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function exitEdit() {
+        const kind = editing?.kind as Kind;
+        editing = null;
+        if (kind) applyDraft(kind);
+        els.editingBox.hidden = true;
+        $('wdCopy').hidden = false;
+        $('wdDownload').hidden = false;
+        $('wdClear').hidden = false;
+        publishBtn.textContent = '直接发布';
+        if (mode === 'manage') {
+          els.grid.hidden = true;
+          els.manage.hidden = false;
+          els.actionsText.hidden = true;
+          els.actionsBtns.hidden = true;
+          renderManage();
+        } else {
+          els.postFields.hidden = mode !== 'post';
+          els.noteFields.hidden = mode !== 'note';
+        }
+        renderStatus();
+        renderPreview();
+      }
+      function cancelEdit(ask: boolean): boolean {
+        if (!editing) return true;
+        const dirty = JSON.stringify(collect(editing.kind)) !== editing.snapshot;
+        if (ask && dirty && !window.confirm('这篇的改动还没保存，放弃改动吗？线上的还是旧版。')) return false;
+        exitEdit();
+        return true;
+      }
+      async function saveEdit() {
+        const it = editing.item;
+        const kind = editing.kind as Kind;
+        let content = '';
+        if (kind === 'post') {
+          const title = els.title.value.trim();
+          const body = els.postBody.value.trim();
+          if (!title) { say('标题不能空着。'); els.title.focus(); return; }
+          if (!body) { say('正文不能空着，想删这篇回列表点删除。'); els.postBody.focus(); return; }
+          content = withBody(applyFmUpdates(it.raw, {
+            title: yq(title),
+            description: yq(els.desc.value.trim() || autoDesc(body)),
+            category: yq(els.category.value.trim() || '日常随笔'),
+            tags: `[${parseTags(els.postTags.value).map(yq).join(', ')}]`,
+            pinned: els.pinned.checked ? 'true' : (it.hasPinnedKey ? 'false' : null),
+          }), body);
+        } else {
+          const body = els.noteBody.value.trim();
+          if (!body) { say('短札不能空着，想删回列表点删除。'); els.noteBody.focus(); return; }
+          content = withBody(applyFmUpdates(it.raw, {
+            mood: els.mood.value.trim() ? yq(els.mood.value.trim()) : null,
+            tags: `[${parseTags(els.noteTags.value).map(yq).join(', ')}]`,
+          }), body);
+        }
+        publishBtn.disabled = true;
+        publishBtn.textContent = '保存中…';
+        try {
+          if (await putFile(it, content, `Update: ${kind === 'post' ? els.title.value.trim() : '一条短札'}`)) {
+            const slug = it.name.replace(/\.md$/, '');
+            const url = kind === 'post' ? `${SITE}/posts/${slug}/` : `${SITE}/notes/`;
+            exitEdit();
+            els.msg.classList.remove('err');
+            els.msg.innerHTML = `改好了，约一分钟后上线：<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+          }
+        } catch { sayErr('网络没通，没保存上。改动还在这页里，检查网络再点保存。'); }
+        publishBtn.disabled = false;
+        if (editing) publishBtn.textContent = '保存修改';
+      }
+      els.manageList.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest('button[data-act]') as HTMLButtonElement | null;
+        if (!btn || btn.disabled) return;
+        const it = manageItems[btn.dataset.kind as Kind]?.find((x) => x.path === btn.dataset.path);
+        if (!it) return;
+        if (btn.dataset.act === 'edit') startEdit(it);
+        else if (btn.dataset.act === 'pin') togglePin(it);
+        else if (btn.dataset.act === 'del') deleteItem(it);
+      });
+      $('wdManageRefresh').addEventListener('click', () => loadManage(true));
+      $('wdCancelEdit').addEventListener('click', () => { if (cancelEdit(true)) say('没改，线上的还是旧版。'); });
+
       renderToken();
 
       restore();
