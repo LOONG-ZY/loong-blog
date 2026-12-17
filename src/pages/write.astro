@@ -16,7 +16,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
     <div class="wd-head">
       <div class="wd-head-text">
         <h1>✎ 写一笔</h1>
-        <p>这是我自己的小写作台，草稿只存在这台设备的浏览器里，刷新也不会丢，更不会自己发出去。写完点「复制全文」，直接发给芙莉莲，她替你上线。</p>
+        <p>这是我自己的小写作台，草稿只存在这台设备的浏览器里，刷新也不会丢。写完点「直接发布」就自己上线了，不用再绕我一圈；想偷懒也可以复制全文发给芙莉莲。</p>
       </div>
       <div class="seg wd-seg" role="tablist" aria-label="写作模式">
         <button type="button" id="wdModePost" class="on" aria-pressed="true">写文章</button>
@@ -96,13 +96,35 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
 
     <div class="card wd-actions">
       <div class="wd-actions-text">
-        <b>写完了？</b>
-        <span>点「复制全文」，把内容发给芙莉莲，她替你上线。也可以先下载成 .md 文件存着。</span>
+        <b>写完了？直接发。</b>
+        <span>这个站是静态的、没有后台，浏览器没法凭空往仓库里写东西，所以要用你自己的 GitHub 令牌当钥匙。令牌只存在这台设备的浏览器里，只发给 api.github.com，不经过任何第三方。</span>
         <span class="muted small" id="wdFilename"></span>
       </div>
       <div class="wd-actions-btns">
-        <button type="button" class="primary" id="wdCopy">复制全文</button>
+        <button type="button" class="primary" id="wdPublish">直接发布</button>
+        <button type="button" class="ghost" id="wdCopy">复制全文发给芙莉莲</button>
         <button type="button" class="ghost" id="wdDownload">下载 .md</button>
+      </div>
+
+      <div class="wd-token" id="wdTokenBox">
+        <div id="wdTokenGuide">
+          <b>第一次发布，先配一把钥匙（只配一次）</b>
+          <ol>
+            <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 新建细粒度令牌</a>，名字随便起，比如「小站写作台」。</li>
+            <li>Repository access 选 <b>Only select repositories</b>，只勾 <b>LOONG-ZY/loong-blog</b> 这一个仓库。</li>
+            <li>Repository permissions 里把 <b>Contents</b> 设为 <b>Read and write</b>，其它都不用开。</li>
+            <li>点 Generate token，把生成的令牌粘到下面保存。过期时间按你习惯选，过期了再重新生成一把就行。</li>
+          </ol>
+          <div class="wd-token-row">
+            <input id="wdTokenInput" type="password" placeholder="粘贴令牌（github_pat_ 开头）" autocomplete="off" spellcheck="false" />
+            <button type="button" class="primary" id="wdTokenSave">保存令牌</button>
+          </div>
+          <p class="muted small">令牌只存这台设备的浏览器 localStorage，只在发布时发给 api.github.com。共用电脑的话，用完记得清除。</p>
+        </div>
+        <div id="wdTokenSaved" hidden>
+          <span>🔑 令牌已保存（<span id="wdTokenHint"></span>），点「直接发布」就行。</span>
+          <button type="button" class="wd-clear" id="wdTokenClear">清除令牌</button>
+        </div>
       </div>
       <p class="wd-msg" id="wdMsg" role="status" aria-live="polite"></p>
     </div>
@@ -161,6 +183,14 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
     .wd-actions-btns{display:flex;gap:12px;flex-wrap:wrap}
     .wd-msg{flex-basis:100%;margin:0;min-height:0;color:var(--primary);font-weight:600}
     .wd-msg:empty{display:none}
+    .wd-token{flex-basis:100%;border-top:1px solid var(--outline-soft);padding-top:16px;line-height:1.85}
+    .wd-token ol{margin:8px 0 12px;padding-left:1.4em;color:var(--muted)}
+    .wd-token a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+    .wd-token-row{display:flex;gap:12px;flex-wrap:wrap}
+    .wd-token-row input{flex:1 1 280px;min-width:0}
+    .wd-msg a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+    .wd-msg.err{color:#c0392b}
+    button[disabled]{opacity:.55;pointer-events:none}
     @media(max-width:860px){
       .wd-grid{grid-template-columns:minmax(0,1fr)}
       .wd-body-post{min-height:300px}
@@ -385,7 +415,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         lines.push(`tags: [${tags.map(yq).join(', ')}]`, '---', body, '');
         return lines.join('\n');
       }
-      function say(text: string) { els.msg.textContent = text; }
+      function say(text: string) { els.msg.classList.remove('err'); els.msg.textContent = text; }
 
       // ---------- 模式切换 ----------
       function setMode(m: Mode) {
@@ -478,6 +508,140 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         ta.setRangeText('  ', start, ta.selectionEnd, 'end');
         onInput();
       }));
+
+
+      // ---------- 直接发布（GitHub Contents API） ----------
+      const TOKEN_KEY = 'loong-gh-token';
+      const REPO = 'LOONG-ZY/loong-blog';
+      const SITE = 'https://loong-zy.github.io/loong-blog';
+      const publishBtn = $('wdPublish') as unknown as HTMLButtonElement;
+      const tokenInput = $('wdTokenInput');
+      const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
+
+      function renderToken() {
+        const tok = getToken();
+        $('wdTokenGuide').hidden = !!tok;
+        $('wdTokenSaved').hidden = !tok;
+        if (tok) $('wdTokenHint').textContent = `…${tok.slice(-4)}`;
+      }
+      $('wdTokenSave').addEventListener('click', () => {
+        const tok = tokenInput.value.trim();
+        if (!tok) { sayErr('先把令牌粘进来再保存。'); tokenInput.focus(); return; }
+        if (!/^(github_pat_|ghp_)/.test(tok)) {
+          sayErr('这串看着不像 GitHub 令牌（细粒度令牌是 github_pat_ 开头），检查一下是不是粘错了。');
+          return;
+        }
+        try { localStorage.setItem(TOKEN_KEY, tok); } catch { sayErr('这台设备存不了令牌，可能是浏览器禁用了本地存储。'); return; }
+        tokenInput.value = '';
+        renderToken();
+        say('令牌存好了。写完点「直接发布」就行。');
+      });
+      $('wdTokenClear').addEventListener('click', () => {
+        try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+        renderToken();
+        say('令牌清除了。这台设备上再发布要重新粘一把。');
+      });
+
+      function sayErr(text: string) {
+        els.msg.classList.add('err');
+        els.msg.textContent = text;
+      }
+
+      // slug：英文标题转拼音式 slug；纯中文标题用日期+时间，保证不撞名
+      function makeSlug(): string {
+        const d = new Date();
+        const hhmm = `${pad(d.getHours())}${pad(d.getMinutes())}`;
+        if (mode === 'note') return `${today()}-${hhmm}${pad(d.getSeconds())}`;
+        const parts = els.title.value.toLowerCase().match(/[a-z0-9]+/g);
+        const slug = parts ? parts.join('-').slice(0, 60).replace(/-+$/, '') : '';
+        return slug || `${today()}-${hhmm}`;
+      }
+      function publishPath(slug: string): string {
+        return mode === 'post' ? `src/content/posts/${slug}.md` : `src/content/notes/${slug}.md`;
+      }
+      function b64utf8(s: string): string {
+        const bytes = new TextEncoder().encode(s);
+        let bin = '';
+        const CHUNK = 0x8000;
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+        }
+        return btoa(bin);
+      }
+      function ghHeaders(tok: string) {
+        return {
+          Authorization: `Bearer ${tok}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+        };
+      }
+      function errText(status: number): string {
+        if (status === 401) return '令牌不对或已过期（401）。重新生成一把粘进来，或者先清除旧令牌。';
+        if (status === 403) return '权限不够（403）。确认令牌勾了 loong-blog 仓库、Contents 是 Read and write。';
+        if (status === 404) return '找不到仓库或文件（404）。多半是令牌没勾 loong-blog 这个仓库。';
+        if (status === 409 || status === 422) return '和仓库里的文件冲突了（' + status + '）。刷新页面再发一次，还不行就改个标题。';
+        return `GitHub 返回了 ${status}，没发出去。稍等一会儿再试。`;
+      }
+
+      publishBtn.addEventListener('click', async () => {
+        const md = buildMarkdown(); // 内部校验标题/正文非空
+        if (!md) return;
+        const tok = getToken();
+        if (!tok) {
+          sayErr('还没配令牌。按下面四步生成一把粘进来，就能直接发了。');
+          tokenInput.focus();
+          $('wdTokenBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const slug = makeSlug();
+        const path = publishPath(slug);
+        const api = `https://api.github.com/repos/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+        publishBtn.disabled = true;
+        publishBtn.textContent = '发布中…';
+        try {
+          // 先查同名文件
+          let sha = '';
+          const head = await fetch(`${api}?ref=main`, { headers: ghHeaders(tok) });
+          if (head.ok) {
+            const info = await head.json();
+            sha = info.sha || '';
+            const name = mode === 'post' ? `《${els.title.value.trim()}》` : '这条短札';
+            if (!window.confirm(`仓库里已经有 ${path} 了。覆盖它吗？\n\n点「确定」覆盖旧的，点「取消」回去改标题（${name}换个名字就不会撞）。`)) {
+              say('没发，旧的还在。改个标题再发就不会撞名了。');
+              return;
+            }
+          } else if (head.status !== 404) {
+            sayErr(errText(head.status));
+            return;
+          }
+          const label = mode === 'post' ? els.title.value.trim() : '一条短札';
+          const res = await fetch(api, {
+            method: 'PUT',
+            headers: { ...ghHeaders(tok), 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: sha ? `Update: ${label}` : `Publish: ${label}`,
+              content: b64utf8(md),
+              branch: 'main',
+              ...(sha ? { sha } : {}),
+            }),
+          });
+          if (!res.ok) { sayErr(errText(res.status)); return; }
+          const url = mode === 'post' ? `${SITE}/posts/${slug}/` : `${SITE}/notes/`;
+          els.msg.classList.remove('err');
+          els.msg.innerHTML = `已提交，约一分钟后上线。文章地址：<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a> · <a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener noreferrer">看部署进度</a>`;
+          // 发完清掉这份草稿，免得下次打开还是旧的
+          saveTimer && window.clearTimeout(saveTimer);
+          try { localStorage.removeItem(KEY[mode]); } catch { /* ignore */ }
+          savedAt[mode] = 0;
+          renderStatus();
+        } catch {
+          sayErr('网络没通，GitHub 没连上。检查一下网络再发，草稿还在，不会丢。');
+        } finally {
+          publishBtn.disabled = false;
+          publishBtn.textContent = '直接发布';
+        }
+      });
+      renderToken();
 
       restore();
       setMode(mode);
