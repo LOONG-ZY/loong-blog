@@ -49,6 +49,11 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
             <span>一句话简介 <em>可空，空着就拿正文第一句</em></span>
             <input id="wdDesc" type="text" placeholder="这篇大概在说什么" autocomplete="off" />
           </label>
+          <label class="wd-pin">
+            <input id="wdPinned" type="checkbox" />
+            <span class="wd-pin-track" aria-hidden="true"><span class="wd-pin-thumb"></span></span>
+            <span class="wd-pin-text"><b>📌 顶置这篇文章</b><em>开了就排在首页最前面的「置顶」区，不用管它是哪天发的。想让哪篇先被看到，就顶哪篇。</em></span>
+          </label>
           <label class="wd-field">
             <span>正文 <em>Markdown：## 小标题、**粗体**、- 列表、&gt; 引用</em></span>
             <textarea id="wdPostBody" class="wd-body wd-body-post" placeholder={'正文写这儿。\n\n先随便写，写顺了再改。'}></textarea>
@@ -149,6 +154,20 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
     .wd-body-note{min-height:220px}
     .wd input:focus-visible,.wd textarea:focus-visible,.wd button:focus-visible{
       outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+    .wd-pin{display:flex;gap:12px;align-items:flex-start;margin:2px 0 16px;padding:13px 15px;cursor:pointer;
+      border:1px dashed var(--outline);border-radius:16px;background:color-mix(in srgb,var(--primary) 5%,transparent)}
+    .wd-pin input{position:absolute;opacity:0;width:1px;height:1px}
+    .wd-pin-track{flex:none;width:46px;height:26px;margin-top:2px;border-radius:999px;background:var(--surface3);
+      border:1px solid var(--outline);transition:background .2s;position:relative}
+    .wd-pin-thumb{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+      background:var(--surface);box-shadow:0 1px 4px rgb(0 0 0/.25);transition:transform .2s}
+    .wd-pin input:checked + .wd-pin-track{background:var(--primary)}
+    .wd-pin input:checked + .wd-pin-track .wd-pin-thumb{transform:translateX(20px)}
+    .wd-pin input:focus-visible + .wd-pin-track{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+    .wd-pin-text{display:flex;flex-direction:column;gap:2px;line-height:1.6}
+    .wd-pin-text b{font-size:14.5px}
+    .wd-pin-text em{font-style:normal;font-size:13px;color:var(--muted)}
+    .wd-preview .wd-pv-pin{color:var(--primary);font-weight:700}
     .wd-statusrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:2px}
     .wd-status-right{display:inline-flex;gap:14px;align-items:center}
     .wd-clear{border:0;background:none;padding:6px 2px;cursor:pointer;color:var(--faint);font-size:13px;text-decoration:underline;text-underline-offset:3px}
@@ -219,7 +238,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         modeNote: $('wdModeNote') as unknown as HTMLButtonElement,
         postFields: $('wdPostFields'), noteFields: $('wdNoteFields'),
         title: $('wdTitle'), category: $('wdCategory'), postTags: $('wdPostTags'),
-        desc: $('wdDesc'), postBody: $('wdPostBody'),
+        desc: $('wdDesc'), postBody: $('wdPostBody'), pinned: $('wdPinned'),
         mood: $('wdMood'), noteTags: $('wdNoteTags'), noteBody: $('wdNoteBody'),
         draftStatus: $('wdDraftStatus'), count: $('wdCount'),
         preview: $('wdPreview'), filename: $('wdFilename'), msg: $('wdMsg'),
@@ -240,11 +259,12 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       // ---------- 草稿 ----------
       function collect(m: Mode) {
         return m === 'post'
-          ? { title: els.title.value, category: els.category.value, tags: els.postTags.value, desc: els.desc.value, body: els.postBody.value }
+          ? { title: els.title.value, category: els.category.value, tags: els.postTags.value, desc: els.desc.value, body: els.postBody.value, pinned: els.pinned.checked }
           : { mood: els.mood.value, tags: els.noteTags.value, body: els.noteBody.value };
       }
       function isEmpty(m: Mode) {
-        return Object.values(collect(m)).every((v) => !String(v).trim());
+        // pinned 是布尔：只开了顶置、还没写字，也算有草稿状态要存
+        return Object.values(collect(m)).every((v) => typeof v === 'boolean' ? !v : !String(v).trim());
       }
       function save(m: Mode) {
         try {
@@ -262,7 +282,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           if (p) {
             els.title.value = p.title || ''; els.category.value = p.category || '';
             els.postTags.value = p.tags || ''; els.desc.value = p.desc || '';
-            els.postBody.value = p.body || ''; savedAt.post = p.savedAt || 0;
+            els.postBody.value = p.body || ''; els.pinned.checked = !!p.pinned; savedAt.post = p.savedAt || 0;
           }
           const n = JSON.parse(localStorage.getItem(KEY.note) || 'null');
           if (n) {
@@ -363,7 +383,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           const tags = parseTags(els.postTags.value);
           if (title) head += `<div class="wd-pv-title">${esc(title)}</div>`;
           const meta = [today(), els.category.value.trim() || '日常随笔', ...tags.map((t) => `#${t}`)];
-          head += `<div class="wd-pv-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
+          head += `<div class="wd-pv-meta">${els.pinned.checked ? '<span class="wd-pv-pin">📌 置顶</span>' : ''}${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
           if (desc) head += `<p class="wd-pv-lead">${esc(desc)}</p>`;
         } else {
           const tags = parseTags(els.noteTags.value);
@@ -401,6 +421,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
             `date: ${today()}`,
             `category: ${yq(els.category.value.trim() || '日常随笔')}`,
             `tags: [${tags.map(yq).join(', ')}]`,
+            ...(els.pinned.checked ? ['pinned: true'] : []),
             '---',
             '',
             body,
@@ -442,6 +463,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       };
       [els.title, els.category, els.postTags, els.desc, els.postBody,
        els.mood, els.noteTags, els.noteBody].forEach((el) => el.addEventListener('input', onInput));
+      els.pinned.addEventListener('change', onInput);
       els.modePost.addEventListener('click', () => setMode('post'));
       els.modeNote.addEventListener('click', () => setMode('note'));
 
@@ -450,7 +472,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         if (!window.confirm(`把这份${name}草稿清空？清了就找不回来了。`)) return;
         if (mode === 'post') {
           els.title.value = ''; els.category.value = ''; els.postTags.value = '';
-          els.desc.value = ''; els.postBody.value = '';
+          els.desc.value = ''; els.postBody.value = ''; els.pinned.checked = false;
         } else {
           els.mood.value = ''; els.noteTags.value = ''; els.noteBody.value = '';
         }
