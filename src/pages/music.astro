@@ -314,10 +314,14 @@ render();
 function addLocalFiles(files: File[]) {
 const audio = files.filter((f) => f.type.startsWith('audio/') || /\.(mp3|m4a|flac|wav|ogg|aac)$/i.test(f.name));
 if (!audio.length) { $('musicStatus').textContent = '这些文件里没有能播放的音频，换 mp3 / m4a / flac 试试。'; return;}
-tracks = audio.map((f) => ({
-title: f.name.replace(/\.[^.]+$/, ''), artist: '本地文件',
+tracks = audio.map((f) => {
+const base = f.name.replace(/\.[^.]+$/, '').replace(/^\d{1,3}[.、\-\s]+/, '').trim();
+const m = base.match(/^(.+?)\s*[-–—]\s*(.+)$/);
+return {
+title: m ? m[2].trim() : base, artist: m ? m[1].trim() : '本地文件',
 src: URL.createObjectURL(f), badge: '本地全曲', source: 'local',
-}));
+};
+});
 $('musicStatus').textContent = `已载入 ${tracks.length} 个本地文件，点任意一首开始。`;
 render();
 }
@@ -347,11 +351,21 @@ let lyricLines: { t: number; text: string}[] = [];
 let lyricSeq = 0;
 let lastLyricIdx = -2;
 
-const cleanTitle = (s: string) => String(s || '')
-.replace(/\s*[\(\[（]*(feat\.?|ft\.?|live|remix|remaster|version|版|伴奏|instrumental|explicit|clean)[^)\]）】]*[\)\]）】]/gi, '')
-.replace(/\s*-\s*(single|ep|remaster(ed)?( \d{4})?|live.*|radio edit)$/i, '')
+const cleanTitle = (s: string, artist = '') => {
+let t = String(s || '').replace(/_/g, ' ')
+.replace(/[【\[][^】\]]*[】\]]/g, ' ')
+.replace(/\s*[\(\[（]*(feat\.?|ft\.?|live|remix|remaster|version|official|video|audio|mv|lyrics?|hd|版|伴奏|instrumental|explicit|clean)[^)\]）】]*[\)\]）】]/gi, ' ')
+.replace(/\s*-\s*(single|ep|remaster(ed)?( \d{4})?|live.*|radio edit|official.*)$/i, '')
 .replace(/\s+/g, ' ').trim();
+// 标题里带「歌手 - 歌名」前缀时去掉歌手部分
+const a = cleanArtist(artist);
+if (a && t.toLowerCase().startsWith(a.toLowerCase())) {
+t = t.slice(a.length).replace(/^\s*[-–—:：]\s*/, '').trim() || t;
+}
+return t;
+};
 const cleanArtist = (s: string) => String(s || '')
+.replace(/^(g\.e\.m\.?|gem)\s*/i, '')
 .split(/\s*(?:&|,|、|feat\.?|ft\.?|with)\s*/i)[0].trim();
 
 function parseLrc(lrc: string) {
@@ -366,7 +380,7 @@ return out.sort((a, b) => a.t - b.t);
 }
 
 function scoreLyric(d: any, title: string, artist: string, duration?: number) {
-const norm = (s: string) => cleanTitle(s).toLowerCase().replace(/[\s\-·・'’]/g, '');
+const norm = (s: string) => cleanTitle(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 let score = 0;
 if (norm(d.trackName || '') === norm(title)) score += 50;
 else if (norm(d.trackName || '').includes(norm(title)) || norm(title).includes(norm(d.trackName || ''))) score += 25;
@@ -376,14 +390,22 @@ if (duration && d.duration) score -= Math.min(20, Math.abs(d.duration - duration
 return score;
 }
 
-async function fetchLyrics(title: string, artist: string, duration?: number) {
+async function fetchLyrics(title: string, artist: string, duration?: number, opts: { live?: boolean; source?: string } = {}) {
 const box = $('lyricsBox');
 const hint = $('lyricsHint');
 if (!box) return;
 const seq = ++lyricSeq;
-const t = cleanTitle(title);
+const t = cleanTitle(title, artist);
 const a = cleanArtist(artist);
 if (!t) return;
+const qInput = document.getElementById('lyricsQuery') as HTMLInputElement | null;
+if (qInput && document.activeElement !== qInput) qInput.value = a && a !== '本地文件' ? `${t} ${a}` : t;
+if (opts.live || opts.source === 'radio') {
+lyricLines = []; lastLyricIdx = -2;
+hint.textContent = `正在听电台《${title}》。电台不告诉我们现在放的是哪首歌，所以没法自动配歌词。`;
+box.innerHTML = '<div class="empty"><span class="big">📻</span>电台没有歌名信息，歌词配不上。切到主流试听或开放全曲，歌词会自动出来；也可以在上面手动搜。</div>';
+return;
+}
 const cacheKey = `loong-lyrics:${t}|${a}`.toLowerCase();
 let cached: any = null;
 try { cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');} catch {}
@@ -396,6 +418,8 @@ hint.textContent = `《${d.trackName || t}》· ${d.artistName || a}，歌词会
 box.innerHTML = lyricLines.map((l, i) =>
 `<p class="lyric-line" data-i="${i}" data-t="${l.t}">${esc(l.text)}</p>`).join('');
 box.scrollTop = 0;
+const ct = player()?.getState?.().currentTime;
+if (ct) highlightLyric(ct);
 } else if (d?.plainLyrics) {
 lyricLines = [];
 hint.textContent = `《${d.trackName || t}》只有纯文本歌词，没有同步时间轴。`;
@@ -408,12 +432,12 @@ hint.textContent = '这首是纯音乐，没有歌词。';
 box.innerHTML = '<div class="empty"><span class="big">🎻</span>纯音乐，安心听旋律就好。</div>';
 } else {
 lyricLines = [];
-hint.textContent = '没找到歌词。电台和开放曲目经常没有，主流歌一般有。';
+hint.textContent = `《${t}》没查到歌词。开放曲目经常没有，主流歌一般有，可以改一下上面的关键词再搜。`;
 box.innerHTML = '<div class="empty"><span class="big">🍃</span>这首暂时没有歌词。可以手动搜「歌名 + 歌手」再试一次。</div>';
 }
 };
 if (cached) { show(cached); return;}
-box.innerHTML = '<div class="skeleton" style="height:120px"></div>';
+box.innerHTML = '<div class="skeleton" style="height:22px;margin:8px 24px"></div><div class="skeleton" style="height:22px;margin:14px 48px"></div><div class="skeleton" style="height:22px;margin:14px 32px"></div>';
 hint.textContent = `正在为《${t}》找歌词…`;
 try {
 let best: any = null;
@@ -428,7 +452,8 @@ if (!best?.syncedLyrics &&!best?.plainLyrics) {
 const queries = [
 new URLSearchParams({ track_name: t, artist_name: a}),
 new URLSearchParams({ q: `${t} ${a}`.trim()}),
-new URLSearchParams({ q: t}),
+new URLSearchParams({ track_name: t }),
+new URLSearchParams({ q: t }),
 ];
 for (const qs of queries) {
 try {
@@ -471,9 +496,20 @@ const el = box.querySelector(`.lyric-line[data-i="${idx}"]`) as HTMLElement | nu
 if (el) box.scrollTo({ top: el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2, behavior: 'smooth'});
 }
 
+/* 播放即自动查歌词：切歌/切页回来/状态变化都补查，同一首不重复查 */
+function autoLyrics(track: any) {
+const box = document.getElementById('lyricsBox') as HTMLElement | null;
+if (!box || !track?.title) return;
+const key = `${track.src || ''}|${track.title}|${track.artist || ''}`;
+if (box.dataset.lyricKey === key) return;
+box.dataset.lyricKey = key;
+fetchLyrics(track.title, track.artist || '', track.duration, { live: !!track.live, source: track.source });
+}
+
 /* ---------- 初始化（支持 Astro 客户端路由反复进入） ---------- */
 function initMusic() {
-if (!$('musicSearch') || ($('musicSearch') as HTMLElement).dataset.bound) { syncHero(); return;}
+if (!$('musicSearch')) return;
+if (($('musicSearch') as HTMLElement).dataset.bound) { syncHero(); autoLyrics(player()?.getState?.().track); return;}
 ($('musicSearch') as HTMLElement).dataset.bound = '1';
 document.querySelectorAll('[data-source]').forEach((b) => b.addEventListener('click', () =>
 setSource((b as HTMLElement).dataset.source!)));
@@ -499,6 +535,8 @@ else if (tracks.length) p?.setList(tracks, 0);
 $('heroPrev').addEventListener('click', () => player()?.prev());
 $('heroNext').addEventListener('click', () => player()?.next());
 const goLyrics = () => {
+const box = document.getElementById('lyricsBox') as HTMLElement | null;
+if (box) box.dataset.lyricKey = 'manual';
 const q = ($('lyricsQuery') as HTMLInputElement).value.trim();
 if (!q) return;
 const parts = q.split(/\s+/);
@@ -512,18 +550,16 @@ if (line) player()?.seekTo?.(Number(line.dataset.t));
 });
 setSource('radio');
 syncHero();
-const st = player()?.getState?.();
-if (st?.track) fetchLyrics(st.track.title, st.track.artist, st.track.duration);
+autoLyrics(player()?.getState?.().track);
 }
 
 if (!(window as any).__loongMusicBound) {
 (window as any).__loongMusicBound = true;
 document.addEventListener('loong:track', (e: any) => {
 syncHero(); render();
-const t = e.detail || {};
-if (document.getElementById('lyricsBox')) fetchLyrics(t.title || '', t.artist || '', t.duration);
+autoLyrics(e.detail || {});
 });
-document.addEventListener('loong:state', () => { syncHero();});
+document.addEventListener('loong:state', (e: any) => { syncHero(); autoLyrics(e.detail?.track); });
 document.addEventListener('loong:time', (e: any) => highlightLyric(e.detail?.currentTime?? 0));
 document.addEventListener('loong:player-error', (e: any) => {
 const status = document.getElementById('musicStatus');
@@ -531,5 +567,6 @@ if (status) status.textContent = e.detail?.message || '这一首连不上，已�
 });
 }
 document.addEventListener('astro:page-load', initMusic);
+initMusic();
 </script>
 </BaseLayout>
