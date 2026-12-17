@@ -47,7 +47,7 @@ export const WALLS = [
   { id: 'sea-silhouette', cat: 'portrait', kind: 'photo', name: '海边背影', sub: '人物 · 剪影', pos: '56% 46%', dim: .26, line: '站在海边看太阳落下去，不说话。', credit: 'Thomas Ronveaux', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/12766905/' },
   { id: 'live-aurora', cat: 'live', kind: 'live', name: '极光流动', sub: '动态 · 极光', pos: '50% 38%', dim: .16, line: '极光在头顶慢慢飘，盯着看会走神。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-stars', cat: 'live', kind: 'live', name: '星河漫游', sub: '动态 · 星空', pos: '50% 42%', dim: .16, line: '星星一闪一闪，偶尔还有流星。', credit: '', license: '', sourceName: '', source: '' },
-  { id: 'live-rain', cat: 'live', name: '雨幕夜话', sub: '动态 · 雨夜', pos: '50% 46%', dim: .16, line: '下雨的夜晚，适合开电台写东西。', credit: '', license: '', sourceName: '', source: '' },
+  { id: 'live-rain', cat: 'live', kind: 'live', name: '雨幕夜话', sub: '动态 · 雨夜', pos: '50% 46%', dim: .16, line: '下雨的夜晚，适合开电台写东西。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-waves', cat: 'live', kind: 'live', name: '海浪呼吸', sub: '动态 · 海浪', pos: '50% 46%', dim: .16, line: '海浪一层一层推过来，节奏很慢。', credit: '', license: '', sourceName: '', source: '' },
 ] as const;
 export const PHOTO_WALLS = WALLS.filter((w) => w.kind === 'photo');
