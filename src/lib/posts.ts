@@ -5,15 +5,15 @@ export const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 export const url = (p: string) => `${BASE}${p.startsWith('/') ? p : `/${p}`}`;
 
 const COVERS: Record<string, string> = {
-  '日常随笔': 'cloudsea',
-  'AI 探索': 'milkyway',
-  '音乐': 'sea-dusk',
-  '工具箱': 'milkyway',
-  '建站笔记': 'sakura-sky',
+  '日常随笔': 'pink-clouds',
+  'AI 探索': 'galaxy-dream',
+  '音乐': 'anime-glow-sea',
+  '工具箱': 'galaxy-dream',
+  '建站笔记': 'anime-sky-girl',
 };
 
 export function coverOf(post: Post): string {
-  return post.data.cover || COVERS[post.data.category] || 'cloudsea';
+  return post.data.cover || COVERS[post.data.category] || 'pink-clouds';
 }
 export function coverUrl(post: Post): string {
   const c = coverOf(post);
