@@ -1,0 +1,359 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROFILE, PHOTO_WALLS } from '../data/site';
+import { url } from '../lib/posts';
+// 编辑个人资料：本地保存立即生效（只这台设备）；用 GitHub 令牌发布到仓库后全站生效。
+---
+<BaseLayout
+  title="编辑资料 · LOONG 的小站"
+  description="改头像、网名、简介，本地保存或直接发布全站。"
+  explore={false}
+  reading={true}
+  noindex={true}
+>
+  <section class="pf" id="profileDesk">
+    <div class="pf-head">
+      <h1>☺ 编辑资料</h1>
+      <p>头像、网名、简介都在这儿改。左边改，右边马上能看到个人卡长什么样。<b>存到本机</b>是立刻生效、只有这台设备看得到；<b>发布到全站</b>要用你的 GitHub 令牌提交一次，约一分钟后所有访客看到的都是新资料。</p>
+      <p class="muted small"><a href={url('/write/')}>✎ 去写作台写一笔 →</a></p>
+    </div>
+
+    <div class="pf-grid">
+      <div class="card pf-editor">
+        <div class="pf-avatar-row">
+          <img id="pfAvatarPreview" class="pf-avatar" width="96" height="96" alt="头像预览" />
+          <div class="pf-avatar-ctl">
+            <b>头像</b>
+            <div class="pf-btns">
+              <label class="ghost pf-upload">上传图片<input id="pfAvatarFile" type="file" accept="image/*" hidden /></label>
+              <button type="button" class="ghost" id="pfAvatarThemeBtn">选站内主题图</button>
+            </div>
+            <input id="pfAvatarUrl" type="url" placeholder="或者粘贴图片链接 https://…" autocomplete="off" spellcheck="false" />
+            <span class="muted small">上传的图片会自动压成 256×256 小图，不占地方。</span>
+          </div>
+        </div>
+        <div id="pfThemePicker" class="pf-themes" hidden>
+          {PHOTO_WALLS.map((w) => (
+            <button type="button" class="pf-theme" data-avatar-theme={`/wallpapers/thumb/${w.id}.webp`} title={w.name}>
+              <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="160" height="90" alt={w.name} loading="lazy" />
+              <span>{w.name}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="pf-two">
+          <label class="pf-field"><span>网名</span><input id="pfName" type="text" maxlength="24" placeholder="比如 LOONG" autocomplete="off" /></label>
+          <label class="pf-field"><span>所在地 <em>可空</em></span><input id="pfLocation" type="text" maxlength="30" placeholder="比如 中国 · 杭州" autocomplete="off" /></label>
+        </div>
+        <label class="pf-field"><span>简介</span><textarea id="pfBio" rows="2" maxlength="120" placeholder="一两句介绍自己"></textarea></label>
+        <label class="pf-field"><span>签名 / 一句话</span><input id="pfMotto" type="text" maxlength="40" placeholder="比如 慢慢收集，认真生活" autocomplete="off" /></label>
+        <div class="pf-two">
+          <label class="pf-field"><span>GitHub 链接</span><input id="pfGithub" type="url" placeholder="https://github.com/你" autocomplete="off" spellcheck="false" /></label>
+          <label class="pf-field"><span>邮箱 <em>可空</em></span><input id="pfEmail" type="email" placeholder="you@example.com" autocomplete="off" spellcheck="false" /></label>
+        </div>
+        <label class="pf-field"><span>个人主页链接 <em>可空</em></span><input id="pfWebsite" type="url" placeholder="https://…" autocomplete="off" spellcheck="false" /></label>
+
+        <div class="pf-btns pf-main-btns">
+          <button type="button" class="primary" id="pfSaveLocal">存到本机（立即生效）</button>
+          <button type="button" class="ghost" id="pfPublish">发布到全站</button>
+          <button type="button" class="pf-clear" id="pfResetLocal">清除本机资料</button>
+        </div>
+        <div class="pf-token" id="pfTokenBox">
+          <div id="pfTokenGuide">
+            <b>发布全站要一把钥匙（和写作台共用，只配一次）</b>
+            <p class="muted">打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 新建细粒度令牌</a>：Repository access 只勾 <b>LOONG-ZY/loong-blog</b>，Repository permissions 里 <b>Contents</b> 设 <b>Read and write</b>，生成后粘到下面。令牌只存这台设备的浏览器，只发给 api.github.com。</p>
+            <div class="pf-token-row">
+              <input id="pfTokenInput" type="password" placeholder="粘贴令牌（github_pat_ 开头）" autocomplete="off" spellcheck="false" />
+              <button type="button" class="primary" id="pfTokenSave">保存令牌</button>
+            </div>
+          </div>
+          <div id="pfTokenSaved" hidden>
+            <span>🔑 令牌已保存（<span id="pfTokenHint"></span>），点「发布到全站」就行。</span>
+            <button type="button" class="pf-clear" id="pfTokenClear">清除令牌</button>
+          </div>
+        </div>
+        <p class="pf-msg" id="pfMsg" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="card pf-preview-card">
+        <div class="pf-preview-head"><span>预览</span><span class="muted small">侧栏个人卡大概长这样</span></div>
+        <div class="pf-card">
+          <div class="pf-card-banner"></div>
+          <img id="pfCardAvatar" class="pf-card-avatar" width="160" height="160" alt="" />
+          <div class="pf-card-name" id="pfCardName"></div>
+          <p class="pf-card-bio"><span id="pfCardBio"></span><br /><span class="small" id="pfCardLocWrap" hidden>📍 <span id="pfCardLoc"></span></span></p>
+          <p class="pf-card-motto" id="pfCardMotto"></p>
+          <div class="pf-card-links" id="pfCardLinks"></div>
+        </div>
+        <p class="muted small">关于页、页脚的网名和签名也会跟着变。发布全站后，换台设备打开也是新资料。</p>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    .pf{padding:8px 0 28px}
+    .pf-head{margin:14px 2px 18px}
+    .pf-head h1{font-family:var(--font-serif);font-size:clamp(28px,4vw,38px);margin:0;line-height:1.25}
+    .pf-head p{color:var(--muted);margin:8px 0 0;max-width:720px;line-height:1.8}
+    .pf-head a{color:var(--primary)}
+    .pf-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:20px;align-items:start}
+    .pf-editor,.pf-preview-card{margin-bottom:0;min-width:0}
+    .pf-field{display:block;margin-bottom:14px}
+    .pf-field>span{display:block;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:7px}
+    .pf-field>span em{font-style:normal;font-weight:500;color:var(--faint)}
+    .pf-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+    .pf-avatar-row{display:flex;gap:18px;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap}
+    .pf-avatar{width:96px;height:96px;border-radius:28px;object-fit:cover;flex:none;box-shadow:var(--shadow-sm)}
+    .pf-avatar-ctl{flex:1 1 260px;min-width:0;display:grid;gap:10px}
+    .pf-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pf-upload{cursor:pointer;display:inline-flex;align-items:center}
+    .pf-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:0 0 16px}
+    .pf-theme{border:1px solid var(--outline-soft);background:var(--surface2);border-radius:14px;padding:6px;cursor:pointer;text-align:left;color:var(--on)}
+    .pf-theme img{width:100%;height:58px;object-fit:cover;border-radius:9px;display:block}
+    .pf-theme span{font-size:12px;color:var(--muted)}
+    .pf-theme:hover{border-color:var(--primary)}
+    .pf-main-btns{margin-top:4px}
+    .pf-clear{border:0;background:none;padding:6px 2px;cursor:pointer;color:var(--faint);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+    .pf-clear:hover{color:var(--primary)}
+    .pf-token{border-top:1px solid var(--outline-soft);margin-top:16px;padding-top:14px;line-height:1.85}
+    .pf-token a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+    .pf-token-row{display:flex;gap:12px;flex-wrap:wrap}
+    .pf-token-row input{flex:1 1 260px;min-width:0}
+    .pf-msg{margin:12px 0 0;color:var(--primary);font-weight:600;line-height:1.8}
+    .pf-msg:empty{display:none}
+    .pf-msg.err{color:#c0392b}
+    .pf-msg a{color:var(--primary)}
+    .pf-preview-head{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--outline-soft)}
+    .pf-preview-head>span:first-child{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+    .pf-card{border:1px solid var(--outline-soft);border-radius:24px;overflow:hidden;background:var(--surface2);text-align:center;padding-bottom:20px}
+    .pf-card-banner{height:92px;background:var(--wall) center/var(--wall-pos,50% 45%) cover}
+    .pf-card-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;margin:-46px auto 0;display:block;border:4px solid var(--surface2);position:relative;background:var(--surface3)}
+    .pf-card-name{font-family:var(--font-serif);font-size:24px;font-weight:900;margin-top:8px}
+    .pf-card-bio{color:var(--muted);line-height:1.8;margin:6px 22px 0}
+    .pf-card-motto{color:var(--primary);font-weight:700;margin:10px 22px 0}
+    .pf-card-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+    .pf-card-links span{border:1px solid var(--outline-soft);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--muted)}
+    .pf input:focus-visible,.pf textarea:focus-visible,.pf button:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+    @media(max-width:860px){.pf-grid{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:520px){.pf-two{grid-template-columns:minmax(0,1fr)}.pf-main-btns button{flex:1;justify-content:center}}
+  </style>
+
+  <script define:vars={{ defaults: PROFILE, base: import.meta.env.BASE_URL.replace(/\/$/, '') }}>
+    function initProfileDesk() {
+      const root = document.getElementById('profileDesk');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = '1';
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        name: $('pfName'), bio: $('pfBio'), motto: $('pfMotto'), location: $('pfLocation'),
+        github: $('pfGithub'), email: $('pfEmail'), website: $('pfWebsite'),
+        avatarUrl: $('pfAvatarUrl'), avatarFile: $('pfAvatarFile'),
+        avatarPreview: $('pfAvatarPreview'), msg: $('pfMsg'),
+      };
+      let avatar = defaults.avatar; // 站内路径 / 外链 / dataURL（上传压缩后）
+      let avatarUploaded = false;
+
+      const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const resolveAvatar = (a) => (a && a.startsWith('/') ? base + a : a);
+      function say(text) { els.msg.classList.remove('err'); els.msg.textContent = text; }
+      function sayErr(text) { els.msg.classList.add('err'); els.msg.textContent = text; }
+
+      function collect() {
+        return {
+          name: els.name.value.trim() || defaults.name,
+          bio: els.bio.value.trim(),
+          motto: els.motto.value.trim(),
+          location: els.location.value.trim(),
+          avatar,
+          links: {
+            github: els.github.value.trim(),
+            email: els.email.value.trim(),
+            website: els.website.value.trim(),
+          },
+        };
+      }
+      function renderPreview() {
+        const p = collect();
+        els.avatarPreview.src = resolveAvatar(p.avatar);
+        $('pfCardAvatar').src = resolveAvatar(p.avatar);
+        $('pfCardName').textContent = p.name;
+        $('pfCardBio').textContent = p.bio;
+        $('pfCardMotto').textContent = p.motto ? `「${p.motto}」` : '';
+        $('pfCardLocWrap').hidden = !p.location;
+        $('pfCardLoc').textContent = p.location;
+        const links = [];
+        if (p.links.github) links.push('GitHub');
+        if (p.links.email) links.push('邮箱');
+        if (p.links.website) links.push('主页');
+        links.push('RSS 订阅', '关于我');
+        $('pfCardLinks').innerHTML = links.map((l) => `<span>${esc(l)}</span>`).join('');
+      }
+      function fill(p) {
+        els.name.value = p.name || ''; els.bio.value = p.bio || '';
+        els.motto.value = p.motto || ''; els.location.value = p.location || '';
+        els.github.value = p.links?.github || ''; els.email.value = p.links?.email || '';
+        els.website.value = p.links?.website || '';
+        avatar = p.avatar || defaults.avatar;
+        avatarUploaded = avatar.startsWith('data:');
+        els.avatarUrl.value = /^https?:\/\//.test(avatar) ? avatar : '';
+        renderPreview();
+      }
+
+      // 初始：本机存过的优先，否则站内默认
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem('loong-profile') || 'null'); } catch {}
+      fill(local || defaults);
+      if (local) say('这是你上次存在本机的资料。改完记得重新存，或者发布到全站。');
+
+      [els.name, els.bio, els.motto, els.location, els.github, els.email, els.website]
+        .forEach((el) => el.addEventListener('input', renderPreview));
+      els.avatarUrl.addEventListener('input', () => {
+        const v = els.avatarUrl.value.trim();
+        if (/^https?:\/\//.test(v)) { avatar = v; avatarUploaded = false; renderPreview(); }
+      });
+      $('pfAvatarThemeBtn').addEventListener('click', () => {
+        const picker = $('pfThemePicker');
+        picker.hidden = !picker.hidden;
+      });
+      document.querySelectorAll('[data-avatar-theme]').forEach((b) => b.addEventListener('click', () => {
+        avatar = b.dataset.avatarTheme; avatarUploaded = false; els.avatarUrl.value = '';
+        $('pfThemePicker').hidden = true; renderPreview();
+        say('头像换成这张主题图了。存到本机或发布全站后生效。');
+      }));
+
+      // 上传头像：居中裁方 + 压到 256×256 webp（约几十 KB）
+      els.avatarFile.addEventListener('change', () => {
+        const file = els.avatarFile.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const side = Math.min(img.naturalWidth, img.naturalHeight);
+          const canvas = document.createElement('canvas');
+          canvas.width = 256; canvas.height = 256;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+          let data = canvas.toDataURL('image/webp', 0.86);
+          if (!data.startsWith('data:image/webp')) data = canvas.toDataURL('image/jpeg', 0.86);
+          avatar = data; avatarUploaded = true; els.avatarUrl.value = '';
+          URL.revokeObjectURL(img.src);
+          renderPreview();
+          say(`头像压好了（约 ${Math.round(data.length * 0.75 / 1024)} KB）。存到本机或发布全站后生效。`);
+        };
+        img.onerror = () => sayErr('这张图读不出来，换一张试试。');
+        img.src = URL.createObjectURL(file);
+      });
+
+      function validate(p) {
+        if (!p.name) { sayErr('网名不能空着。'); els.name.focus(); return false; }
+        for (const [label, v] of [['GitHub 链接', p.links.github], ['主页链接', p.links.website]]) {
+          if (v && !/^https?:\/\//.test(v)) { sayErr(`${label}要以 https:// 开头。`); return false; }
+        }
+        if (p.links.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.links.email)) {
+          sayErr('邮箱格式看着不对，检查一下。'); els.email.focus(); return false;
+        }
+        return true;
+      }
+
+      $('pfSaveLocal').addEventListener('click', () => {
+        const p = collect();
+        if (!validate(p)) return;
+        try { localStorage.setItem('loong-profile', JSON.stringify(p)); }
+        catch { sayErr('存不下，可能是浏览器本地空间满了（头像太大了？）。'); return; }
+        say('存好了，这台设备上已经是新资料了。去首页看看个人卡。想让所有访客都看到，再点「发布到全站」。');
+      });
+      $('pfResetLocal').addEventListener('click', () => {
+        try { localStorage.removeItem('loong-profile'); } catch {}
+        fill(defaults);
+        say('本机资料清除了，回到站内默认资料。刷新页面就是默认的样子。');
+      });
+
+      // ---------- 发布到全站（GitHub Contents API，和写作台共用令牌） ----------
+      const TOKEN_KEY = 'loong-gh-token';
+      const REPO = 'LOONG-ZY/loong-blog';
+      const tokenInput = $('pfTokenInput');
+      const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
+      function renderToken() {
+        const tok = getToken();
+        $('pfTokenGuide').hidden = !!tok;
+        $('pfTokenSaved').hidden = !tok;
+        if (tok) $('pfTokenHint').textContent = `…${tok.slice(-4)}`;
+      }
+      $('pfTokenSave').addEventListener('click', () => {
+        const tok = tokenInput.value.trim();
+        if (!/^(github_pat_|ghp_)/.test(tok)) { sayErr('这串看着不像 GitHub 令牌（github_pat_ 开头），检查一下。'); return; }
+        try { localStorage.setItem(TOKEN_KEY, tok); } catch { sayErr('这台设备存不了令牌。'); return; }
+        tokenInput.value = ''; renderToken();
+        say('令牌存好了，点「发布到全站」就行。');
+      });
+      $('pfTokenClear').addEventListener('click', () => {
+        try { localStorage.removeItem(TOKEN_KEY); } catch {}
+        renderToken(); say('令牌清除了。');
+      });
+      renderToken();
+
+      const ghHeaders = (tok) => ({
+        Authorization: `Bearer ${tok}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      });
+      const errText = (status) => status === 401 ? '令牌不对或已过期（401），重新生成一把。'
+        : status === 403 ? '权限不够（403），确认令牌勾了 loong-blog、Contents 是 Read and write。'
+        : status === 404 ? '找不到仓库（404），多半是令牌没勾 loong-blog。'
+        : status === 409 || status === 422 ? `和仓库冲突了（${status}），刷新页面再发一次。`
+        : `GitHub 返回了 ${status}，没发出去，稍后再试。`;
+      function b64utf8(s) {
+        const bytes = new TextEncoder().encode(s);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+      }
+      async function putFile(tok, path, contentB64, message) {
+        const api = `https://api.github.com/repos/${REPO}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+        let sha = '';
+        const head = await fetch(`${api}?ref=main`, { headers: ghHeaders(tok) });
+        if (head.ok) sha = (await head.json()).sha || '';
+        else if (head.status !== 404) throw new Error(errText(head.status));
+        const res = await fetch(api, {
+          method: 'PUT',
+          headers: { ...ghHeaders(tok), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, content: contentB64, branch: 'main', ...(sha ? { sha } : {}) }),
+        });
+        if (!res.ok) throw new Error(errText(res.status));
+      }
+
+      const publishBtn = $('pfPublish');
+      publishBtn.addEventListener('click', async () => {
+        const p = collect();
+        if (!validate(p)) return;
+        const tok = getToken();
+        if (!tok) {
+          sayErr('还没配令牌。按下面说明生成一把粘进来，就能发布全站了。');
+          tokenInput.focus();
+          $('pfTokenBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        publishBtn.disabled = true;
+        publishBtn.textContent = '发布中…';
+        try {
+          const out = { ...p };
+          if (avatarUploaded && avatar.startsWith('data:')) {
+            // 上传的头像单独提交成 public/avatar.webp，profile.json 只存路径，文件小、好维护
+            await putFile(tok, 'public/avatar.webp', avatar.split(',')[1], 'Update avatar');
+            out.avatar = '/avatar.webp';
+          }
+          await putFile(tok, 'src/data/profile.json', b64utf8(JSON.stringify(out, null, 2) + '\n'), 'Update profile');
+          try { localStorage.setItem('loong-profile', JSON.stringify(out)); } catch {}
+          avatar = out.avatar; avatarUploaded = false;
+          els.msg.classList.remove('err');
+          els.msg.innerHTML = '已提交，约一分钟后全站生效。去<a href="' + base + '/about/" target="_blank" rel="noopener noreferrer">关于页</a>看看，或<a href="https://github.com/' + REPO + '/actions" target="_blank" rel="noopener noreferrer">看部署进度</a>。';
+        } catch (e) {
+          sayErr(e instanceof Error && e.message ? e.message : '网络没通，GitHub 没连上。资料还在，检查网络再发。');
+        } finally {
+          publishBtn.disabled = false;
+          publishBtn.textContent = '发布到全站';
+        }
+      });
+    }
+    document.addEventListener('astro:page-load', initProfileDesk);
+  </script>
+</BaseLayout>

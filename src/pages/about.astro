@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { allPosts, taxonomy, url } from '../lib/posts';
-import { SITE, SKILLS, TIMELINE } from '../data/site';
+import { SITE, SKILLS, TIMELINE, PROFILE } from '../data/site';
 import { readingStats } from '../lib/posts';
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
@@ -16,10 +16,11 @@ for (const p of posts) {
 const monthList = [...months.entries()].sort();
 const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
 ---
-<BaseLayout title="关于 · LOONG 的小站" pageTitle="关于这个小站" pageDesc="我是 LOONG，这是我的博客。写点在折腾的东西。" crumb="首页 / 关于">
+<BaseLayout title="关于 · LOONG 的小站" pageTitle="关于这个小站" pageDesc={`我是 ${PROFILE.name}，这是我的博客。写点在折腾的东西。`} crumb="首页 / 关于">
   <div class="card article reveal" style="padding:0;overflow:hidden">
     <div class="abody" style="padding-top:34px">
-      <h2 style="margin-top:0">你好，我是 LOONG 👋</h2>
+      <h2 style="margin-top:0">你好，我是 <span data-profile="name">{PROFILE.name}</span> 👋</h2>
+      <p data-profile="bio">{PROFILE.bio}</p><p class="muted" data-profile-location-wrap hidden={!PROFILE.location}>📍 <span data-profile="location">{PROFILE.location}</span></p>
       <p>这是我的博客。起因很简单：收藏夹里存了一堆链接，存完就再没打开过。干脆自己搭个站，把折腾过的工具、听过的歌往这儿放，至少找得到。</p>
       <p>说句实话，这个站是我和 AI 一起折腾出来的。我负责提要求和挑毛病——排版遮挡、歌词加载不出来、音乐页太丑，我没少截图发过去——它负责动手改。文章也是这么来的，所以你要是觉得哪篇有点 AI 味，别怀疑，确实有，我正在一篇篇改成人话。</p>
       <h2>我平时在折腾什么</h2>
@@ -68,7 +69,7 @@ const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
         ))}
       </div>
       <div class="namecard">
-        <div><b>✦ LOONG 的小站</b><span>写 AI、音乐和工具，更新随缘</span></div>
+        <div><b>✦ <span data-profile="name">{PROFILE.name}</span> 的小站</b><span data-profile="motto">{PROFILE.motto}</span></div>
         <button class="btn tonal" type="button" data-copy-card>复制名片</button>
       </div>
       <p class="row" style="margin-top:22px">
