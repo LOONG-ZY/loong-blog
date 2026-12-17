@@ -1,0 +1,487 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+// 隐藏写作台：只给自己用。草稿存浏览器 localStorage，写完复制全文发给芙莉莲上线。
+// 不进导航主入口（页脚有一个低调入口）、不进 sitemap、noindex。
+const CATEGORIES = ['日常随笔', 'AI 探索', '音乐', '工具箱', '建站笔记'];
+const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想', '📌 记一下', '😌 还不错'];
+---
+<BaseLayout
+  title="写一笔 · LOONG 的小站"
+  description="自己的小写作台，草稿只存在这台设备里。"
+  explore={false}
+  reading={true}
+  noindex={true}
+>
+  <section class="wd" id="writeDesk">
+    <div class="wd-head">
+      <div class="wd-head-text">
+        <h1>✎ 写一笔</h1>
+        <p>这是我自己的小写作台，草稿只存在这台设备的浏览器里，刷新也不会丢，更不会自己发出去。写完点「复制全文」，直接发给芙莉莲，她替你上线。</p>
+      </div>
+      <div class="seg wd-seg" role="tablist" aria-label="写作模式">
+        <button type="button" id="wdModePost" class="on" aria-pressed="true">写文章</button>
+        <button type="button" id="wdModeNote" aria-pressed="false">写短札</button>
+      </div>
+    </div>
+
+    <div class="wd-grid">
+      <div class="card wd-editor">
+        <!-- 文章字段 -->
+        <div id="wdPostFields">
+          <label class="wd-field">
+            <span>标题</span>
+            <input id="wdTitle" type="text" placeholder="起个标题，随便起，之后能改" autocomplete="off" />
+          </label>
+          <div class="wd-two">
+            <label class="wd-field">
+              <span>分类</span>
+              <input id="wdCategory" type="text" list="wdCategories" placeholder="选一个，或者自己填" autocomplete="off" />
+              <datalist id="wdCategories">
+                {CATEGORIES.map((c) => <option value={c} />)}
+              </datalist>
+            </label>
+            <label class="wd-field">
+              <span>标签</span>
+              <input id="wdPostTags" type="text" placeholder="逗号隔开，如 随笔, 开站" autocomplete="off" />
+            </label>
+          </div>
+          <label class="wd-field">
+            <span>一句话简介 <em>可空，空着就拿正文第一句</em></span>
+            <input id="wdDesc" type="text" placeholder="这篇大概在说什么" autocomplete="off" />
+          </label>
+          <label class="wd-field">
+            <span>正文 <em>Markdown：## 小标题、**粗体**、- 列表、&gt; 引用</em></span>
+            <textarea id="wdPostBody" class="wd-body wd-body-post" placeholder={'正文写这儿。\n\n先随便写，写顺了再改。'}></textarea>
+          </label>
+        </div>
+
+        <!-- 短札字段 -->
+        <div id="wdNoteFields" hidden>
+          <div class="wd-two">
+            <label class="wd-field">
+              <span>心情 <em>可空</em></span>
+              <input id="wdMood" type="text" list="wdMoods" placeholder="选一个，或者自己填" autocomplete="off" />
+              <datalist id="wdMoods">
+                {MOODS.map((m) => <option value={m} />)}
+              </datalist>
+            </label>
+            <label class="wd-field">
+              <span>标签</span>
+              <input id="wdNoteTags" type="text" placeholder="逗号隔开，如 建站" autocomplete="off" />
+            </label>
+          </div>
+          <label class="wd-field">
+            <span>正文</span>
+            <textarea id="wdNoteBody" class="wd-body wd-body-note" placeholder="碎碎念写这儿，一两句也行。"></textarea>
+          </label>
+        </div>
+
+        <div class="wd-statusrow">
+          <span id="wdDraftStatus" class="muted small">还没写，写了会自动存草稿。</span>
+          <span class="wd-status-right">
+            <span id="wdCount" class="muted small">0 字</span>
+            <button type="button" class="wd-clear" id="wdClear">清空这份草稿</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="card wd-preview-card">
+        <div class="wd-preview-head">
+          <span>预览</span>
+          <span class="muted small">大概长这样，正式排版以站里为准</span>
+        </div>
+        <div id="wdPreview" class="wd-preview"></div>
+      </div>
+    </div>
+
+    <div class="card wd-actions">
+      <div class="wd-actions-text">
+        <b>写完了？</b>
+        <span>点「复制全文」，把内容发给芙莉莲，她替你上线。也可以先下载成 .md 文件存着。</span>
+        <span class="muted small" id="wdFilename"></span>
+      </div>
+      <div class="wd-actions-btns">
+        <button type="button" class="primary" id="wdCopy">复制全文</button>
+        <button type="button" class="ghost" id="wdDownload">下载 .md</button>
+      </div>
+      <p class="wd-msg" id="wdMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- is:global：预览区是 JS 注入的 HTML，Astro 作用域样式打不到它；类名都带 wd- 前缀不会撞 -->
+  <style is:global>
+    .wd{padding:8px 0 28px}
+    .wd-head{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin:14px 2px 18px}
+    .wd-head-text{flex:1 1 320px;min-width:0}
+    .wd-head h1{font-family:var(--font-serif);font-size:clamp(28px,4vw,38px);margin:0;line-height:1.25}
+    .wd-head p{color:var(--muted);margin:8px 0 0;max-width:640px;line-height:1.8}
+    .wd-seg{flex:none;margin-top:6px}
+    .wd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+    .wd-editor,.wd-preview-card{margin-bottom:0;min-width:0}
+    .wd-field{display:block;margin-bottom:14px}
+    .wd-field>span{display:block;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:7px}
+    .wd-field>span em{font-style:normal;font-weight:500;color:var(--faint)}
+    .wd-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+    .wd-body{resize:vertical;line-height:1.9;font-size:16px}
+    .wd-body-post{min-height:380px}
+    .wd-body-note{min-height:220px}
+    .wd input:focus-visible,.wd textarea:focus-visible,.wd button:focus-visible{
+      outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px}
+    .wd-statusrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:2px}
+    .wd-status-right{display:inline-flex;gap:14px;align-items:center}
+    .wd-clear{border:0;background:none;padding:6px 2px;cursor:pointer;color:var(--faint);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+    .wd-clear:hover{color:var(--primary)}
+    .wd-preview-head{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;
+      padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--outline-soft)}
+    .wd-preview-head>span:first-child{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+    .wd-preview{min-height:300px;line-height:1.9;font-size:16px;overflow-wrap:anywhere}
+    .wd-preview .wd-pv-title{font-family:var(--font-serif);font-size:26px;line-height:1.4;margin:10px 0 8px}
+    .wd-preview .wd-pv-meta{color:var(--faint);font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+    .wd-preview .wd-pv-lead{color:var(--muted);border-left:4px solid var(--primary);padding-left:14px;margin:14px 0;line-height:1.85}
+    .wd-preview h1{font-family:var(--font-serif);font-size:26px;margin:26px 0 10px;line-height:1.4}
+    .wd-preview h2{font-family:var(--font-serif);font-size:22px;margin:28px 0 10px;padding-bottom:7px;border-bottom:2px solid var(--outline-soft)}
+    .wd-preview h3{font-size:18px;margin:22px 0 8px}
+    .wd-preview h4,.wd-preview h5,.wd-preview h6{font-size:16px;margin:18px 0 8px}
+    .wd-preview p{margin:12px 0}
+    .wd-preview a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+    .wd-preview blockquote{margin:18px 0;padding:14px 20px;background:var(--primary-container);
+      color:var(--on-primary-container);border-radius:0 16px 16px 0;border-left:5px solid var(--primary)}
+    .wd-preview blockquote p{margin:0}
+    .wd-preview ul,.wd-preview ol{padding-left:1.4em;margin:12px 0}
+    .wd-preview li{margin:5px 0}
+    .wd-preview li::marker{color:var(--primary)}
+    .wd-preview code{font-family:var(--font-mono);font-size:.88em;background:var(--surface3);padding:2px 7px;border-radius:7px}
+    .wd-preview pre{background:#1c1f2a;color:#e8eaf2;border-radius:16px;padding:18px 20px;overflow:auto;line-height:1.7}
+    .wd-preview pre code{background:none;padding:0;color:inherit}
+    .wd-preview hr{border:0;height:1px;background:var(--outline);margin:26px 0}
+    .wd-preview .wd-pv-empty{color:var(--faint);padding:34px 6px;text-align:center}
+    .wd-actions{margin-top:20px;margin-bottom:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+    .wd-actions-text{flex:1 1 300px;min-width:0;line-height:1.8}
+    .wd-actions-text .small{display:block;margin-top:2px}
+    .wd-actions-btns{display:flex;gap:12px;flex-wrap:wrap}
+    .wd-msg{flex-basis:100%;margin:0;min-height:0;color:var(--primary);font-weight:600}
+    .wd-msg:empty{display:none}
+    @media(max-width:860px){
+      .wd-grid{grid-template-columns:minmax(0,1fr)}
+      .wd-body-post{min-height:300px}
+      .wd-preview{min-height:180px}
+      .wd-seg{width:100%}
+      .wd-seg button{flex:1;justify-content:center}
+    }
+    @media(max-width:520px){
+      .wd-two{grid-template-columns:minmax(0,1fr)}
+      .wd-actions-btns{width:100%}
+      .wd-actions-btns button{flex:1;justify-content:center}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .wd *{transition:none!important;animation:none!important}
+    }
+  </style>
+
+  <script>
+    function initWriteDesk() {
+      const root = document.getElementById('writeDesk');
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = '1';
+      const $ = (id: string) => document.getElementById(id) as HTMLInputElement & HTMLTextAreaElement;
+      const els = {
+        modePost: $('wdModePost') as unknown as HTMLButtonElement,
+        modeNote: $('wdModeNote') as unknown as HTMLButtonElement,
+        postFields: $('wdPostFields'), noteFields: $('wdNoteFields'),
+        title: $('wdTitle'), category: $('wdCategory'), postTags: $('wdPostTags'),
+        desc: $('wdDesc'), postBody: $('wdPostBody'),
+        mood: $('wdMood'), noteTags: $('wdNoteTags'), noteBody: $('wdNoteBody'),
+        draftStatus: $('wdDraftStatus'), count: $('wdCount'),
+        preview: $('wdPreview'), filename: $('wdFilename'), msg: $('wdMsg'),
+      };
+      type Mode = 'post' | 'note';
+      let mode: Mode = 'post';
+      const KEY: Record<Mode, string> = { post: 'loong-write-post', note: 'loong-write-note' };
+      const savedAt: Record<Mode, number> = { post: 0, note: 0 };
+      let saveTimer = 0;
+
+      const esc = (s: string) => s.replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+      const clock = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+      const parseTags = (s: string) => [...new Set(s.split(/[,，、]/).map((t) => t.trim()).filter(Boolean))];
+
+      // ---------- 草稿 ----------
+      function collect(m: Mode) {
+        return m === 'post'
+          ? { title: els.title.value, category: els.category.value, tags: els.postTags.value, desc: els.desc.value, body: els.postBody.value }
+          : { mood: els.mood.value, tags: els.noteTags.value, body: els.noteBody.value };
+      }
+      function isEmpty(m: Mode) {
+        return Object.values(collect(m)).every((v) => !String(v).trim());
+      }
+      function save(m: Mode) {
+        try {
+          if (isEmpty(m)) { localStorage.removeItem(KEY[m]); savedAt[m] = 0; }
+          else {
+            savedAt[m] = Date.now();
+            localStorage.setItem(KEY[m], JSON.stringify({ ...collect(m), savedAt: savedAt[m] }));
+          }
+        } catch { /* 存不了就算了，不打断写作 */ }
+        renderStatus();
+      }
+      function restore() {
+        try {
+          const p = JSON.parse(localStorage.getItem(KEY.post) || 'null');
+          if (p) {
+            els.title.value = p.title || ''; els.category.value = p.category || '';
+            els.postTags.value = p.tags || ''; els.desc.value = p.desc || '';
+            els.postBody.value = p.body || ''; savedAt.post = p.savedAt || 0;
+          }
+          const n = JSON.parse(localStorage.getItem(KEY.note) || 'null');
+          if (n) {
+            els.mood.value = n.mood || ''; els.noteTags.value = n.tags || '';
+            els.noteBody.value = n.body || ''; savedAt.note = n.savedAt || 0;
+          }
+          if (localStorage.getItem('loong-write-mode') === 'note') mode = 'note';
+        } catch { /* 草稿坏了就当没有 */ }
+      }
+      function renderStatus() {
+        els.draftStatus.textContent = savedAt[mode]
+          ? `已存草稿 · ${clock(savedAt[mode])}`
+          : '还没写，写了会自动存草稿。';
+        const body = mode === 'post' ? els.postBody.value : els.noteBody.value;
+        const chars = body.replace(/\s/g, '').length;
+        els.count.textContent = `${chars} 字`;
+        els.filename.textContent = `导出文件名：${makeFilename()}`;
+      }
+
+      // ---------- Markdown 子集预览（先转义，再渲染，防注入） ----------
+      function inline(s: string): string {
+        const stash: string[] = [];
+        const keep = (html: string) => { stash.push(html); return `\u0001${stash.length - 1}\u0002`; };
+        s = s.replace(/`([^`]+)`/g, (_m, c) => keep(`<code>${c}</code>`));
+        s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text, href) =>
+          /^(https?:\/\/|mailto:|\/|#)/i.test(href)
+            ? keep(`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`)
+            : text);
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+        s = s.replace(/(^|[^_\w])_([^_\n]+)_/g, '$1<em>$2</em>');
+        return s.replace(/\u0001(\d+)\u0002/g, (_m, i) => stash[Number(i)] || '');
+      }
+      function renderMd(src: string): string {
+        const lines = src.replace(/\r\n?/g, '\n').split('\n');
+        const out: string[] = [];
+        let para: string[] = [];
+        let list: { tag: string; items: string[] } | null = null;
+        let quote: string[] = [];
+        let fence: string[] | null = null;
+        const flushPara = () => { if (para.length) { out.push(`<p>${para.map((l) => inline(esc(l))).join('<br>')}</p>`); para = []; } };
+        const flushList = () => {
+          if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(esc(i))}</li>`).join('')}</${list.tag}>`); list = null; }
+        };
+        const flushQuote = () => {
+          if (quote.length) { out.push(`<blockquote><p>${quote.map((l) => inline(esc(l))).join('<br>')}</p></blockquote>`); quote = []; }
+        };
+        const flushAll = () => { flushPara(); flushList(); flushQuote(); };
+        for (const line of lines) {
+          if (fence) {
+            if (/^\s*```/.test(line)) { out.push(`<pre><code>${esc(fence.join('\n'))}</code></pre>`); fence = null; }
+            else fence.push(line);
+            continue;
+          }
+          if (/^\s*```/.test(line)) { flushAll(); fence = []; continue; }
+          const h = line.match(/^(#{1,6})\s+(.*)$/);
+          if (h) { flushAll(); out.push(`<h${h[1].length}>${inline(esc(h[2].trim()))}</h${h[1].length}>`); continue; }
+          if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { flushAll(); out.push('<hr>'); continue; }
+          const q = line.match(/^\s*>\s?(.*)$/);
+          if (q) { flushPara(); flushList(); quote.push(q[1]); continue; }
+          const ul = line.match(/^\s*[-*]\s+(.*)$/);
+          const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+          if (ul || ol) {
+            flushPara(); flushQuote();
+            const tag = ul ? 'ul' : 'ol';
+            if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
+            list.items.push((ul || ol)![1]);
+            continue;
+          }
+          if (!line.trim()) { flushAll(); continue; }
+          flushList(); flushQuote();
+          para.push(line.trim());
+        }
+        if (fence) out.push(`<pre><code>${esc(fence.join('\n'))}</code></pre>`);
+        flushAll();
+        return out.join('\n');
+      }
+
+      function autoDesc(body: string): string {
+        const plain = body
+          .replace(/```[\s\S]*?```/g, ' ')
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/^[#>\-\*\d.)\s]+/gm, '')
+          .replace(/[*_`]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!plain) return '';
+        const m = plain.match(/^[^。！？.!?]+[。！？.!?]?/);
+        const first = (m ? m[0] : plain).trim();
+        return first.length > 90 ? `${first.slice(0, 90)}…` : first;
+      }
+
+      function renderPreview() {
+        let head = '';
+        if (mode === 'post') {
+          const title = els.title.value.trim();
+          const desc = els.desc.value.trim() || autoDesc(els.postBody.value);
+          const tags = parseTags(els.postTags.value);
+          if (title) head += `<div class="wd-pv-title">${esc(title)}</div>`;
+          const meta = [today(), els.category.value.trim() || '日常随笔', ...tags.map((t) => `#${t}`)];
+          head += `<div class="wd-pv-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
+          if (desc) head += `<p class="wd-pv-lead">${esc(desc)}</p>`;
+        } else {
+          const tags = parseTags(els.noteTags.value);
+          const meta = [today(), els.mood.value.trim(), ...tags.map((t) => `#${t}`)].filter(Boolean);
+          head += `<div class="wd-pv-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
+        }
+        const body = mode === 'post' ? els.postBody.value : els.noteBody.value;
+        const html = renderMd(body);
+        els.preview.innerHTML = head + (html || '<div class="wd-pv-empty">还没写，预览先空着。<br>写点什么，这里就跟着变。</div>');
+      }
+
+      // ---------- 导出 ----------
+      function makeFilename(): string {
+        const d = new Date();
+        const hhmm = `${pad(d.getHours())}${pad(d.getMinutes())}`;
+        const hhmmss = `${hhmm}${pad(d.getSeconds())}`;
+        if (mode === 'note') return `${today()}-${hhmmss}.md`;
+        const parts = els.title.value.toLowerCase().match(/[a-z0-9]+/g);
+        const slug = parts ? parts.join('-').slice(0, 60).replace(/-+$/, '') : '';
+        return slug ? `${today()}-${slug}-${hhmm}.md` : `${today()}-${hhmmss}.md`;
+      }
+      const yq = (s: string) => JSON.stringify(s);
+      function buildMarkdown(): string | null {
+        if (mode === 'post') {
+          const title = els.title.value.trim();
+          const body = els.postBody.value.trim();
+          if (!title) { say('先起个标题吧，不然发出去没名字。'); els.title.focus(); return null; }
+          if (!body) { say('正文还空着，写两句再导出。'); els.postBody.focus(); return null; }
+          const desc = els.desc.value.trim() || autoDesc(body);
+          const tags = parseTags(els.postTags.value);
+          return [
+            '---',
+            `title: ${yq(title)}`,
+            `description: ${yq(desc)}`,
+            `date: ${today()}`,
+            `category: ${yq(els.category.value.trim() || '日常随笔')}`,
+            `tags: [${tags.map(yq).join(', ')}]`,
+            '---',
+            '',
+            body,
+            '',
+          ].join('\n');
+        }
+        const body = els.noteBody.value.trim();
+        if (!body) { say('短札还空着，写一句也行。'); els.noteBody.focus(); return null; }
+        const tags = parseTags(els.noteTags.value);
+        const lines = ['---', `date: ${today()}`];
+        if (els.mood.value.trim()) lines.push(`mood: ${yq(els.mood.value.trim())}`);
+        lines.push(`tags: [${tags.map(yq).join(', ')}]`, '---', body, '');
+        return lines.join('\n');
+      }
+      function say(text: string) { els.msg.textContent = text; }
+
+      // ---------- 模式切换 ----------
+      function setMode(m: Mode) {
+        mode = m;
+        try { localStorage.setItem('loong-write-mode', m); } catch { /* ignore */ }
+        els.postFields.hidden = m !== 'post';
+        els.noteFields.hidden = m !== 'note';
+        els.modePost.classList.toggle('on', m === 'post');
+        els.modeNote.classList.toggle('on', m === 'note');
+        els.modePost.setAttribute('aria-pressed', String(m === 'post'));
+        els.modeNote.setAttribute('aria-pressed', String(m === 'note'));
+        say('');
+        renderStatus();
+        renderPreview();
+      }
+
+      // ---------- 事件 ----------
+      const onInput = () => {
+        renderPreview();
+        renderStatus();
+        window.clearTimeout(saveTimer);
+        const m = mode;
+        saveTimer = window.setTimeout(() => save(m), 300);
+      };
+      [els.title, els.category, els.postTags, els.desc, els.postBody,
+       els.mood, els.noteTags, els.noteBody].forEach((el) => el.addEventListener('input', onInput));
+      els.modePost.addEventListener('click', () => setMode('post'));
+      els.modeNote.addEventListener('click', () => setMode('note'));
+
+      $('wdClear').addEventListener('click', () => {
+        const name = mode === 'post' ? '文章' : '短札';
+        if (!window.confirm(`把这份${name}草稿清空？清了就找不回来了。`)) return;
+        if (mode === 'post') {
+          els.title.value = ''; els.category.value = ''; els.postTags.value = '';
+          els.desc.value = ''; els.postBody.value = '';
+        } else {
+          els.mood.value = ''; els.noteTags.value = ''; els.noteBody.value = '';
+        }
+        save(mode);
+        renderPreview();
+        say(`这份${name}草稿清掉了，重新写吧。`);
+      });
+
+      $('wdCopy').addEventListener('click', async () => {
+        const md = buildMarkdown();
+        if (!md) return;
+        try {
+          await navigator.clipboard.writeText(md);
+          say(`复制好了（${makeFilename()}）。直接发给芙莉莲，她替你上线。`);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = md;
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          say(ok ? `复制好了（${makeFilename()}）。直接发给芙莉莲，她替你上线。`
+                 : '这台设备不让自动复制，改点「下载 .md」把文件发过去也行。');
+        }
+      });
+
+      $('wdDownload').addEventListener('click', () => {
+        const md = buildMarkdown();
+        if (!md) return;
+        const name = makeFilename();
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        say(`下载好了：${name}。发给芙莉莲，或者自己留着都行。`);
+      });
+
+      // Ctrl/Cmd+S 手动存一次；Tab 在正文里缩进而不是跳走
+      root.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          save(mode);
+          say('草稿存好了。');
+        }
+      });
+      [els.postBody, els.noteBody].forEach((ta) => ta.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        const start = ta.selectionStart;
+        ta.setRangeText('  ', start, ta.selectionEnd, 'end');
+        onInput();
+      }));
+
+      restore();
+      setMode(mode);
+    }
+    document.addEventListener('astro:page-load', initWriteDesk);
+  </script>
+</BaseLayout>
