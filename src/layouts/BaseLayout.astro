@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { NAV, SITE, WALLS, WALL_CATS } from '../data/site';
+import { NAV, SITE, WALLS, WALL_CATS, PROFILE } from '../data/site';
 import { allPosts, taxonomy, url } from '../lib/posts';
 import '../styles/global.css';
 
@@ -73,10 +73,10 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <script is:inline>
     try {
       var root = document.documentElement;
-      var WALL_IDS = ['pink-clouds','sakura-blue','aurora-violet','maldives-sea','galaxy-dream','anime-sky-girl','anime-ferris','anime-kimono','anime-sea-crossing','anime-glow-sea','hanfu-pink','sakura-girl','white-dress','sunflower-smile','hanfu-red','live-aurora','live-stars','live-rain','live-waves'];
-      var WALL_OLD = {milkyway:'galaxy-dream','aurora-lake':'aurora-violet',snowpeak:'aurora-violet',cloudsea:'pink-clouds','summer-clouds':'anime-sky-girl','sakura-sky':'sakura-blue','sea-dusk':'anime-glow-sea','sunset-waves':'maldives-sea','golden-portrait':'sunflower-smile','wheat-dress':'white-dress','dark-bloom':'hanfu-pink','sea-silhouette':'sakura-girl'};
-      if (WALL_OLD[savedWall]) savedWall = WALL_OLD[savedWall];
+      var WALL_IDS = ['pink-clouds','sakura-blue','aurora-violet','maldives-sea','galaxy-dream','anime-sky-girl','anime-ferris','anime-kimono','anime-sea-crossing','anime-glow-sea','cartoon-cake-girl','cartoon-fox-pot','cartoon-cake-nap','cartoon-cat-duo','cartoon-red-flower','live-aurora','live-stars','live-rain','live-waves'];
+      var WALL_OLD = {milkyway:'galaxy-dream','aurora-lake':'aurora-violet',snowpeak:'aurora-violet',cloudsea:'pink-clouds','summer-clouds':'anime-sky-girl','sakura-sky':'sakura-blue','sea-dusk':'anime-glow-sea','sunset-waves':'maldives-sea','golden-portrait':'cartoon-cake-girl','wheat-dress':'cartoon-cake-nap','dark-bloom':'cartoon-red-flower','sea-silhouette':'cartoon-cat-duo','hanfu-pink':'cartoon-cake-girl','sakura-girl':'cartoon-fox-pot','white-dress':'cartoon-cake-nap','sunflower-smile':'cartoon-cat-duo','hanfu-red':'cartoon-red-flower'};
       var savedWall = localStorage.getItem('loong-wall');
+      if (WALL_OLD[savedWall]) savedWall = WALL_OLD[savedWall];
       root.dataset.wall = WALL_IDS.indexOf(savedWall) >= 0 ? savedWall : 'pink-clouds';
       if (root.dataset.wall.indexOf('live-') !== 0) {
         var pre = document.createElement('link');
@@ -109,7 +109,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <header class="topbar">
     <div class="topbar-in">
       <button class="iconbtn square" id="menuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">☰</button>
-      <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
+      <a class="brand" href={url('/')}><span class="mark">✦</span><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
       <nav class="main" aria-label="主导航">
         {NAV.slice(0, 8).map((n) => (
           <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}>{n.label}</a>
@@ -134,10 +134,10 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     <div class="scrim" data-drawer-close></div>
     <div class="panel-in">
       <div class="row" style="justify-content:space-between">
-        <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
+        <a class="brand" href={url('/')}><span class="mark">✦</span><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
         <button class="iconbtn square" data-drawer-close aria-label="关闭菜单">✕</button>
       </div>
-      <p class="muted small">写 AI、音乐和工具，更新随缘。</p>
+      <p class="muted small" data-profile="bio">{PROFILE.bio}</p>
       <nav aria-label="移动导航">
         {NAV.map((n) => (
           <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span>{n.icon}</span>{n.label}</a>
@@ -191,8 +191,8 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     <footer class="site">
       <div class="foot-grid">
         <div>
-          <a class="brand" href={url('/')}><span class="mark">✦</span>LOONG <em>的小站</em></a>
-          <p class="muted" style="max-width:340px">我的个人博客，写 AI、音乐和工具。更新不勤，路过看看就行。</p>
+          <a class="brand" href={url('/')}><span class="mark">✦</span><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
+          <p class="muted" style="max-width:340px" data-profile="bio">{PROFILE.bio}</p>
           <p class="muted small" id="wallLine">天文台头顶就是银河，站里最耐看的一张。</p>
         </div>
         <div>
@@ -207,13 +207,14 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           <h4>订阅与源码</h4>
           <a class="flink" href={url('/rss.xml')}>RSS 订阅</a>
           <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
-          <a class="flink" href={SITE.github} target="_blank" rel="noopener">GitHub · LOONG-ZY</a>
+          <a class="flink" data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener">GitHub</a>
           <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
           <a class="flink" href={url('/write/')}>✎ 写一笔</a>
+          <a class="flink" href={url('/profile/')}>☺ 编辑资料</a>
         </div>
       </div>
       <div class="foot-bottom">
-        <span>© {new Date().getFullYear()} LOONG · {SITE.tagline}</span>
+        <span>© {new Date().getFullYear()} <span data-profile="name">{PROFILE.name}</span> · <span data-profile="motto">{PROFILE.motto}</span></span>
         <span>Astro 搭的，放在 GitHub Pages 上</span>
       </div>
     </footer>
@@ -245,7 +246,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           </div>
         </div>
       ))}
-      <p class="muted small wall-credit">风景和人物来自 Pexels，动漫人物从 Wallhaven 精选（原创/通用角色），作者和来源写在相册页。没用 AI 图。</p>
+      <p class="muted small wall-credit">风景来自 Pexels，动漫和卡通人物从 Wallhaven 精选（原创/通用角色），作者和来源写在相册页。没用 AI 图。</p>
       <div style="margin-top:10px">
         <div class="setrow">
           <div><b>明暗模式</b><span>跟随系统，或手动指定</span></div>
