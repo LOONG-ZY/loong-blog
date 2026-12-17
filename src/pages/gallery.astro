@@ -1,12 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { GALLERY } from '../data/site';
+import { GALLERY, WALL_CATS } from '../data/site';
 import { url } from '../lib/posts';
 ---
-<BaseLayout title="相册 · LOONG 的小站" pageTitle="相册" pageDesc="站里这 8 张主题照片，都是真实拍摄的，原图 4K 级。点开看大图，喜欢哪张可以直接设成整站壁纸，也能下载。摄影师和授权都标在下面。" crumb="首页 / 相册">
+<BaseLayout title="相册 · LOONG 的小站" pageTitle="相册" pageDesc="站里这 12 张主题照片，风景、动漫感、人物各 4 张，都是真实拍摄的，原图 4K 级。点开看大图，喜欢哪张可以直接设成整站壁纸，也能下载。摄影师和授权都标在下面。" crumb="首页 / 相册">
+  <div class="wall-tabs gallery-tabs" role="tablist" aria-label="相册分类">
+    <button class="wall-tab" data-gallery-cat="all" aria-selected="true">全部</button>
+    {WALL_CATS.filter((c) => c.id !== 'live').map((c) => (
+      <button class="wall-tab" data-gallery-cat={c.id} aria-selected="false">{c.label}</button>
+    ))}
+  </div>
   <div class="gallery">
     {GALLERY.map((g, i) => (
-      <figure class="gitem reveal" data-gallery={i} tabindex="0" role="button" aria-label={`放大查看 ${g.title}`}>
+      <figure class="gitem reveal" data-gallery={i} data-cat={g.cat} tabindex="0" role="button" aria-label={`放大查看 ${g.title}`}>
         <img src={url(g.src.replace('/wallpapers/','/wallpapers/thumb/'))} width="560" height="315" alt={g.title} loading="lazy" decoding="async" />
         <figcaption><b>{g.title}</b><span>{g.caption}</span></figcaption>
       </figure>
@@ -14,7 +20,7 @@ import { url } from '../lib/posts';
   </div>
   <section class="gallery-credits reveal" aria-label="图片来源">
     <h2>图片哪来的</h2>
-    <p>这 8 张都是真照片，从 Wikimedia Commons 挑的，没用 AI 生成图。站内放的是 2560px 宽的优化版，想看 4K 原图点来源链接。谢谢这些摄影师把图放出来。</p>
+    <p>这 12 张都是真照片，从 Pexels 和 Wikimedia Commons 挑的，没用 AI 生成图。动漫感那 4 张是真实照片拍出的二次元氛围——夏日云、樱花、海边黄昏，没用版权角色图。站内放的是 2560px 宽的优化版，想看 4K 原图点来源链接。谢谢这些摄影师把图放出来。</p>
     <ul>
       {GALLERY.map((g) => (
         <li><b>{g.title}</b> — 摄影 {g.credit} · {g.license} · <a href={g.source} target="_blank" rel="noopener">来源 ↗</a></li>
@@ -36,6 +42,16 @@ import { url } from '../lib/posts';
 
   <script define:vars={{ items: GALLERY.map((g) => ({ ...g, src: url(g.src) })), wallIds: GALLERY.map((g) => g.id) }}>
     function initGallery() {
+      document.querySelectorAll('[data-gallery-cat]').forEach((t) => {
+        if (t.dataset.bound) return; t.dataset.bound = '1';
+        t.addEventListener('click', () => {
+          document.querySelectorAll('[data-gallery-cat]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+          const cat = t.dataset.galleryCat;
+          document.querySelectorAll('[data-gallery]').forEach((el) => {
+            el.style.display = (cat === 'all' || el.dataset.cat === cat) ? '' : 'none';
+          });
+        });
+      });
       const box = document.getElementById('lightbox');
       if (!box || box.dataset.bound) return;
       box.dataset.bound = '1';
