@@ -16,6 +16,7 @@ interface Props {
   ogImage?: string;
   type?: string;
   reading?: boolean;
+  noindex?: boolean;
 }
 const {
   title = `${SITE.name} · ${SITE.tagline}`,
@@ -27,6 +28,7 @@ const {
   ogImage = url('/wallpapers/milkyway.webp'),
   type = 'website',
   reading = false,
+  noindex = false,
 } = Astro.props;
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
@@ -44,6 +46,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex, nofollow" />}
   <meta name="author" content={SITE.author} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
@@ -204,6 +207,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
           <a class="flink" href={SITE.github} target="_blank" rel="noopener">GitHub · LOONG-ZY</a>
           <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
+          <a class="flink" href={url('/write/')}>✎ 写一笔</a>
         </div>
       </div>
       <div class="foot-bottom">
