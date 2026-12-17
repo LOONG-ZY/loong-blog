@@ -1624,3 +1624,215 @@ html[data-theme="dark"][data-wall="live-meteor"]{--primary:#bfb9ee;--on-primary:
 .wall-live-preview.live-meteor{background:linear-gradient(180deg,#070d2e,#141e4e 65%,#24306e)}
 .wall-live-preview.live-meteor::before{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 20% 26%,#fff,transparent),radial-gradient(1.6px 1.6px at 58% 16%,#fff,transparent),radial-gradient(2px 2px at 82% 40%,#ffe9b0,transparent),linear-gradient(115deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%);background-size:auto,auto,auto,220% 220%;animation:liveTwinkle 2.8s ease-in-out infinite alternate}
 @media(max-width:640px){.wall-panel{max-height:52vh}}
+
+/* ===== v18 布局创新：破千篇一律 =====
+   审计结论：旧版每页都是「同款页眉横幅 + 左栏 + 右卡片流」。
+   本层给每页版式性格：页眉编号/英文大字/竖排字各不同，首页 Bento 拼贴，
+   短札便签墙，相册胶片带，项目橱窗，工具仪表盘，关于护照名片。
+   只用 transform/opacity/渐变，无新图片请求（胶片带复用缩略图）。 */
+
+/* --- 页眉性格 --- */
+.pagehead{padding:34px 44px 30px;border-radius:30px}
+.ph-in{position:relative;z-index:2;max-width:72%}
+.ph-no{position:absolute;right:26px;bottom:-34px;z-index:1;font-family:var(--font-serif);font-weight:900;
+  font-size:150px;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.34);pointer-events:none}
+.ph-en{position:absolute;right:34px;top:22px;z-index:1;font-family:var(--font-mono);font-size:13px;
+  letter-spacing:.42em;color:rgba(255,255,255,.82);pointer-events:none}
+.ph-vert{position:absolute;right:118px;top:50%;transform:translateY(-50%);z-index:1;writing-mode:vertical-rl;
+  font-family:var(--font-serif);font-size:17px;letter-spacing:.5em;color:rgba(255,255,255,.78);
+  border-left:1px solid rgba(255,255,255,.35);padding-left:12px;pointer-events:none}
+.pagehead h1{font-size:clamp(34px,5vw,54px);letter-spacing:.01em}
+.ph-gallery h1{font-size:clamp(44px,7vw,76px)}
+.ph-gallery::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:14px;z-index:1;opacity:.55;
+  background:radial-gradient(circle 4px at 10px 7px,rgba(255,255,255,.9) 4px,transparent 4.5px);background-size:26px 14px}
+.ph-notes{border-radius:14px 34px 14px 34px}
+.ph-notes .ph-vert{transform:translateY(-50%) rotate(2deg);border:1.5px dashed rgba(255,255,255,.6);
+  border-radius:8px;padding:12px 6px 12px 10px}
+.ph-tools{border-radius:18px}
+.ph-tools::after{content:"";position:absolute;inset:0;z-index:0;opacity:.16;
+  background:linear-gradient(rgba(255,255,255,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.7) 1px,transparent 1px);
+  background-size:34px 34px}
+.ph-music::after{content:"";position:absolute;right:-70px;top:50%;width:300px;height:300px;z-index:0;
+  transform:translateY(-50%);border-radius:50%;opacity:.5;
+  background:repeating-radial-gradient(circle,transparent 0 16px,rgba(255,255,255,.28) 16px 17.5px)}
+.ph-about{box-shadow:var(--shadow),inset 0 0 0 2px rgba(255,255,255,.35),inset 0 0 0 9px rgba(255,255,255,.14)}
+.ph-archive .ph-in{border-left:3px solid rgba(255,255,255,.65);padding-left:22px}
+.ph-projects::after{content:"";position:absolute;inset:0;z-index:0;
+  background:radial-gradient(560px 240px at 78% -40px,rgba(255,236,190,.5),transparent 70%)}
+.ph-shelf::after{content:"";position:absolute;right:0;top:0;bottom:0;width:64px;z-index:0;opacity:.5;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 9px,transparent 9px 16px)}
+.ph-guestbook::after,.ph-friends::after{content:"";position:absolute;left:0;right:0;top:0;height:52px;z-index:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),transparent);
+  clip-path:polygon(0 0,100% 0,50% 100%)}
+@media(max-width:760px){
+  .pagehead{padding:26px 24px 24px}
+  .ph-in{max-width:100%}
+  .ph-no{font-size:92px;right:8px;bottom:-20px;opacity:.8}
+  .ph-vert{display:none}
+  .ph-en{right:20px;top:16px;font-size:11px}
+  .ph-music::after{width:190px;height:190px;right:-80px}
+}
+
+/* --- 章节编号（杂志感） --- */
+main{counter-reset:sec}
+.section-head{counter-increment:sec}
+.section-head h2::before{content:counter(sec,decimal-leading-zero) " · ";
+  font-family:var(--font-mono);font-size:.52em;font-weight:700;letter-spacing:.14em;
+  -webkit-text-fill-color:var(--primary);vertical-align:.42em}
+
+/* --- 首页 Bento 拼贴 --- */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:6px}
+.bento-tile{border:1px solid var(--outline-soft);border-radius:26px;padding:24px 26px;min-width:0;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:var(--shadow-sm)}
+.bento-daily{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(150deg,var(--primary-container),color-mix(in srgb,var(--surface) 92%,transparent) 72%)}
+.bento-daily p{color:var(--muted);margin:0 0 14px}
+.bento-daily .daily-pick-meta{font-size:13.5px}
+.bento-daily .row{margin-top:6px}
+.bento-notes{grid-column:span 2;display:flex;flex-direction:column;gap:9px}
+.bento-notes b{font-family:var(--font-serif);font-size:16px}
+.bento-notes a{display:block;padding:10px 14px;border-radius:14px;background:var(--surface2);
+  border:1px dashed var(--outline);transition:.2s}
+.bento-notes a:nth-of-type(odd){transform:rotate(-.5deg)}
+.bento-notes a:nth-of-type(even){transform:rotate(.4deg)}
+.bento-notes a:hover{transform:rotate(0) translateX(4px);color:inherit;border-color:var(--primary)}
+.bento-notes .dn-mood{display:block;font-size:12px;font-weight:800;color:var(--primary)}
+.bento-notes .dn-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.6}
+.bento-music,.bento-gallery{display:flex;flex-direction:column;gap:5px;transition:.25s;color:#fff;overflow:hidden;position:relative}
+.bento-music{background:linear-gradient(150deg,var(--seed),var(--seed2))}
+.bento-gallery{background:linear-gradient(180deg,transparent 30%,rgba(8,14,22,.78)),url('/loong-blog/wallpapers/thumb/anime-frieren.webp') center/cover}
+.bento-music:hover,.bento-gallery:hover{transform:translateY(-4px);color:#fff;box-shadow:var(--shadow)}
+.bento-music b,.bento-gallery b{font-family:var(--font-serif);font-size:20px;margin-top:auto}
+.bento-music span,.bento-gallery span{font-size:13px;opacity:.92;line-height:1.55}
+.bento-music em,.bento-gallery em{font-style:normal;font-weight:800;font-size:13.5px}
+.bento-ic{font-size:34px;line-height:1}
+.bento-stats{grid-column:span 4;display:flex;gap:10px;padding:14px 18px;border-radius:20px}
+.bento-stats a{flex:1;text-align:center;padding:8px 4px;border-radius:14px;transition:.2s}
+.bento-stats a:hover{background:var(--primary-container);color:inherit}
+.bento-stats b{display:block;font-family:var(--font-serif);font-size:23px;line-height:1.25;color:var(--primary)}
+.bento-stats span{font-size:12.5px;color:var(--muted)}
+@media(max-width:900px){
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento-daily{grid-column:span 2;grid-row:auto}
+  .bento-notes{grid-column:span 2}
+  .bento-stats{grid-column:span 2;flex-wrap:wrap}
+  .bento-stats a{flex:1 1 40%}
+}
+@media(max-width:520px){.bento-music,.bento-gallery{grid-column:span 1;padding:20px}}
+
+/* --- 文章列表：杂志错落（列表模式） --- */
+@media(min-width:861px){
+  html[data-layout="list"] .postgrid.magazine .mag-cell:nth-child(1) .postcard h2{font-size:28px}
+  html[data-layout="list"] .postgrid.magazine .mag-cell:nth-child(1) .postcard .cover{flex-basis:45%;min-height:300px}
+  html[data-layout="list"] .postgrid.magazine .mag-cell:nth-child(even){margin-left:44px}
+  html[data-layout="list"] .postgrid.magazine .mag-cell:nth-child(odd):not(:first-child){margin-right:44px}
+  html[data-layout="list"] .postgrid.magazine .mag-cell:nth-child(3n) .postcard{border-radius:14px 34px 14px 34px}
+}
+.catgrid{display:flex;flex-wrap:wrap}
+.catgrid .catcard{flex:1 1 148px}
+.catgrid .catcard:first-child{flex-grow:1.7;min-height:148px}
+.catgrid .catcard:first-child b{font-size:21px}
+
+/* --- 短札便签墙 --- */
+.notes-wall{padding-top:12px}
+.note-card{--tilt:-1.1deg;border-radius:6px 6px 20px 6px;padding-top:30px;
+  background-image:repeating-linear-gradient(180deg,transparent 0 30px,color-mix(in srgb,var(--primary) 9%,transparent) 30px 31px)}
+.note-card:nth-child(2n){--tilt:1deg}
+.note-card:nth-child(3n){--tilt:-.6deg}
+.note-card:nth-child(4n){--tilt:1.4deg}
+.note-card::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;z-index:2;
+  transform:translateX(-50%) rotate(-2deg);border-radius:3px;
+  background:color-mix(in srgb,var(--seed2) 42%,rgba(255,255,255,.55));
+  box-shadow:0 1px 4px rgba(0,0,0,.10)}
+.note-card.reveal.in{transform:rotate(var(--tilt))}
+.note-card.reveal.in:hover{transform:rotate(0) translateY(-5px);box-shadow:var(--shadow);z-index:3}
+html[data-motion="reduce"] .note-card.reveal.in,
+html[data-motion="reduce"] .note-card.reveal.in:hover{transform:none}
+
+/* --- 相册胶片带 + 瀑布混排 --- */
+.filmstrip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 16px 14px;margin-bottom:20px;
+  background:#14161f;border-radius:20px;scrollbar-width:thin;position:relative}
+.filmstrip::before,.filmstrip::after{content:"";position:absolute;left:0;right:0;height:12px;pointer-events:none;
+  background:radial-gradient(circle 3.5px at 12px 6px,rgba(255,255,255,.85) 3.5px,transparent 4px);background-size:30px 12px}
+.filmstrip::before{top:3px}.filmstrip::after{bottom:3px}
+.film-frame{flex:0 0 216px;margin:0;scroll-snap-align:start;cursor:pointer;position:relative}
+.film-frame img{width:216px;height:128px;object-fit:cover;display:block;border-radius:8px;transition:.3s}
+.film-frame:hover img{transform:scale(1.03)}
+.film-frame figcaption{color:rgba(255,255,255,.88);font-size:12.5px;padding:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-hint{flex:0 0 auto;align-self:center;color:rgba(255,255,255,.55);font-size:12.5px;writing-mode:vertical-rl;letter-spacing:.3em}
+.gallery .gitem:nth-child(3n){border-radius:10px}
+.gallery .gitem:nth-child(4n) img{aspect-ratio:1/1}
+.gallery .gitem:nth-child(5n) img{aspect-ratio:16/10}
+
+/* --- 项目橱窗 --- */
+.gh-card{background:linear-gradient(140deg,var(--primary-container),var(--surface2) 75%)}
+@media(min-width:861px){
+  .projgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .projgrid .proj:first-child{grid-column:span 2;flex-direction:row}
+  .projgrid .proj:first-child .cover{flex:0 0 44%;height:auto;min-height:250px}
+  .projgrid .proj:first-child .cover img{height:100%}
+  .projgrid .proj:first-child h2{font-size:26px}
+}
+.proj .status{transform:rotate(3deg)}
+
+/* --- 工具仪表盘 --- */
+.tools-grid .card{border-radius:18px;position:relative}
+.tools-grid .card h2{font-family:var(--font-mono);font-size:16px;letter-spacing:.06em}
+.tools-grid .card::before{content:"";position:absolute;top:0;left:22px;right:22px;height:3px;border-radius:0 0 4px 4px;
+  background:linear-gradient(90deg,var(--seed),var(--seed2));opacity:.75}
+@media(min-width:861px){
+  .tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tools-grid .card:nth-child(1){grid-column:span 1}
+  .tools-grid .card:nth-child(2){grid-column:span 3}
+  .tools-grid .card:nth-child(3){grid-column:span 2}
+  .tools-grid .card:nth-child(4){grid-column:span 2}
+  .tools-grid .card:nth-child(5){grid-column:span 2}
+  .tools-grid .card:nth-child(6){grid-column:span 2}
+}
+
+/* --- 关于护照名片 --- */
+.passport{position:relative;display:flex;gap:24px;align-items:center;flex-wrap:wrap;
+  padding:26px 30px 44px;margin-bottom:22px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(150deg,var(--primary-container),var(--surface2) 78%);
+  border:1.5px solid var(--outline);box-shadow:var(--shadow-sm)}
+.passport::before{content:"";position:absolute;inset:9px;border:1.5px dashed var(--outline);border-radius:15px;pointer-events:none}
+.passport-photo{width:118px;height:146px;object-fit:cover;border-radius:10px;border:4px solid var(--surface2);
+  box-shadow:var(--shadow-sm);transform:rotate(-2deg)}
+.passport-fields{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:12px 40px;flex:1;min-width:240px}
+.passport-fields p{margin:0;display:flex;flex-direction:column}
+.passport-fields span{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--muted)}
+.passport-fields b{font-family:var(--font-serif);font-size:19px;line-height:1.5}
+.passport-stamp{position:absolute;right:26px;top:22px;width:74px;height:74px;border-radius:50%;
+  border:2.5px solid color-mix(in srgb,var(--primary) 65%,transparent);color:var(--primary);
+  display:grid;place-items:center;text-align:center;font-family:var(--font-serif);font-weight:900;
+  font-size:14px;line-height:1.35;transform:rotate(11deg);opacity:.85}
+.passport-mrz{position:absolute;left:30px;right:30px;bottom:13px;font-family:var(--font-mono);
+  font-size:12.5px;letter-spacing:.18em;color:var(--muted);white-space:nowrap;overflow:hidden}
+@media(max-width:640px){.passport-stamp{width:60px;height:60px;font-size:12px;right:16px}.passport-fields{grid-template-columns:1fr}}
+
+/* --- 侧栏面板各有形状（不再四块同款卡） --- */
+aside .quote-panel{transform:rotate(-.7deg);border-radius:8px 26px 8px 26px}
+aside .panel-optional{border-style:dashed}
+aside .profile{border-radius:30px 30px 14px 14px}
+aside .profile .stats{border-top:1.5px dashed var(--outline)}
+
+/* --- 页脚大字 --- */
+.foot-big{font-family:var(--font-serif);font-weight:900;line-height:1.15;margin-bottom:26px;
+  font-size:clamp(34px,6vw,64px);color:transparent;
+  -webkit-text-stroke:1.5px color-mix(in srgb,var(--primary) 55%,transparent)}
+.foot-big em{font-style:normal;font-size:.42em;letter-spacing:.08em;
+  -webkit-text-stroke:0;color:var(--muted);font-weight:600;margin-left:14px}
+@media(max-width:640px){.foot-big em{display:block;margin:4px 0 0}}
+
+/* --- 归档/友链/书单小性格 --- */
+.archive-year::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--outline),transparent)}
+.archive-row{border-left:3px solid transparent}
+.archive-row:hover{border-left-color:var(--primary);transform:translateX(4px)}
+.friend:nth-child(odd){border-radius:26px 10px 26px 10px}
+.friend:nth-child(even){border-radius:10px 26px 10px 26px}
+.shelf-card{border-radius:8px 22px 22px 8px;border-left:6px solid var(--seed)}
+.shelf-card:nth-child(2n){border-left-color:var(--seed2)}
+
+@media(prefers-reduced-motion:reduce){
+  .note-card.reveal.in,.bento-notes a,.bento-music:hover,.bento-gallery:hover{transform:none}
+}
