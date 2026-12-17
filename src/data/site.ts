@@ -1,10 +1,13 @@
 // 站点数据：改这里就能更新导航、壁纸、项目、友链、时间线与相册，不用动组件。
+// 个人资料（网名/头像/简介等）在 profile.json，可在站内「编辑资料」页改并直接发布。
+import profile from './profile.json';
+export const PROFILE = profile;
 export const SITE = {
-  name: 'LOONG 的小站',
-  tagline: '慢慢收集，认真生活',
-  description: 'LOONG 的个人博客，写 AI Agent、音乐和各种工具。更新随缘。',
-  author: 'LOONG',
-  github: 'https://github.com/LOONG-ZY',
+  name: `${profile.name} 的小站`,
+  tagline: profile.motto,
+  description: `${profile.name} 的个人博客，写 AI Agent、音乐和各种工具。更新随缘。`,
+  author: profile.name,
+  github: profile.links.github,
   repo: 'https://github.com/LOONG-ZY/loong-blog',
   startDate: '2026-12-14',
 };
@@ -24,11 +27,11 @@ export const NAV = [
   { label: '关于', href: '/about/', icon: '☾' },
 ];
 
-// 主题壁纸：风景（年轻梦幻）/动漫（真动漫人物）/人物（甜美东亚人像）/动态。照片与插画来源见 credit，相册页有署名区。
+// 主题壁纸：风景（年轻梦幻）/动漫（真动漫人物）/卡通（Q版可爱人物）/动态。照片与插画来源见 credit，相册页有署名区。
 export const WALL_CATS = [
   { id: 'scenery', label: '风景', hint: '粉色晚霞、极光、果冻海，年轻人的梦幻感' },
   { id: 'anime', label: '动漫', hint: '真正的动漫人物，二次元少女氛围图' },
-  { id: 'portrait', label: '人物', hint: '甜美东亚女生，清新端庄' },
+  { id: 'cartoon', label: '卡通', hint: 'Q版小可爱，蛋糕、猫耳和罐子小狐狸' },
   { id: 'live', label: '动态', hint: '会动，但不卡；切到后台自动停' },
 ] as const;
 export const WALLS = [
@@ -42,11 +45,11 @@ export const WALLS = [
   { id: 'anime-kimono', cat: 'anime', kind: 'photo', name: '红枫和服', sub: '动漫 · 和风', pos: '68% 45%', dim: 0.3, line: '红枫底下回头的和服少女，秋天一下子就有了。', credit: 'Atha（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/oxv6gl' },
   { id: 'anime-sea-crossing', cat: 'anime', kind: 'photo', name: '海边道口', sub: '动漫 · 海边', pos: '50% 50%', dim: 0.26, line: '铁道口、积云和海，标准的新海诚式夏天。', credit: 'Chigu（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/x6128o' },
   { id: 'anime-glow-sea', cat: 'anime', kind: 'photo', name: '荧光海岸', sub: '动漫 · 夜海', pos: '35% 55%', dim: 0.34, line: '夜里的海浪发着蓝光，少女站在光里。', credit: 'Shuu Illust（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/72yzje' },
-  { id: 'hanfu-pink', cat: 'portrait', kind: 'photo', name: '粉色汉服', sub: '人物 · 汉服', pos: '68% 35%', dim: 0.24, line: '粉色汉服配发间小花，温温柔柔的。', credit: 'TBD Tuyên', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/36136602/' },
-  { id: 'sakura-girl', cat: 'portrait', kind: 'photo', name: '樱花少女', sub: '人物 · 樱花', pos: '68% 42%', dim: 0.22, line: '抱着花站在樱花里，整个人都是粉色的。', credit: '余鑫磊', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/37174926/' },
-  { id: 'white-dress', cat: 'portrait', kind: 'photo', name: '白裙回眸', sub: '人物 · 清新', pos: '50% 35%', dim: 0.24, line: '白裙子回头笑，蝴蝶结在头发上。', credit: 'Pexels 摄影师', license: 'Pexels License', sourceName: 'Pexels', source: 'https://images.pexels.com/photos/28223306/pexels-photo-28223306.jpeg' },
-  { id: 'sunflower-smile', cat: 'portrait', kind: 'photo', name: '向日葵笑容', sub: '人物 · 甜美', pos: '45% 42%', dim: 0.24, line: '拿着向日葵笑得眼睛都弯了，甜度超标。', credit: 'Pexels 摄影师', license: 'Pexels License', sourceName: 'Pexels', source: 'https://images.pexels.com/photos/19267106/pexels-photo-19267106.jpeg' },
-  { id: 'hanfu-red', cat: 'portrait', kind: 'photo', name: '红梅汉服', sub: '人物 · 汉服', pos: '52% 32%', dim: 0.24, line: '红梅枝子旁边浅浅一笑，端庄又甜。', credit: 'YI REN', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/32995262/' },
+  { id: 'cartoon-cake-girl', cat: 'cartoon', kind: 'photo', name: '草莓蛋糕', sub: '卡通 · 甜点', pos: '50% 42%', dim: 0.22, line: '粉色双马尾捧着草莓蛋糕，甜度拉满。', credit: 'fushoufish（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/po93d3' },
+  { id: 'cartoon-fox-pot', cat: 'cartoon', kind: 'photo', name: '罐子小狐狸', sub: '卡通 · Q版', pos: '62% 48%', dim: 0.18, line: '小狐狸躲在罐子里，只露出一个脑袋。', credit: 'Kaburagi Yasutaka（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/wy1d5r' },
+  { id: 'cartoon-cake-nap', cat: 'cartoon', kind: 'photo', name: '蛋糕上打盹', sub: '卡通 · 甜点', pos: '50% 50%', dim: 0.2, line: '躺在草莓蛋糕上睡午觉，这日子没谁了。', credit: 'daisukerichard（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/1prd61' },
+  { id: 'cartoon-cat-duo', cat: 'cartoon', kind: 'photo', name: '猫耳双子', sub: '卡通 · 猫耳', pos: '50% 42%', dim: 0.22, line: '两个猫耳小可爱站在蓝天底下，阳光正好。', credit: 'Hua Ming（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/l88x5y' },
+  { id: 'cartoon-red-flower', cat: 'cartoon', kind: 'photo', name: '红底花簪', sub: '卡通 · 国风', pos: '38% 45%', dim: 0.3, line: '大红底色配花簪双丸子，喜庆又可爱。', credit: 'k1p（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/lmql2r' },
   { id: 'live-aurora', cat: 'live', kind: 'live', name: '极光流动', sub: '动态 · 极光', pos: '50% 42%', dim: 0.16, line: '极光在头顶慢慢飘，盯着看会走神。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-stars', cat: 'live', kind: 'live', name: '星河漫游', sub: '动态 · 星空', pos: '50% 55%', dim: 0.16, line: '星星一闪一闪，偶尔还有流星。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-rain', cat: 'live', kind: 'live', name: '雨幕夜话', sub: '动态 · 雨夜', pos: '35% 55%', dim: 0.16, line: '下雨的夜晚，适合开电台写东西。', credit: '', license: '', sourceName: '', source: '' },
@@ -94,7 +97,7 @@ export const TIMELINE = [
   { date: '2026-12-01', title: '挑框架', text: 'Astro、Hugo、Hexo 看了一圈，最后选了 Astro。' },
 ];
 
-// 相册：15 张精选主题（风景/动漫/人物各 5），署名与来源都在 caption 里。
+// 相册：15 张精选主题（风景/动漫/卡通各 5），署名与来源都在 caption 里。
 export const GALLERY = PHOTO_WALLS.map((w) => ({
   id: w.id,
   cat: w.cat,
