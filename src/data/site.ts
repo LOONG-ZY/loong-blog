@@ -24,31 +24,33 @@ export const NAV = [
   { label: '关于', href: '/about/', icon: '☾' },
 ];
 
-// 主题壁纸：按分类组织。风景/动漫感/人物为真实照片（授权见 credit），动态为 canvas 轻动画。
-// 动漫类说明：授权清楚的二次元插画不好找，这类用的是「动漫感」真实照片——夏日云、樱花、海边黄昏那种新海诚式构图，没用 AI 图、没用版权角色图。
+// 主题壁纸：风景（年轻梦幻）/动漫（真动漫人物）/人物（甜美东亚人像）/动态。照片与插画来源见 credit，相册页有署名区。
 export const WALL_CATS = [
-  { id: 'scenery', label: '风景', hint: '星空极光雪山云海，大景压得住场' },
-  { id: 'anime', label: '动漫感', hint: '夏日云、樱花、海边黄昏，二次元氛围的真实照片' },
-  { id: 'portrait', label: '人物', hint: '氛围人像，端庄好看的那种' },
+  { id: 'scenery', label: '风景', hint: '粉色晚霞、极光、果冻海，年轻人的梦幻感' },
+  { id: 'anime', label: '动漫', hint: '真正的动漫人物，二次元少女氛围图' },
+  { id: 'portrait', label: '人物', hint: '甜美东亚女生，清新端庄' },
   { id: 'live', label: '动态', hint: '会动，但不卡；切到后台自动停' },
 ] as const;
 export const WALLS = [
-  { id: 'milkyway', cat: 'scenery', kind: 'photo', name: '银河天文台', sub: '风景 · 星空', pos: '50% 42%', dim: .30, line: '天文台头顶就是银河，站里最耐看的一张。', credit: 'Astrobond', license: 'CC BY-SA 4.0', sourceName: 'Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Assy-Turgen_Observatory_against_the_backdrop_of_the_center_of_the_Milky_Way_and_the_star-forming_region_around_Antares.jpg' },
-  { id: 'aurora-lake', cat: 'scenery', kind: 'photo', name: '极光湖', sub: '风景 · 极光', pos: '50% 38%', dim: .32, line: '极光倒映在湖里，雪山在旁边站着。', credit: 'Tobias Bjørkli', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/2113566/' },
-  { id: 'snowpeak', cat: 'scenery', kind: 'photo', name: '梅里雪山', sub: '风景 · 雪山', pos: '62% 45%', dim: .26, line: '黄昏的梅里雪山，看一眼就静下来。', credit: 'Kevin Poh', license: 'CC BY 2.0', sourceName: 'Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Meili_Snow_Mountain_at_Dusk.jpg' },
-  { id: 'cloudsea', cat: 'scenery', kind: 'photo', name: '云海日出', sub: '风景 · 云海', pos: '50% 42%', dim: .24, line: '山在云上面，太阳刚出来。', credit: 'Basile Morin', license: 'CC BY-SA 4.0', sourceName: 'Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Karst_peaks_with_sea_of_clouds_at_sunrise,_South_view_from_the_top_of_Mount_Nam_Xay,_Vang_Vieng,_Laos.jpg' },
-  { id: 'summer-clouds', cat: 'anime', kind: 'photo', name: '夏日积云', sub: '动漫感 · 夏日', pos: '50% 36%', dim: .22, line: '蓝天白云绿草地，夏天动画第一集的画面。', credit: 'Gabriel Grip', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/34483051/' },
-  { id: 'sakura-sky', cat: 'anime', kind: 'photo', name: '樱花与蓝天', sub: '动漫感 · 樱花', pos: '50% 34%', dim: .24, line: '抬头全是樱花，蓝天从花缝里漏下来。', credit: 'Alex Brites', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/36721368/' },
-  { id: 'sea-dusk', cat: 'anime', kind: 'photo', name: '海边黄昏', sub: '动漫感 · 黄昏', pos: '50% 46%', dim: .28, line: '太阳沉进海里，云被烧成橘红色。', credit: 'kien virak', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/6164424/' },
-  { id: 'sunset-waves', cat: 'anime', kind: 'photo', name: '落日与浪', sub: '动漫感 · 落日', pos: '50% 42%', dim: .26, line: '云层里漏出一道光，浪在下面翻。', credit: 'Simon Brice MOUSSI', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/19002857/' },
-  { id: 'golden-portrait', cat: 'portrait', kind: 'photo', name: '金色时刻', sub: '人物 · 逆光', pos: '50% 42%', dim: .24, line: '夕阳把发丝镀了层金边。', credit: 'lehandross', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/2383115/' },
-  { id: 'wheat-dress', cat: 'portrait', kind: 'photo', name: '麦田白裙', sub: '人物 · 田野', pos: '58% 40%', dim: .22, line: '白裙子站在金色麦田里，风刚好。', credit: 'Dennis Bautista', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/12354261/' },
-  { id: 'dark-bloom', cat: 'portrait', kind: 'photo', name: '暗夜花影', sub: '人物 · 暗调', pos: '50% 38%', dim: .30, line: '暗背景里抱着花，氛围感拉满。', credit: 'Anna Alexes', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/8956944/' },
-  { id: 'sea-silhouette', cat: 'portrait', kind: 'photo', name: '海边背影', sub: '人物 · 剪影', pos: '56% 46%', dim: .26, line: '站在海边看太阳落下去，不说话。', credit: 'Thomas Ronveaux', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/12766905/' },
-  { id: 'live-aurora', cat: 'live', kind: 'live', name: '极光流动', sub: '动态 · 极光', pos: '50% 38%', dim: .16, line: '极光在头顶慢慢飘，盯着看会走神。', credit: '', license: '', sourceName: '', source: '' },
-  { id: 'live-stars', cat: 'live', kind: 'live', name: '星河漫游', sub: '动态 · 星空', pos: '50% 42%', dim: .16, line: '星星一闪一闪，偶尔还有流星。', credit: '', license: '', sourceName: '', source: '' },
-  { id: 'live-rain', cat: 'live', kind: 'live', name: '雨幕夜话', sub: '动态 · 雨夜', pos: '50% 46%', dim: .16, line: '下雨的夜晚，适合开电台写东西。', credit: '', license: '', sourceName: '', source: '' },
-  { id: 'live-waves', cat: 'live', kind: 'live', name: '海浪呼吸', sub: '动态 · 海浪', pos: '50% 46%', dim: .16, line: '海浪一层一层推过来，节奏很慢。', credit: '', license: '', sourceName: '', source: '' },
+  { id: 'pink-clouds', cat: 'scenery', kind: 'photo', name: '粉色晚霞', sub: '风景 · 晚霞', pos: '50% 45%', dim: 0.24, line: '粉紫色的云铺满天，像少女漫画的扉页。', credit: 'Ithalu Dominguez', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/907485/' },
+  { id: 'sakura-blue', cat: 'scenery', kind: 'photo', name: '樱花蓝天', sub: '风景 · 樱花', pos: '62% 45%', dim: 0.22, line: '蓝天底下樱花开得正好，春天感拉满。', credit: 'Aquastellar Gave', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/36913580/' },
+  { id: 'aurora-violet', cat: 'scenery', kind: 'photo', name: '紫绿极光', sub: '风景 · 极光', pos: '50% 42%', dim: 0.3, line: '紫色和绿色的极光一起在天上飘。', credit: 'Jason Pittman', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/28357078/' },
+  { id: 'maldives-sea', cat: 'scenery', kind: 'photo', name: '果冻海', sub: '风景 · 海岛', pos: '50% 50%', dim: 0.22, line: '白沙滩和果冻一样的海，看着就想放假。', credit: 'Asad Photo Maldives', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/5785054/' },
+  { id: 'galaxy-dream', cat: 'scenery', kind: 'photo', name: '银河梦境', sub: '风景 · 星空', pos: '50% 55%', dim: 0.34, line: '银河竖着挂在夜空里，紫得像梦。', credit: 'Saber Hitchckok', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/31147395/' },
+  { id: 'anime-sky-girl', cat: 'anime', kind: 'photo', name: '云端少女', sub: '动漫 · 夏日', pos: '52% 55%', dim: 0.24, line: '白裙少女站在草坡上，头顶是夏天的积云。', credit: 'DanGo（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/pomr6m' },
+  { id: 'anime-ferris', cat: 'anime', kind: 'photo', name: '摩天轮花束', sub: '动漫 · 少女', pos: '55% 48%', dim: 0.26, line: '抱着花站在摩天轮前，阳光从缝隙里漏下来。', credit: 'KonYa666（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/vp25k3' },
+  { id: 'anime-kimono', cat: 'anime', kind: 'photo', name: '红枫和服', sub: '动漫 · 和风', pos: '68% 45%', dim: 0.3, line: '红枫底下回头的和服少女，秋天一下子就有了。', credit: 'Atha（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/oxv6gl' },
+  { id: 'anime-sea-crossing', cat: 'anime', kind: 'photo', name: '海边道口', sub: '动漫 · 海边', pos: '50% 50%', dim: 0.26, line: '铁道口、积云和海，标准的新海诚式夏天。', credit: 'Chigu（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/x6128o' },
+  { id: 'anime-glow-sea', cat: 'anime', kind: 'photo', name: '荧光海岸', sub: '动漫 · 夜海', pos: '35% 55%', dim: 0.34, line: '夜里的海浪发着蓝光，少女站在光里。', credit: 'Shuu Illust（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/72yzje' },
+  { id: 'hanfu-pink', cat: 'portrait', kind: 'photo', name: '粉色汉服', sub: '人物 · 汉服', pos: '68% 35%', dim: 0.24, line: '粉色汉服配发间小花，温温柔柔的。', credit: 'TBD Tuyên', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/36136602/' },
+  { id: 'sakura-girl', cat: 'portrait', kind: 'photo', name: '樱花少女', sub: '人物 · 樱花', pos: '68% 42%', dim: 0.22, line: '抱着花站在樱花里，整个人都是粉色的。', credit: '余鑫磊', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/37174926/' },
+  { id: 'white-dress', cat: 'portrait', kind: 'photo', name: '白裙回眸', sub: '人物 · 清新', pos: '50% 35%', dim: 0.24, line: '白裙子回头笑，蝴蝶结在头发上。', credit: 'Pexels 摄影师', license: 'Pexels License', sourceName: 'Pexels', source: 'https://images.pexels.com/photos/28223306/pexels-photo-28223306.jpeg' },
+  { id: 'sunflower-smile', cat: 'portrait', kind: 'photo', name: '向日葵笑容', sub: '人物 · 甜美', pos: '45% 42%', dim: 0.24, line: '拿着向日葵笑得眼睛都弯了，甜度超标。', credit: 'Pexels 摄影师', license: 'Pexels License', sourceName: 'Pexels', source: 'https://images.pexels.com/photos/19267106/pexels-photo-19267106.jpeg' },
+  { id: 'hanfu-red', cat: 'portrait', kind: 'photo', name: '红梅汉服', sub: '人物 · 汉服', pos: '52% 32%', dim: 0.24, line: '红梅枝子旁边浅浅一笑，端庄又甜。', credit: 'YI REN', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/32995262/' },
+  { id: 'live-aurora', cat: 'live', kind: 'live', name: '极光流动', sub: '动态 · 极光', pos: '50% 42%', dim: 0.16, line: '极光在头顶慢慢飘，盯着看会走神。', credit: '', license: '', sourceName: '', source: '' },
+  { id: 'live-stars', cat: 'live', kind: 'live', name: '星河漫游', sub: '动态 · 星空', pos: '50% 55%', dim: 0.16, line: '星星一闪一闪，偶尔还有流星。', credit: '', license: '', sourceName: '', source: '' },
+  { id: 'live-rain', cat: 'live', kind: 'live', name: '雨幕夜话', sub: '动态 · 雨夜', pos: '35% 55%', dim: 0.16, line: '下雨的夜晚，适合开电台写东西。', credit: '', license: '', sourceName: '', source: '' },
+  { id: 'live-waves', cat: 'live', kind: 'live', name: '海浪呼吸', sub: '动态 · 海浪', pos: '50% 50%', dim: 0.16, line: '海浪一层一层推过来，节奏很慢。', credit: '', license: '', sourceName: '', source: '' },
 ] as const;
 export const PHOTO_WALLS = WALLS.filter((w) => w.kind === 'photo');
 export const LIVE_WALLS = WALLS.filter((w) => w.kind === 'live');
@@ -62,7 +64,7 @@ export const PROJECTS = [
     site: 'https://loong-zy.github.io/loong-blog/',
     tags: ['Astro', 'TypeScript', 'GitHub Pages'],
     status: '持续更新',
-    cover: 'cloudsea',
+    cover: 'pink-clouds',
   },
   {
     name: '桌面工具箱收藏',
@@ -71,7 +73,7 @@ export const PROJECTS = [
     site: '',
     tags: ['工具', '效率', '搞机'],
     status: '持续整理',
-    cover: 'sea-dusk',
+    cover: 'anime-glow-sea',
   },
 ];
 
@@ -92,13 +94,13 @@ export const TIMELINE = [
   { date: '2026-12-01', title: '挑框架', text: 'Astro、Hugo、Hexo 看了一圈，最后选了 Astro。' },
 ];
 
-// 相册：12 张真实照片主题（风景/动漫感/人物各 4），署名与授权都在 caption 里。
+// 相册：15 张精选主题（风景/动漫/人物各 5），署名与来源都在 caption 里。
 export const GALLERY = PHOTO_WALLS.map((w) => ({
   id: w.id,
   cat: w.cat,
   src: `/wallpapers/${w.id}.webp`,
   title: w.name,
-  caption: `${w.line} 摄影：${w.credit} · ${w.license} · ${w.sourceName}`,
+  caption: `${w.line} 作者/摄影：${w.credit} · ${w.license} · ${w.sourceName}`,
   credit: w.credit,
   license: w.license,
   source: w.source,
@@ -126,7 +128,7 @@ export const QUOTES = [
 
 // 追番与书单：数据驱动，在看/想看往这里加（status: 在看/想看/看完，progress 0-100）
 export const SHELF = [
-  { kind: '番剧', title: '葬送的芙莉莲', meta: '番剧', status: '在看', progress: 62, rating: 5, note: '我喜欢芙莉莲的慢，这个站的画风一半是跟她学的。', cover: 'sakura-sky' },
+  { kind: '番剧', title: '葬送的芙莉莲', meta: '番剧', status: '在看', progress: 62, rating: 5, note: '我喜欢芙莉莲的慢，这个站的画风一半是跟她学的。', cover: 'anime-sky-girl' },
 ];
 
 // 关于页技能/兴趣标签
