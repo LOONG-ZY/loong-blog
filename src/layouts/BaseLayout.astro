@@ -37,6 +37,24 @@ const isActive = (href: string) => {
   const h = url(href).replace(/\/$/, '') || '/';
   return href === '/' ? path === h || path.endsWith('/loong-blog') : path === h || path.startsWith(`${h}/`);
 };
+// 每页页眉有自己的版式性格：编号 + 英文大字 + 竖排字，不再同一个横幅模板
+const HEAD_STYLE: Record<string, { no: string; en: string; vert: string }> = {
+  music: { no: '01', en: 'MUSIC', vert: '夜晚电台' },
+  gallery: { no: '02', en: 'GALLERY', vert: '精选壁纸' },
+  projects: { no: '03', en: 'PROJECTS', vert: '折腾记录' },
+  tools: { no: '04', en: 'TOOLBOX', vert: '顺手工具' },
+  archive: { no: '05', en: 'ARCHIVE', vert: '全部文章' },
+  categories: { no: '06', en: 'CATEGORIES', vert: '按类找' },
+  tags: { no: '07', en: 'TAGS', vert: '标签云' },
+  notes: { no: '08', en: 'NOTES', vert: '碎碎念' },
+  shelf: { no: '09', en: 'SHELF', vert: '追番书单' },
+  friends: { no: '10', en: 'FRIENDS', vert: '串个门' },
+  guestbook: { no: '11', en: 'LETTERS', vert: '留言板' },
+  about: { no: '12', en: 'ABOUT', vert: '关于小站' },
+  posts: { no: '✦', en: 'READING', vert: '慢慢读' },
+};
+const headKey = path.split('/').filter(Boolean).find((s) => HEAD_STYLE[s]) || 'posts';
+const headStyle = HEAD_STYLE[headKey];
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site).href;
 ---
@@ -152,10 +170,15 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
 
   <div class="wrap">
     {pageTitle && (
-      <section class="pagehead">
-        {crumb && <nav class="crumb" aria-label="面包屑"><a href={url('/')}>首页</a><span aria-hidden="true"> / </span><span aria-current="page">{crumb.replace(/^首页\s*\/\s*/, '')}</span></nav>}
-        <h1>{pageTitle}</h1>
-        {pageDesc && <p>{pageDesc}</p>}
+      <section class={`pagehead ph-${headKey}`}>
+        <span class="ph-no" aria-hidden="true">{headStyle.no}</span>
+        <span class="ph-en" aria-hidden="true">{headStyle.en}</span>
+        <span class="ph-vert" aria-hidden="true">{headStyle.vert}</span>
+        <div class="ph-in">
+          {crumb && <nav class="crumb" aria-label="面包屑"><a href={url('/')}>首页</a><span aria-hidden="true"> / </span><span aria-current="page">{crumb.replace(/^首页\s*\/\s*/, '')}</span></nav>}
+          <h1>{pageTitle}</h1>
+          {pageDesc && <p>{pageDesc}</p>}
+        </div>
       </section>
     )}
 
@@ -189,6 +212,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     </div>
 
     <footer class="site">
+      <div class="foot-big" aria-hidden="true"><span data-profile="name">{PROFILE.name}</span><em>的小站 ✦ 慢慢收集，认真生活</em></div>
       <div class="foot-grid">
         <div>
           <a class="brand" href={url('/')}><span class="mark">✦</span><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
