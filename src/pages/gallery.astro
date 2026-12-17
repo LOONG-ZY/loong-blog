@@ -10,6 +10,15 @@ import { url } from '../lib/posts';
       <button class="wall-tab" data-gallery-cat={c.id} aria-selected="false">{c.label}</button>
     ))}
   </div>
+  <div class="filmstrip" aria-label="胶片带预览，横向滑动">
+    {GALLERY.slice(0, 10).map((g, i) => (
+      <figure class="film-frame" data-gallery={i} data-cat={g.cat} tabindex="0" role="button" aria-label={`放大查看 ${g.title}`}>
+        <img src={url(g.src.replace('/wallpapers/','/wallpapers/thumb/'))} width="560" height="315" alt={g.title} loading="lazy" decoding="async" />
+        <figcaption>{g.title}</figcaption>
+      </figure>
+    ))}
+    <span class="film-hint" aria-hidden="true">← 拖着看 →</span>
+  </div>
   <div class="gallery">
     {GALLERY.map((g, i) => (
       <figure class="gitem reveal" data-gallery={i} data-cat={g.cat} tabindex="0" role="button" aria-label={`放大查看 ${g.title}`}>

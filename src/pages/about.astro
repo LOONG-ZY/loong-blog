@@ -17,6 +17,17 @@ const monthList = [...months.entries()].sort();
 const maxMonth = Math.max(...monthList.map(([, n]) => n), 1);
 ---
 <BaseLayout title="关于 · LOONG 的小站" pageTitle="关于这个小站" pageDesc={`我是 ${PROFILE.name}，这是我的博客。写点在折腾的东西。`} crumb="首页 / 关于">
+  <section class="passport reveal" aria-label="站长名片">
+    <img class="passport-photo" data-profile-avatar src={PROFILE.avatar.startsWith('/') ? url(PROFILE.avatar) : PROFILE.avatar} width="160" height="160" alt={`${PROFILE.name} 的头像`} />
+    <div class="passport-fields">
+      <p><span>网名 NAME</span><b data-profile="name">{PROFILE.name}</b></p>
+      <p><span>签名 MOTTO</span><b data-profile="motto">{PROFILE.motto}</b></p>
+      <p><span>所在地 PLACE</span><b data-profile="location">{PROFILE.location || '没写，保密'}</b></p>
+      <p><span>开站 SINCE</span><b>{SITE.startDate}</b></p>
+    </div>
+    <span class="passport-stamp" aria-hidden="true">✦ 小站<br />认证</span>
+    <span class="passport-mrz" aria-hidden="true">LOONG&lt;&lt;BLOG&lt;&lt;SLOWLY&lt;&lt;COLLECT&lt;&lt;SERIOUSLY&lt;&lt;LIVE</span>
+  </section>
   <div class="card article reveal" style="padding:0;overflow:hidden">
     <div class="abody" style="padding-top:34px">
       <h2 style="margin-top:0">你好，我是 <span data-profile="name">{PROFILE.name}</span> 👋</h2>
