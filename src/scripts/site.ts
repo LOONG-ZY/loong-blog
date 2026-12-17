@@ -510,6 +510,24 @@ function initPage() {
     }
   });
 
+  // 主题分类标签页：打开时停在当前主题所属分类
+  const showWallCat = (cat: string) => {
+    document.querySelectorAll('[data-wall-cat]').forEach((t) =>
+      t.setAttribute('aria-selected', String((t as HTMLElement).dataset.wallCat === cat)));
+    document.querySelectorAll('[data-wall-panel]').forEach((pn) => {
+      (pn as HTMLElement).hidden = (pn as HTMLElement).dataset.wallPanel !== cat;
+    });
+  };
+  document.querySelectorAll('[data-wall-cat]').forEach((t) => {
+    const el = t as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => showWallCat(el.dataset.wallCat!));
+  });
+  const curPick = document.querySelector(`[data-wall-pick="${root.dataset.wall}"]`);
+  const curPanel = curPick?.closest('[data-wall-panel]') as HTMLElement | null;
+  if (curPanel) showWallCat(curPanel.dataset.wallPanel!);
+
   document.querySelectorAll('[data-wall-pick]').forEach((b) => {
     const el = b as HTMLElement;
     if (el.dataset.bound) return;
