@@ -1836,3 +1836,7 @@ aside .profile .stats{border-top:1.5px dashed var(--outline)}
 @media(prefers-reduced-motion:reduce){
   .note-card.reveal.in,.bento-notes a,.bento-music:hover,.bento-gallery:hover{transform:none}
 }
+
+/* 番茄钟大字防裁切：窄格自适应字号 */
+.tools-grid .card{min-width:0}
+.pomo{font-size:clamp(32px,3.2vw,57px);letter-spacing:-.04em;white-space:nowrap;max-width:100%;overflow:visible}
