@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { NAV, SITE, PHOTO_WALLS, LIVE_WALLS } from '../data/site';
+import { NAV, SITE, WALLS, WALL_CATS } from '../data/site';
 import { allPosts, taxonomy, url } from '../lib/posts';
 import '../styles/global.css';
 
@@ -73,7 +73,9 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <script is:inline>
     try {
       var root = document.documentElement;
-      var WALL_IDS = ['milkyway','aurora','mistwood','sakura','azure','snowpeak','citynight','cloudsea','live-aurora','live-stars','live-rain','live-waves'];
+      var WALL_IDS = ['milkyway','aurora-lake','snowpeak','cloudsea','summer-clouds','sakura-sky','sea-dusk','sunset-waves','golden-portrait','wheat-dress','dark-bloom','sea-silhouette','live-aurora','live-stars','live-rain','live-waves'];
+      var WALL_OLD = {aurora:'aurora-lake',mistwood:'sakura-sky',sakura:'sakura-sky',azure:'sea-dusk',citynight:'sea-dusk'};
+      if (WALL_OLD[savedWall]) savedWall = WALL_OLD[savedWall];
       var savedWall = localStorage.getItem('loong-wall');
       root.dataset.wall = WALL_IDS.indexOf(savedWall) >= 0 ? savedWall : 'milkyway';
       if (root.dataset.wall.indexOf('live-') !== 0) {
@@ -223,25 +225,27 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <div><h2>外观设置</h2><p class="sub">换张壁纸，整站颜色跟着变。选完记在你的浏览器里。</p></div>
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
-      <h3 class="wall-group">真实照片 <span>4K 原图，站内优化版</span></h3>
-      <div class="wallgrid">
-        {PHOTO_WALLS.map((w) => (
-          <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
-            <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="560" height="315" alt={w.name} loading="lazy" decoding="async" />
-            <b>{w.name}</b><span>{w.sub} · {w.credit}</span>
-          </button>
+      <div class="wall-tabs" role="tablist" aria-label="主题分类">
+        {WALL_CATS.map((c, i) => (
+          <button class="wall-tab" role="tab" data-wall-cat={c.id} aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>
         ))}
       </div>
-      <h3 class="wall-group">动态主题 <span>会动，但不卡；切到后台自动停</span></h3>
-      <div class="wallgrid">
-        {LIVE_WALLS.map((w) => (
-          <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
-            <span class={`wall-live-preview ${w.id}`} aria-hidden="true"></span>
-            <b>{w.name}</b><span>{w.sub}</span>
-          </button>
-        ))}
-      </div>
-      <p class="muted small wall-credit">照片都来自 Wikimedia Commons，摄影师和授权写在相册页。以前那几张 AI 生成的壁纸已经下线了。</p>
+      {WALL_CATS.map((c, i) => (
+        <div class="wall-panel" data-wall-panel={c.id} hidden={i !== 0}>
+          <p class="muted small wall-hint">{c.hint}</p>
+          <div class="wallgrid">
+            {WALLS.filter((w) => w.cat === c.id).map((w) => (
+              <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
+                {w.kind === 'live'
+                  ? <span class={`wall-live-preview ${w.id}`} aria-hidden="true"></span>
+                  : <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="560" height="315" alt={w.name} loading="lazy" decoding="async" style={`object-position:${w.pos}`} />}
+                <b>{w.name}</b><span>{w.sub}{w.credit ? ` · ${w.credit}` : ''}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="muted small wall-credit">照片来自 Pexels 和 Wikimedia Commons，摄影师和授权写在相册页。动漫感那类是真实照片拍出的二次元氛围，没用 AI 图，也没用版权角色图。</p>
       <div style="margin-top:10px">
         <div class="setrow">
           <div><b>明暗模式</b><span>跟随系统，或手动指定</span></div>
