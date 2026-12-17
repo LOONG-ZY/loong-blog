@@ -6,10 +6,10 @@ export const url = (p: string) => `${BASE}${p.startsWith('/') ? p : `/${p}`}`;
 
 const COVERS: Record<string, string> = {
   '日常随笔': 'cloudsea',
-  'AI 探索': 'citynight',
-  '音乐': 'azure',
+  'AI 探索': 'milkyway',
+  '音乐': 'sea-dusk',
   '工具箱': 'milkyway',
-  '建站笔记': 'sakura',
+  '建站笔记': 'sakura-sky',
 };
 
 export function coverOf(post: Post): string {
