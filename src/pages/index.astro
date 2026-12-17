@@ -80,7 +80,7 @@ const CAT_ICON: Record<string, string> = {
   <div class="section-head reveal"><h2>◈ 按分类找</h2><span class="line"></span><a href={url('/categories/')}>全部分类 →</a></div>
   <div class="catgrid">
     {cats.map(([c, n]) => (
-      <a class="catcard wall reveal" href={url(`/categories/${encodeURIComponent(c)}/`)} style={`--catwall:url('/loong-blog/wallpapers/thumb/${['milkyway','sakura-sky','sea-dusk','aurora-lake','summer-clouds','cloudsea','snowpeak','sunset-waves'][cats.findIndex(([x]) => x === c) % 8]}.webp')`}>
+      <a class="catcard wall reveal" href={url(`/categories/${encodeURIComponent(c)}/`)} style={`--catwall:url('/loong-blog/wallpapers/thumb/${['pink-clouds','anime-sky-girl','maldives-sea','aurora-violet','sakura-blue','galaxy-dream','anime-ferris','hanfu-pink'][cats.findIndex(([x]) => x === c) % 8]}.webp')`}>
         <span class="g">{CAT_ICON[c] || '✦'}</span>
         <b>{c}</b>
         <span>{n} 篇文章</span>
