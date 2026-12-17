@@ -11,6 +11,36 @@ const esc = (s: string) =>
 const fmtTime = (s: number) =>
   Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 
+
+/* 个人资料本地版：编辑资料页存的 loong-profile，立即盖过站内默认资料（只影响这台设备） */
+function applyLocalProfile() {
+  let prof: any = null;
+  try { prof = JSON.parse(localStorage.getItem('loong-profile') || 'null'); } catch {}
+  if (!prof) return;
+  const setText = (key: string, val: unknown) => {
+    if (typeof val !== 'string' || !val) return;
+    document.querySelectorAll(`[data-profile="${key}"]`).forEach((el) => { el.textContent = val; });
+  };
+  setText('name', prof.name); setText('bio', prof.bio);
+  setText('motto', prof.motto); setText('location', prof.location);
+  document.querySelectorAll<HTMLElement>('[data-profile-location-wrap]').forEach((el) => {
+    el.hidden = !prof.location;
+  });
+  if (typeof prof.avatar === 'string' && prof.avatar) {
+    const src = prof.avatar.startsWith('/') ? `${BASE}${prof.avatar}` : prof.avatar;
+    document.querySelectorAll<HTMLImageElement>('[data-profile-avatar]').forEach((img) => { img.src = src; });
+  }
+  const links = prof.links || {};
+  document.querySelectorAll<HTMLAnchorElement>('[data-profile-link]').forEach((a) => {
+    const key = a.dataset.profileLink!;
+    const val = links[key];
+    if (typeof val !== 'string') return;
+    if (!val) { a.hidden = true; return; }
+    a.hidden = false;
+    a.href = key === 'email' ? `mailto:${val}` : val;
+  });
+}
+
 /* ---------- 播放器（跨页持久，失败自动跳下一首） ---------- */
 function initPlayer() {
   if (window.__loongPlayer) return window.__loongPlayer;
@@ -428,6 +458,7 @@ function initDynWall() {
 
 /* ---------- 每页初始化 ---------- */
 function initPage() {
+  applyLocalProfile();
   initPlayer();
   initDynWall();
   const root = document.documentElement;
@@ -623,7 +654,9 @@ function initPage() {
     if (btn.dataset.bound) return;
     btn.dataset.bound = '1';
     btn.addEventListener('click', async () => {
-      const card = '✦ LOONG 的小站 · 慢慢收集，认真生活\nAI Agent / 音乐 / 实用工具\nhttps://loong-zy.github.io/loong-blog/';
+      let prof: any = null;
+      try { prof = JSON.parse(localStorage.getItem('loong-profile') || 'null'); } catch {}
+      const card = `✦ ${prof?.name || 'LOONG'} 的小站 · ${prof?.motto || '慢慢收集，认真生活'}\n${prof?.bio || 'AI Agent / 音乐 / 实用工具'}\nhttps://loong-zy.github.io/loong-blog/`;
       try { await navigator.clipboard.writeText(card); btn.textContent = '✓ 名片已复制'; } catch { btn.textContent = '复制失败'; }
       setTimeout(() => (btn.textContent = '复制名片'), 2200);
     });
