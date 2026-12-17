@@ -73,7 +73,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <script is:inline>
     try {
       var root = document.documentElement;
-      var WALL_IDS = ['pink-clouds','sakura-blue','aurora-violet','maldives-sea','galaxy-dream','anime-sky-girl','anime-ferris','anime-kimono','anime-sea-crossing','anime-glow-sea','cartoon-cake-girl','cartoon-fox-pot','cartoon-cake-nap','cartoon-cat-duo','cartoon-red-flower','live-aurora','live-stars','live-rain','live-waves'];
+      var WALL_IDS = ['pink-clouds','sakura-blue','aurora-violet','maldives-sea','galaxy-dream','anime-sky-girl','anime-ferris','anime-kimono','anime-sea-crossing','anime-glow-sea','cartoon-cake-girl','cartoon-fox-pot','cartoon-cake-nap','cartoon-cat-duo','cartoon-red-flower','aurora-pines','rainbow-falls','sakura-avenue','snow-lake','cloud-sunset','anime-frieren','anime-furina','anime-firefly','anime-linkclick','anime-arknights','cartoon-forest','cartoon-snowglobe','cartoon-anya','live-aurora','live-stars','live-rain','live-waves','live-sakura','live-fireflies','live-snow','live-meteor'];
       var WALL_OLD = {milkyway:'galaxy-dream','aurora-lake':'aurora-violet',snowpeak:'aurora-violet',cloudsea:'pink-clouds','summer-clouds':'anime-sky-girl','sakura-sky':'sakura-blue','sea-dusk':'anime-glow-sea','sunset-waves':'maldives-sea','golden-portrait':'cartoon-cake-girl','wheat-dress':'cartoon-cake-nap','dark-bloom':'cartoon-red-flower','sea-silhouette':'cartoon-cat-duo','hanfu-pink':'cartoon-cake-girl','sakura-girl':'cartoon-fox-pot','white-dress':'cartoon-cake-nap','sunflower-smile':'cartoon-cat-duo','hanfu-red':'cartoon-red-flower'};
       var savedWall = localStorage.getItem('loong-wall');
       if (WALL_OLD[savedWall]) savedWall = WALL_OLD[savedWall];
@@ -246,7 +246,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           </div>
         </div>
       ))}
-      <p class="muted small wall-credit">风景来自 Pexels，动漫和卡通人物从 Wallhaven 精选（原创/通用角色），作者和来源写在相册页。没用 AI 图。</p>
+      <p class="muted small wall-credit">一共 36 个主题：风景来自 Pexels，动漫和卡通从 Wallhaven 精选（中日热门人物都有），作者和来源写在相册页。没用 AI 图。</p>
       <div style="margin-top:10px">
         <div class="setrow">
           <div><b>明暗模式</b><span>跟随系统，或手动指定</span></div>
