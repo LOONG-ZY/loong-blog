@@ -1,6 +1,6 @@
 ---
 import { allPosts, taxonomy, url } from '../lib/posts';
-import { SITE } from '../data/site';
+import { SITE, PROFILE } from '../data/site';
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
 const TAG_LIMIT = 12;
@@ -8,16 +8,18 @@ const TAG_LIMIT = 12;
 <aside aria-label="侧边栏">
   <div class="panel profile reveal">
     <div class="banner"></div>
-    <img class="avatar" src={url('/wallpapers/thumb/sakura-girl.webp')} width="160" height="160" alt="LOONG 的头像" />
-    <div class="name">{SITE.author}</div>
-    <p class="bio">写 AI、音乐和工具。更新随缘，慢慢来。<br /><span class="small">开站于 {SITE.startDate} · 已运行 <b id="runDays">—</b> 天</span></p>
+    <img class="avatar" data-profile-avatar src={PROFILE.avatar.startsWith('/') ? url(PROFILE.avatar) : PROFILE.avatar} width="160" height="160" alt={`${PROFILE.name} 的头像`} />
+    <div class="name" data-profile="name">{PROFILE.name}</div>
+    <p class="bio"><span data-profile="bio">{PROFILE.bio}</span><br /><span class="small" data-profile-location-wrap hidden={!PROFILE.location}>📍 <span data-profile="location">{PROFILE.location}</span> · </span><span class="small">开站于 {SITE.startDate} · 已运行 <b id="runDays">—</b> 天</span></p>
     <div class="stats">
       <a href={url('/archive/')}><b>{posts.length}</b><span>文章</span></a>
       <a href={url('/categories/')}><b>{cats.length}</b><span>分类</span></a>
       <a href={url('/tags/')}><b>{tags.length}</b><span>标签</span></a>
     </div>
     <div class="social">
-      <a href={SITE.github} target="_blank" rel="noopener">GitHub</a>
+      <a data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener" hidden={!PROFILE.links.github}>GitHub</a>
+      <a data-profile-link="email" href={PROFILE.links.email ? `mailto:${PROFILE.links.email}` : '#'} hidden={!PROFILE.links.email}>邮箱</a>
+      <a data-profile-link="website" href={PROFILE.links.website || '#'} target="_blank" rel="noopener" hidden={!PROFILE.links.website}>主页</a>
       <a href={url('/rss.xml')}>RSS 订阅</a>
       <a href={url('/about/')}>关于我</a>
     </div>
