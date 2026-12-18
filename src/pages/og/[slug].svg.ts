@@ -1,4 +1,5 @@
 import { allPosts } from '../../lib/posts';
+import { SITE } from '../../data/site';
 
 // 每篇文章一张 OG 标题图（借鉴 AstroPaper 动态 OG）：构建时生成 SVG，零额外依赖
 export async function getStaticPaths() {
@@ -35,10 +36,10 @@ export async function GET({ props }: any) {
   <rect width="1200" height="630" fill="url(#g)"/>
   <circle cx="1040" cy="110" r="190" fill="rgba(255,255,255,.10)"/>
   <circle cx="1120" cy="520" r="260" fill="rgba(255,255,255,.08)"/>
-  <text x="80" y="120" font-size="34" letter-spacing="8" fill="rgba(255,255,255,.85)" font-family="'Noto Sans SC',sans-serif">✦ LOONG 的小站</text>
+  <text x="80" y="120" font-size="34" letter-spacing="8" fill="rgba(255,255,255,.85)" font-family="'Noto Sans SC',sans-serif">✦ ${esc(SITE.name)}</text>
   <text x="80" y="185" font-size="30" fill="rgba(255,255,255,.9)" font-family="'Noto Sans SC',sans-serif">${esc(p.data.category)}${p.data.spell ? ` · ${esc(p.data.spell)}` : ''}</text>
   ${titleSvg}
-  <text x="80" y="565" font-size="30" fill="rgba(255,255,255,.85)" font-family="'Noto Serif SC',serif">慢慢收集，认真生活</text>
+  <text x="80" y="565" font-size="30" fill="rgba(255,255,255,.85)" font-family="'Noto Serif SC',serif">${esc(SITE.tagline)}</text>
 </svg>`;
   return new Response(svg, { headers: { 'Content-Type': 'image/svg+xml' } });
 }
