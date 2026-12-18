@@ -49,6 +49,7 @@ const HEAD_STYLE: Record<string, { no: string; en: string; vert: string }> = {
   shelf: { no: '09', en: 'SHELF', vert: '追番书单' },
   friends: { no: '10', en: 'FRIENDS', vert: '串个门' },
   guestbook: { no: '11', en: 'LETTERS', vert: '留言板' },
+  subscribe: { no: '✉', en: 'SUBSCRIBE', vert: '追更不用催' },
   about: { no: '12', en: 'ABOUT', vert: '关于小站' },
   posts: { no: '✦', en: 'READING', vert: '慢慢读' },
 };
@@ -205,7 +206,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         </div>
         <div>
           <h4>订阅与源码</h4>
-          <a class="flink" href={url('/rss.xml')}>RSS 订阅</a>
+          <a class="flink" href={url('/subscribe/')}>RSS 订阅</a>
           <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
           <a class="flink" data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener">GitHub</a>
           <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
