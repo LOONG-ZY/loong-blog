@@ -7,7 +7,7 @@ tags: ["随笔", "开站"]
 spell: "No.001"
 glyph: "✦"
 note: "第一篇，先占个坑。以后慢慢补，不保证更新频率。"
-pinned: true
+pinned: false
 ---
 
 说实话，这个站的来历挺随意的。我在 GitHub 上 Star 了一个叫 RyuChan 的博客模板，看着顺眼，就想着：要不我也弄一个？
