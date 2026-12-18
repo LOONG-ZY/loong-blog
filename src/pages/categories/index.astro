@@ -5,7 +5,7 @@ const posts = await allPosts();
 const { cats } = taxonomy(posts);
 const ICON: Record<string, string> = { '日常随笔': '☾', 'AI 探索': '✦', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘' };
 ---
-<BaseLayout title="分类 · LOONG 的小站" pageTitle="分类" pageDesc="按主题找文章，就这几个分类。" crumb="首页 / 分类">
+<BaseLayout title="分类" pageTitle="分类" pageDesc="按主题找文章，就这几个分类。" crumb="首页 / 分类">
   <div class="catgrid">
     {cats.map(([c, n]) => (
       <a class="catcard reveal" href={url(`/categories/${encodeURIComponent(c)}/`)}>
