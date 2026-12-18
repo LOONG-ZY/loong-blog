@@ -17,9 +17,20 @@ const CAT_ICON: Record<string, string> = {
   '日常随笔': '☾', 'AI 探索': '✦', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
 };
 ---
-<BaseLayout explore={false}>
+<BaseLayout>
   <StarStage slot="bleed" variant="home" />
   <div id="home-content" class="home-content-anchor"></div>
+  <section class="now-bar reveal" id="nowBar" aria-label="此刻">
+    <div class="now-left">
+      <b class="now-clock" id="nowClock">--:--</b>
+      <span class="now-greet" id="nowGreet">慢慢来。</span>
+      <span class="now-wx" id="nowWx" hidden></span>
+    </div>
+    <div class="now-actions">
+      <button class="btn tonal" type="button" id="nowRadio" aria-pressed="false">📻 听会儿电台</button>
+      <a class="btn tonal" href={url('/write/')}>✎ 记一笔</a>
+    </div>
+  </section>
   <section class="bento" aria-label="今日星签与小站拼贴">
     <div class="bento-tile bento-daily reveal">
       <span class="eyebrow-lite">✦ 今天先看这篇</span>

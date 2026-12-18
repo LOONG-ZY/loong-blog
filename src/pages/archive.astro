@@ -25,7 +25,7 @@ const lanes = cats.map(([c], i) => ({
   points: starPos.filter((s) => s.p.data.category === c).sort((a, b) => a.x - b.x),
 }));
 ---
-<BaseLayout title="归档 · LOONG 的小站" pageTitle="归档" pageDesc={`一共 ${posts.length} 篇，新的在前面。也能切到星座视图，把文章当星星看，纯属好玩。`} crumb="首页 / 归档">
+<BaseLayout title="归档" pageTitle="归档" pageDesc={`一共 ${posts.length} 篇，新的在前面。也能切到星座视图，把文章当星星看，纯属好玩。`} crumb="首页 / 归档">
   <div class="row reveal" style="margin-bottom:16px">
     <div class="seg" role="group" aria-label="归档视图切换">
       <button data-archive-view="timeline" class="on" aria-pressed="true">▤ 时间轴</button>

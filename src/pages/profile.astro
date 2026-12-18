@@ -5,9 +5,8 @@ import { url } from '../lib/posts';
 // 编辑个人资料：本地保存立即生效（只这台设备）；用 GitHub 令牌发布到仓库后全站生效。
 ---
 <BaseLayout
-  title="编辑资料 · LOONG 的小站"
+  title="编辑资料"
   description="改头像、网名、简介，本地保存或直接发布全站。"
-  explore={false}
   reading={true}
   noindex={true}
 >
@@ -42,7 +41,7 @@ import { url } from '../lib/posts';
         </div>
 
         <div class="pf-two">
-          <label class="pf-field"><span>网名</span><input id="pfName" type="text" maxlength="24" placeholder="比如 LOONG" autocomplete="off" /></label>
+          <label class="pf-field"><span>网名</span><input id="pfName" type="text" maxlength="24" placeholder="比如你的网名" autocomplete="off" /></label>
           <label class="pf-field"><span>所在地 <em>可空</em></span><input id="pfLocation" type="text" maxlength="30" placeholder="比如 中国 · 杭州" autocomplete="off" /></label>
         </div>
         <label class="pf-field"><span>简介</span><textarea id="pfBio" rows="2" maxlength="120" placeholder="一两句介绍自己"></textarea></label>

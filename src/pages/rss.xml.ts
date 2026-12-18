@@ -1,11 +1,12 @@
 import rss from '@astrojs/rss';
 import { allPosts } from '../lib/posts';
+import { SITE } from '../data/site';
 
 export async function GET(context: any) {
   const posts = await allPosts();
   return rss({
-    title: 'LOONG 的小站',
-    description: '慢慢收集，认真生活。',
+    title: SITE.name,
+    description: SITE.tagline + '。',
     site: context.site,
     items: posts.map(p => ({
       title: p.data.title,

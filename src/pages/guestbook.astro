@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { GISCUS, SITE } from '../data/site';
+import { GISCUS, PROFILE, SITE } from '../data/site';
 // 留言板（借鉴 Butterfly 信封留言墙）：Giscus 配置好后自动启用，未配置不假装能留言
 const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
 const letters = [
   { from: '芙莉莲', text: '路过的话，留句话再走吧。不急。', tone: 1 },
-  { from: '站长 LOONG', text: '留言功能还没接好，我知道。接好了第一时间把这条换掉。', tone: 3 },
+  { from: `站长 ${PROFILE.name}`, text: '留言功能还没接好，我知道。接好了第一时间把这条换掉。', tone: 3 },
 ];
 ---
-<BaseLayout title="留言板 · LOONG 的小站" pageTitle="✉ 留言板" pageDesc="路过留句话。留言走 GitHub 账号，不用再注册别的。" crumb="首页 / 留言板">
+<BaseLayout title="留言板" pageTitle="✉ 留言板" pageDesc="路过留句话。留言走 GitHub 账号，不用再注册别的。" crumb="首页 / 留言板">
   <div class="envelope-wall">
     {letters.map((l) => (
       <article class={`envelope reveal tone-${l.tone}`}>
