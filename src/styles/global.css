@@ -1,4 +1,4 @@
-/* LOONG 的小站 — 设计系统：Material 3 Expressive 质感，动态配色随壁纸变化。原创实现。 */
+/* 个人小站 — 设计系统：Material 3 Expressive 质感，动态配色随壁纸变化。原创实现。 */
 :root{
   --wall:url('/loong-blog/wallpapers/pink-clouds.webp');--wall-pos:50% 45%;--wall-dim:.24;--seed:#4f5fd5;--seed2:#d4a94e;--bg:#eef0fa;--bg2:#e0e4f6;--surface:#f7f8fd;--surface2:#fdfdff;--surface3:#e6e9f7;--on:#22263a;--muted:#5d637e;--faint:#8b90a8;--primary:#3d4bb8;--on-primary:#f4f6ff;--primary-container:#d7dcf7;--on-primary-container:#141c4d;--secondary-container:#e6e2d4;--on-secondary-container:#3d3a2c;--outline:rgba(60,70,150,.18);--outline-soft:rgba(60,70,150,.10);--glass:rgba(247,248,253,.72);
   --shadow-sm:0 2px 10px rgba(40,45,90,.08);--shadow:0 12px 36px rgba(40,45,90,.13);--shadow-lg:0 24px 60px rgba(35,40,85,.20);
@@ -901,7 +901,6 @@ button.star-setrow:hover{background:rgba(120,160,255,.18)}
   /* 右侧短内容时探索块贴齐行底，与左栏底对齐，不留尾巴空白 */
   .layout>main{display:flex;flex-direction:column;min-width:0}
   .layout>main>*{min-width:0}
-  .explore-wrap{margin-top:auto;padding-top:36px}
 }
 /* 折叠面板（公告/小站信息）：默认收起，点标题展开 */
 details.fold summary{cursor:pointer;font-size:15px;font-weight:700;letter-spacing:.08em;list-style:none;display:flex;align-items:center;gap:8px}
@@ -914,23 +913,11 @@ details.fold[open] summary::after{transform:rotate(90deg)}
 .more-btn{margin-top:12px;border:0;background:transparent;color:var(--primary);font-size:13.5px;font-weight:700;cursor:pointer;padding:4px 2px}
 .more-btn:hover{text-decoration:underline}
 /* 短页填充：继续探索（最近文章 + 星图/随机/归档入口） */
-.explore-fill{border:1px solid var(--outline-soft);border-radius:var(--radius);background:color-mix(in srgb,var(--surface) 93%,transparent);box-shadow:var(--shadow-sm);padding:22px 24px}
-.explore-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-.explore-head h2{font-family:var(--font-serif);font-size:20px;margin:0}
-.explore-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);color:var(--on);border:1.5px solid var(--outline);border-radius:999px;min-height:40px;padding:7px 15px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none}
-.explore-btn:hover{border-color:var(--primary);color:var(--primary)}
-.explore-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.explore-item{display:block;background:var(--surface2);border:1px solid var(--outline-soft);border-radius:18px;padding:14px 16px;transition:.2s}
-.explore-item:hover{background:var(--primary-container);transform:translateY(-2px)}
-.explore-cat{display:block;font-size:12px;font-weight:700;color:var(--primary);letter-spacing:.06em;margin-bottom:4px}
-.explore-title{display:block;font-weight:600;line-height:1.55;font-size:14.5px}
 @media(max-width:920px){
   /* 移动端侧栏在内容下方：隐藏次要面板（公告/天气/小站信息），
      不再拖着一条长尾巴；个人卡/一言/分类/最近/标签保留 */
   aside{max-height:none;overflow:visible}
   aside .panel-optional{display:none}
-  .explore-wrap{margin-top:36px}
-  .explore-grid{grid-template-columns:1fr}
 }
 
 /* ===== v7：左栏 bug 修复 + 首页星图改内嵌银河面板 =====
@@ -1107,7 +1094,6 @@ html[data-theme="dark"] .chip:hover{background:var(--primary-container);color:va
 .namecard b{font-family:var(--font-serif);font-size:20px;display:block}
 .namecard span{color:var(--muted);font-size:14px}
 body.immersive .topbar,body.immersive aside,body.immersive .player,body.immersive footer.site,
-body.immersive .explore-wrap,body.immersive #toTop{display:none!important}
 body.immersive .layout{grid-template-columns:minmax(0,1fr)}
 body.immersive .article-shell{grid-template-columns:minmax(0,820px);justify-content:center}
 body.immersive .toc{display:none}
@@ -1401,7 +1387,6 @@ html[data-layout="grid"] .postgrid.magazine .mag-cell{display:block}
 /* --- 按钮/圆角/间距统一 --- */
 .btn{min-height:var(--btn-h);padding:10px 22px}
 button.ghost,button.primary{min-height:var(--btn-h)}
-.explore-btn{min-height:40px}
 .card{border-radius:var(--r-lg)}
 .grid2{align-items:start}
 .grid2 .card{margin-bottom:0}
@@ -1421,7 +1406,6 @@ footer.site{margin-top:52px;padding:36px 40px 24px}
   .article .acover{height:200px}
   .prevnext{gap:12px}
   .prevnext a{padding:17px 20px}
-  .explore-fill{padding:19px 18px}
   .daily-pick-main .btn{flex:1;justify-content:center}
 }
 /* 播放器/回顶避开刘海与手势条 */
@@ -1840,3 +1824,44 @@ aside .profile .stats{border-top:1.5px dashed var(--outline)}
 /* 番茄钟大字防裁切：窄格自适应字号 */
 .tools-grid .card{min-width:0}
 .pomo{font-size:clamp(32px,3.2vw,57px);letter-spacing:-.04em;white-space:nowrap;max-width:100%;overflow:visible}
+
+/* --- v19：命令面板 / 此刻条 / 阅读工具条 --- */
+.cmd-hit{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;
+  font:inherit;color:inherit;cursor:pointer;padding:12px 16px}
+.cmd-ic{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;font-size:19px;
+  border-radius:13px;background:var(--primary-container)}
+.cmd-tx{flex:1;min-width:0}
+.cmd-tx p{margin:2px 0 0}
+.cmd-go{color:var(--faint);font-weight:800}
+.now-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:6px 0 16px;padding:16px 22px;border-radius:22px;border:1px solid var(--outline-soft);
+  background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:var(--shadow-sm)}
+.now-left{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}
+.now-clock{font-family:var(--font-serif);font-size:32px;line-height:1;color:var(--primary);
+  font-variant-numeric:tabular-nums}
+.now-greet{font-weight:600}
+.now-wx{color:var(--muted);font-size:13.5px;padding:3px 10px;border-radius:999px;
+  background:var(--surface3)}
+.now-actions{display:flex;gap:10px;flex-wrap:wrap}
+.read-bar{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:60;
+  display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 90%,transparent);
+  border:1px solid var(--outline-soft);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.read-bar button{width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;
+  background:transparent;color:var(--on);font:700 14px var(--font);transition:.18s}
+.read-bar button:hover{background:var(--primary-container);color:var(--primary)}
+.read-bar button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+body.immersive .read-bar{opacity:.35}
+body.immersive .read-bar:hover{opacity:1}
+@media(max-width:760px){
+  .now-bar{padding:14px 16px}
+  .now-clock{font-size:26px}
+  .now-actions .btn{flex:1;justify-content:center}
+  .now-actions{width:100%}
+  .read-bar{right:50%;top:auto;bottom:calc(96px + env(safe-area-inset-bottom));
+    transform:translateX(50%);flex-direction:row;padding:6px}
+  .read-bar button{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){.read-bar,.cmd-hit{transition:none}}
+
+body:has(.read-bar) #toTop{display:none!important}
