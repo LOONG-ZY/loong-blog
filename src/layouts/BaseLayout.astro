@@ -9,7 +9,6 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
-  explore?: boolean;
   pageTitle?: string;
   pageDesc?: string;
   crumb?: string;
@@ -19,9 +18,8 @@ interface Props {
   noindex?: boolean;
 }
 const {
-  title = `${SITE.name} · ${SITE.tagline}`,
+  title: titleProp,
   description = SITE.description,
-  explore = true,
   pageTitle,
   pageDesc,
   crumb,
@@ -30,6 +28,7 @@ const {
   reading = false,
   noindex = false,
 } = Astro.props;
+const title = titleProp ? `${titleProp} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -66,6 +65,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex, nofollow" />}
   <meta name="author" content={SITE.author} />
+  <meta name="site-name" content={SITE.name} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
   <link rel="manifest" href={url('/manifest.webmanifest')} />
@@ -161,10 +161,6 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span>{n.icon}</span>{n.label}</a>
         ))}
       </nav>
-      <p class="row" style="margin-top:18px">
-        <button class="ghost" id="drawerSearch">🔍 搜索文章</button>
-        <button class="ghost" id="drawerWall">🖼 外观设置</button>
-      </p>
     </div>
   </div>
 
@@ -188,26 +184,6 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       {!reading && <Sidebar />}
       <main id="main" tabindex="-1">
         <slot />
-        {explore && (<div class="explore-wrap">
-          <section class="explore-fill" aria-label="继续探索">
-            <div class="explore-head">
-              <h2>✦ 再逛逛</h2>
-              <div class="row">
-                <a class="ghost explore-btn" href={url('/#star-stage')}>🌌 回首页星图</a>
-                <button class="ghost explore-btn" type="button" id="randomPostMain">🎲 随机文章</button>
-                <a class="ghost explore-btn" href={url('/archive/')}>全部归档</a>
-              </div>
-            </div>
-            <div class="explore-grid">
-              {posts.slice(0, 3).map((p) => (
-                <a class="explore-item" href={url(`/posts/${p.id}/`)}>
-                  <span class="explore-cat">{p.data.category}</span>
-                  <span class="explore-title">{p.data.title}</span>
-                </a>
-              ))}
-            </div>
-          </section>
-        </div>)}
       </main>
     </div>
 
@@ -322,13 +298,13 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     </div>
   </div>
 
-  <div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="搜索文章">
+  <div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="命令面板：搜索与快捷操作">
     <div class="sheet">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div><h2>搜索</h2><p class="sub">标题、正文、分类与标签都能搜，支持 ↑↓ 选择、回车打开。</p></div>
+        <div><h2>想去哪儿？</h2><p class="sub">搜文章，或者直接跳板块、换壁纸、听电台。↑↓ 选择，回车执行。</p></div>
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
-      <p style="margin:18px 0 6px"><input id="searchInput" placeholder="输入关键词，如 音乐 / Agent / 工具" autocomplete="off" /></p>
+      <p style="margin:18px 0 6px"><input id="searchInput" placeholder="搜文章，或输入「音乐 / 壁纸 / 随机 / 写一笔」" autocomplete="off" /></p>
       <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词搜文章，或者点个标签。<div class="chips" style="justify-content:center;margin-top:14px">{tags.slice(0, 8).map(([tag]) => <button class="chip" type="button" data-search-tag={tag}>#{tag}</button>)}</div></div></div>
     </div>
   </div>
