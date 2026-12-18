@@ -78,7 +78,7 @@ export const LIVE_WALLS = WALLS.filter((w) => w.kind === 'live');
 // 项目：真实项目，链接可直接访问；新项目往这里加一条即可。
 export const PROJECTS = [
   {
-    name: 'LOONG 的小站（本博客）',
+    name: `${profile.name} 的小站（本博客）`,
     desc: '就是你现在看的这个站。Astro 搭的，有星图导航、音乐播放器，推代码自动部署。',
     url: 'https://github.com/LOONG-ZY/loong-blog',
     site: 'https://loong-zy.github.io/loong-blog/',
