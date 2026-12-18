@@ -12,6 +12,15 @@ const fmtTime = (s: number) =>
   Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 
 
+/* 站名跟资料走：构建时写在 meta 里，本地改了网名就换成本地版 */
+function siteName(): string {
+  try {
+    const prof = JSON.parse(localStorage.getItem('loong-profile') || 'null');
+    if (prof?.name) return `${prof.name} 的小站`;
+  } catch {}
+  return document.querySelector('meta[name="site-name"]')?.getAttribute('content') || '我的小站';
+}
+
 /* 个人资料本地版：编辑资料页存的 loong-profile，立即盖过站内默认资料（只影响这台设备） */
 function applyLocalProfile() {
   let prof: any = null;
@@ -22,6 +31,18 @@ function applyLocalProfile() {
     document.querySelectorAll(`[data-profile="${key}"]`).forEach((el) => { el.textContent = val; });
   };
   setText('name', prof.name); setText('bio', prof.bio);
+  // 本地网名同步到浏览器标题与元数据，文章页也不再是旧名字
+  if (typeof prof.name === 'string' && prof.name) {
+    const built = document.querySelector('meta[name="site-name"]')?.getAttribute('content');
+    const mine = `${prof.name} 的小站`;
+    if (built && built !== mine) {
+      document.title = document.title.split(built).join(mine);
+      document.querySelectorAll('meta[property="og:site_name"],meta[property="og:title"],meta[name="twitter:title"]')
+        .forEach((m) => m.setAttribute('content', (m.getAttribute('content') || '').split(built).join(mine)));
+      const author = document.querySelector('meta[name="author"]');
+      if (author) author.setAttribute('content', prof.name);
+    }
+  }
   setText('motto', prof.motto); setText('location', prof.location);
   document.querySelectorAll<HTMLElement>('[data-profile-location-wrap]').forEach((el) => {
     el.hidden = !prof.location;
@@ -90,11 +111,11 @@ function initPlayer() {
     dur.textContent = t.live ? 'LIVE' : fmtTime(t.duration || NaN);
     cur.textContent = '0:00';
     seek.value = '0';
-    document.title = `♪ ${t.title} · LOONG 的小站`;
+    document.title = `♪ ${t.title} · ${siteName()}`;
     try {
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: t.title, artist: t.artist, album: 'LOONG 的小站',
+          title: t.title, artist: t.artist, album: siteName(),
           artwork: t.cover ? [{ src: t.cover }] : [],
         });
       }
@@ -274,6 +295,69 @@ function rememberSearch(qRaw: string) {
     localStorage.setItem('loong-search-recent', JSON.stringify([q, ...recent.filter((r) => r !== q)].slice(0, 6)));
   } catch {}
 }
+/* ---------- 命令面板：搜文章 + 跳板块 + 快捷操作（Ctrl+K） ---------- */
+const RADIO_PICKS: Track[] = [
+  { title: 'Lofi 24/7', artist: 'laut.fm · lofi 嘻哈节拍', src: 'https://stream.laut.fm/lofi', badge: '电台 LIVE', live: true, source: 'radio' },
+  { title: 'Radio Paradise', artist: '精选摇滚 / 独立音乐', src: 'https://stream.radioparadise.com/mp3-192', badge: '电台 LIVE', live: true, source: 'radio' },
+  { title: 'Smooth Chill', artist: '放松 / 氛围', src: 'https://media-ssl.musicradio.com/ChillMP3', badge: '电台 LIVE', live: true, source: 'radio' },
+];
+function playRadioPick() {
+  const player = initPlayer();
+  const st = player?.getState();
+  if (st?.track?.live && !st.paused) { player.toggle(); return; }
+  player?.setList(RADIO_PICKS, Math.floor(Math.random() * RADIO_PICKS.length));
+}
+type CmdAction = { icon: string; label: string; hint: string; keys: string; href?: string; run?: string };
+const CMD_ACTIONS: CmdAction[] = [
+  { icon: '⌂', label: '回首页星图', hint: '板块行星都在那儿', keys: 'home shouye xingtu 首页 星图', href: '/#star-stage' },
+  { icon: '▤', label: '归档', hint: '全部文章按时间排', keys: 'archive guidang 归档 文章', href: '/archive/' },
+  { icon: '♪', label: '音乐', hint: '电台、开放全曲、试听', keys: 'music yinyue 音乐 歌', href: '/music/' },
+  { icon: '📻', label: '直接听电台', hint: '不用进音乐页，点开就响', keys: 'radio diantai 电台 听歌 lofi', run: 'radio' },
+  { icon: '▦', label: '相册', hint: '36 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
+  { icon: '🖼', label: '换一张壁纸', hint: '36 个里随机抽一张', keys: 'wallpaper bizhi 壁纸 主题 换一张 随机', run: 'wall' },
+  { icon: '🎲', label: '随机一篇文章', hint: '抽到哪篇看哪篇', keys: 'random suiji 随机 文章', run: 'random' },
+  { icon: '🌙', label: '切换明暗', hint: '深色 / 浅色来回切', keys: 'dark light ming an 明暗 深色 浅色 夜晚', run: 'theme' },
+  { icon: '✎', label: '写一笔', hint: '写文章或短札，直接发布', keys: 'write xie 写 文章 短札 发布', href: '/write/' },
+  { icon: '☺', label: '编辑资料', hint: '头像、网名、简介', keys: 'profile ziliao 资料 头像 网名 简介', href: '/profile/' },
+  { icon: '⚒', label: '工具箱', hint: '番茄钟、格式化、字数统计', keys: 'tools gongju 工具 番茄钟', href: '/tools/' },
+  { icon: '✎', label: '短札', hint: '碎碎念便签墙', keys: 'notes duanzha 短札 碎碎念', href: '/notes/' },
+  { icon: '▣', label: '追番书单', hint: '在看的番和书', keys: 'shelf zhuifan 追番 书单 动漫', href: '/shelf/' },
+  { icon: '✦', label: '项目', hint: '在折腾的东西', keys: 'projects xiangmu 项目', href: '/projects/' },
+  { icon: '♡', label: '友链', hint: '常去逛的站', keys: 'friends youlian 友链', href: '/friends/' },
+  { icon: '✉', label: '留言板', hint: '路过留句话', keys: 'guestbook liuyan 留言', href: '/guestbook/' },
+  { icon: '☾', label: '关于', hint: '关于这个小站', keys: 'about guanyu 关于', href: '/about/' },
+];
+function runCmdAction(a: CmdAction) {
+  document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
+  if (a.href) { location.href = `${BASE}${a.href}`; return; }
+  if (a.run === 'radio') playRadioPick();
+  else if (a.run === 'theme') applyThemePref(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  else if (a.run === 'random') {
+    try {
+      const urls: string[] = JSON.parse(document.getElementById('postUrls')?.textContent || '[]');
+      if (urls.length) location.href = urls[Math.floor(Math.random() * urls.length)];
+    } catch {}
+  } else if (a.run === 'wall') {
+    const picks = [...document.querySelectorAll<HTMLElement>('[data-wall-pick]')]
+      .filter((b) => b.dataset.wallPick !== document.documentElement.dataset.wall);
+    picks[Math.floor(Math.random() * picks.length)]?.click();
+  }
+}
+function cmdHitsHtml(actions: CmdAction[]) {
+  return actions.map((a) =>
+    `<button type="button" class="search-hit cmd-hit" data-cmd="${esc(a.label)}">` +
+    `<span class="cmd-ic" aria-hidden="true">${a.icon}</span><span class="cmd-tx"><b>${esc(a.label)}</b><p>${esc(a.hint)}</p></span>` +
+    `<span class="cmd-go" aria-hidden="true">↵</span></button>`,
+  ).join('');
+}
+function bindCmdHits(results: HTMLElement) {
+  results.querySelectorAll<HTMLElement>('[data-cmd]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const a = CMD_ACTIONS.find((x) => x.label === b.dataset.cmd);
+      if (a) runCmdAction(a);
+    });
+  });
+}
 async function runSearch(qRaw: string) {
   const results = document.getElementById('searchResults');
   if (!results) return;
@@ -281,11 +365,15 @@ async function runSearch(qRaw: string) {
   if (!q) {
     let recent: string[] = [];
     try { recent = JSON.parse(localStorage.getItem('loong-search-recent') || '[]'); } catch {}
-    results.innerHTML = '<div class="empty"><span class="big">🔍</span>输入关键词搜文章，或者点个标签。' +
+    results.innerHTML =
       (recent.length
-        ? '<div class="chips" style="justify-content:center;margin-top:14px"><span class="muted small">最近搜过：</span>' +
+        ? '<div class="chips" style="margin:14px 6px 2px"><span class="muted small">最近搜过：</span>' +
           recent.map((r) => `<button class="chip" type="button" data-search-tag="${esc(r)}">${esc(r)}</button>`).join('') + '</div>'
-        : '') + '</div>';
+        : '') +
+      '<div class="search-group">快捷操作 · 不用打字也能点</div>' +
+      cmdHitsHtml(CMD_ACTIONS.slice(0, 8)) +
+      '<p class="muted small" style="margin:12px 6px 2px">想找文章就打关键词，标题、正文、标签都能搜。</p>';
+    bindCmdHits(results);
     results.querySelectorAll<HTMLElement>('[data-search-tag]').forEach((b) => {
       b.addEventListener('click', () => {
         const inp = document.getElementById('searchInput') as HTMLInputElement | null;
@@ -294,6 +382,8 @@ async function runSearch(qRaw: string) {
     });
     return;
   }
+  const matchedCmds = CMD_ACTIONS.filter((a) =>
+    a.label.toLowerCase().includes(q) || a.hint.toLowerCase().includes(q) || a.keys.includes(q));
   results.innerHTML = '<div class="skeleton" style="height:64px;margin-top:14px"></div><div class="skeleton" style="height:64px;margin-top:12px"></div>';
   try {
     if (!indexCache) indexCache = await (await fetch(`${BASE}/search-index.json`)).json();
@@ -309,24 +399,33 @@ async function runSearch(qRaw: string) {
       })
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score);
-    if (!scored.length) {
-      results.innerHTML = `<div class="empty"><span class="big">🍃</span>没有找到「${esc(qRaw.trim())}」相关的文章，换个词试试。</div>`;
+    if (!scored.length && !matchedCmds.length) {
+      results.innerHTML = `<div class="empty"><span class="big">🍃</span>没有找到「${esc(qRaw.trim())}」相关的文章或操作，换个词试试。</div>`;
       return;
     }
     const byCat = new Map<string, any[]>();
     for (const { p } of scored) byCat.set(p.category, [...(byCat.get(p.category) || []), p]);
-    results.innerHTML = [...byCat.entries()]
-      .map(([cat, items]) =>
-        `<div class="search-group">${esc(cat)} · ${items.length} 篇</div>` +
-        items.map((p) =>
-          `<a class="search-hit" href="${p.url}"><b>${highlight(p.title, q)}</b>` +
-          `<p>${snippet(p.body || '', q) || highlight(p.description, q)}</p>` +
-          `<p class="small">${p.date} · ${p.tags.map((t: string) => `#${esc(t)}`).join(' ')}</p></a>`,
-        ).join(''),
-      ).join('');
-    results.querySelectorAll('.search-hit').forEach((a) => a.addEventListener('click', () => rememberSearch(qRaw)));
+    results.innerHTML =
+      (matchedCmds.length
+        ? '<div class="search-group">快捷操作</div>' + cmdHitsHtml(matchedCmds.slice(0, 5))
+        : '') +
+      [...byCat.entries()]
+        .map(([cat, items]) =>
+          `<div class="search-group">${esc(cat)} · ${items.length} 篇</div>` +
+          items.map((p) =>
+            `<a class="search-hit" href="${p.url}"><b>${highlight(p.title, q)}</b>` +
+            `<p>${snippet(p.body || '', q) || highlight(p.description, q)}</p>` +
+            `<p class="small">${p.date} · ${p.tags.map((t: string) => `#${esc(t)}`).join(' ')}</p></a>`,
+          ).join(''),
+        ).join('');
+    bindCmdHits(results);
+    results.querySelectorAll('a.search-hit').forEach((a) => a.addEventListener('click', () => rememberSearch(qRaw)));
   } catch {
-    results.innerHTML = '<div class="empty"><span class="big">🌧</span>搜索索引加载失败，检查网络后重试。</div>';
+    results.innerHTML = (matchedCmds.length
+      ? '<div class="search-group">快捷操作</div>' + cmdHitsHtml(matchedCmds.slice(0, 5))
+      : '') +
+      '<div class="empty"><span class="big">🌧</span>文章索引加载失败，检查网络后重试。上面的快捷操作还能用。</div>';
+    bindCmdHits(results);
   }
 }
 
@@ -543,14 +642,14 @@ function initPage() {
     if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', fn); }
   };
   bind('wallBtn', () => open('wallOverlay'));
-  bind('drawerWall', () => { closeAll(); open('wallOverlay'); });
   const openSearch = () => {
     open('searchOverlay');
-    setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
+    const inp = document.getElementById('searchInput') as HTMLInputElement | null;
+    runSearch(inp?.value || '');
+    setTimeout(() => inp?.focus(), 60);
   };
   bind('searchBtn', openSearch);
   bind('searchBtnM', openSearch);
-  bind('drawerSearch', () => { closeAll(); openSearch(); });
   bind('themeBtn', () => applyThemePref(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   bind('menuBtn', () => {
     document.getElementById('drawer')?.classList.add('open');
@@ -693,7 +792,9 @@ function initPage() {
         hits[next]?.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter' && cur >= 0) {
         rememberSearch(input.value);
-        location.href = (hits[cur] as HTMLAnchorElement).href;
+        const hit = hits[cur];
+        if (hit instanceof HTMLAnchorElement) location.href = hit.href;
+        else hit.click();
       }
     });
   }
@@ -712,8 +813,11 @@ function initPage() {
     btn.dataset.bound = '1';
     btn.addEventListener('click', () => {
       const on = document.body.classList.toggle('immersive');
-      btn.setAttribute('aria-pressed', String(on));
-      btn.textContent = on ? '🌌 退出沉浸（Esc）' : '🌌 沉浸阅读';
+      document.querySelectorAll('[data-immersive]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(on));
+        if (!(b as HTMLElement).dataset.immersiveIcon)
+          b.textContent = on ? '🌌 退出沉浸（Esc）' : '🌌 沉浸阅读';
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
@@ -724,11 +828,103 @@ function initPage() {
     btn.addEventListener('click', async () => {
       let prof: any = null;
       try { prof = JSON.parse(localStorage.getItem('loong-profile') || 'null'); } catch {}
-      const card = `✦ ${prof?.name || 'LOONG'} 的小站 · ${prof?.motto || '慢慢收集，认真生活'}\n${prof?.bio || 'AI Agent / 音乐 / 实用工具'}\nhttps://loong-zy.github.io/loong-blog/`;
+      const card = `✦ ${prof?.name || siteName().replace(/ 的小站$/, '')} 的小站 · ${prof?.motto || '慢慢收集，认真生活'}\n${prof?.bio || 'AI Agent / 音乐 / 实用工具'}\nhttps://loong-zy.github.io/loong-blog/`;
       try { await navigator.clipboard.writeText(card); btn.textContent = '✓ 名片已复制'; } catch { btn.textContent = '复制失败'; }
       setTimeout(() => (btn.textContent = '复制名片'), 2200);
     });
   });
+
+  // 首页「此刻」条：本地时间 + 问候 + 天气小字 + 一键电台
+  const nowBar = document.getElementById('nowBar');
+  if (nowBar && !nowBar.dataset.bound) {
+    nowBar.dataset.bound = '1';
+    const clock = document.getElementById('nowClock');
+    const greet = document.getElementById('nowGreet');
+    const wx = document.getElementById('nowWx');
+    const radioBtn = document.getElementById('nowRadio') as HTMLButtonElement | null;
+    const paintClock = () => {
+      if (!document.body.contains(nowBar)) return;
+      const d = new Date();
+      const hh = d.getHours();
+      if (clock) clock.textContent =
+        `${String(hh).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      if (greet) greet.textContent =
+        (hh < 5 ? '夜深了，还没睡？' : hh < 9 ? '早上好，新的一天。' : hh < 12 ? '上午好，慢慢来。'
+          : hh < 14 ? '中午好，吃点好的。' : hh < 18 ? '下午好，喝口水。' : hh < 22 ? '晚上好，放松一下。'
+          : '夜里了，听听电台吧。') +
+        ` 今天是${d.getMonth() + 1}月${d.getDate()}日，${'日一二三四五六'[d.getDay()]}。`;
+    };
+    paintClock();
+    const timer = setInterval(() => {
+      if (!document.body.contains(nowBar)) { clearInterval(timer); return; }
+      paintClock();
+    }, 20000);
+    // 天气小字：与侧栏同源（上海），半小时缓存，读不到就不显示，不占地方
+    if (wx) {
+      const paintWx = (txt: string) => { wx.textContent = txt; wx.hidden = !txt; };
+      try {
+        const cached = JSON.parse(sessionStorage.getItem('loong-wx-mini') || 'null');
+        if (cached && Date.now() - cached.t < 1800000) paintWx(cached.txt);
+        else throw new Error('stale');
+      } catch {
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=31.23&longitude=121.47&current=temperature_2m,weather_code&timezone=auto')
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad'))))
+          .then((j) => {
+            const txt = `上海 ${Math.round(j.current.temperature_2m)}°C ${WX[j.current.weather_code] || ''}`.trim();
+            paintWx(txt);
+            try { sessionStorage.setItem('loong-wx-mini', JSON.stringify({ t: Date.now(), txt })); } catch {}
+          })
+          .catch(() => paintWx(''));
+      }
+    }
+    const paintRadio = () => {
+      if (!radioBtn) return;
+      const st = initPlayer()?.getState();
+      const playing = st?.track?.live && !st.paused;
+      radioBtn.textContent = playing ? `⏸ ${st.track.title}` : '📻 听会儿电台';
+      radioBtn.setAttribute('aria-pressed', String(Boolean(playing)));
+    };
+    radioBtn?.addEventListener('click', () => { playRadioPick(); setTimeout(paintRadio, 350); });
+    document.addEventListener('loong:state', paintRadio);
+    paintRadio();
+  }
+
+  // 文章阅读工具条：字号 / 行宽 / 目录 / 顶（沉浸复用 data-immersive）
+  const readBar = document.getElementById('readBar');
+  if (readBar && !readBar.dataset.bound) {
+    readBar.dataset.bound = '1';
+    const FONTS = ['small', 'normal', 'large'];
+    const WIDTHS = ['reading', 'normal', 'wide'];
+    const cycle = (list: string[], cur: string, dir: number) =>
+      list[Math.min(list.length - 1, Math.max(0, list.indexOf(cur) + dir))];
+    readBar.querySelectorAll<HTMLElement>('[data-read-font]').forEach((b) => {
+      b.addEventListener('click', () => {
+        root.dataset.fontsize = cycle(FONTS, root.dataset.fontsize || 'normal', Number(b.dataset.readFont));
+        try { localStorage.setItem('loong-fontsize', root.dataset.fontsize); } catch {}
+        markSegs();
+      });
+    });
+    readBar.querySelector<HTMLElement>('[data-read-width]')?.addEventListener('click', (e) => {
+      const next = cycle(WIDTHS, root.dataset.width || 'normal', 1) === (root.dataset.width || 'normal')
+        ? WIDTHS[0] : cycle(WIDTHS, root.dataset.width || 'normal', 1);
+      root.dataset.width = next;
+      try { localStorage.setItem('loong-width', next); } catch {}
+      markSegs();
+      (e.currentTarget as HTMLElement).textContent =
+        next === 'reading' ? '窄' : next === 'wide' ? '宽' : '中';
+    });
+    readBar.querySelector<HTMLElement>('[data-read-toc]')?.addEventListener('click', () => {
+      const mobile = document.querySelector<HTMLDetailsElement>('.toc-mobile');
+      if (mobile && getComputedStyle(mobile).display !== 'none') {
+        mobile.open = true;
+        mobile.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        document.querySelector('.toc-col')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    readBar.querySelector<HTMLElement>('[data-read-top]')?.addEventListener('click', () =>
+      window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
 
   // 天气（请求延到空闲，避免与换页首帧/跃迁落地抢主线程与网络）
   const idle = (fn: () => void) => {
@@ -862,12 +1058,16 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     document.getElementById('searchOverlay')?.classList.add('open');
-    setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
+    const inp = document.getElementById('searchInput') as HTMLInputElement | null;
+    runSearch(inp?.value || '');
+    setTimeout(() => inp?.focus(), 60);
   }
   if (e.key === '/' && !/INPUT|TEXTAREA/.test((e.target as HTMLElement)?.tagName || '')) {
     e.preventDefault();
     document.getElementById('searchOverlay')?.classList.add('open');
-    setTimeout(() => (document.getElementById('searchInput') as HTMLInputElement | null)?.focus(), 60);
+    const inp = document.getElementById('searchInput') as HTMLInputElement | null;
+    runSearch(inp?.value || '');
+    setTimeout(() => inp?.focus(), 60);
   }
   if (e.key === 'Escape') {
     document.body.classList.remove('immersive');
@@ -996,7 +1196,7 @@ function initExtras() {
       if (urls.length) location.href = urls[Math.floor(Math.random() * urls.length)];
     } catch {}
   };
-  ['randomPost', 'randomPostSide', 'randomPostMain'].forEach((id) => {
+  ['randomPost', 'randomPostSide'].forEach((id) => {
     const el = document.getElementById(id) as HTMLElement | null;
     if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', randomPost); }
   });
