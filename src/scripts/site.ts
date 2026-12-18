@@ -325,6 +325,7 @@ const CMD_ACTIONS: CmdAction[] = [
   { icon: '✦', label: '项目', hint: '在折腾的东西', keys: 'projects xiangmu 项目', href: '/projects/' },
   { icon: '♡', label: '友链', hint: '常去逛的站', keys: 'friends youlian 友链', href: '/friends/' },
   { icon: '✉', label: '留言板', hint: '路过留句话', keys: 'guestbook liuyan 留言', href: '/guestbook/' },
+  { icon: '✉', label: 'RSS 订阅', hint: '新文章自动送到阅读器，不用注册', keys: 'rss dingyue subscribe 订阅 追更 阅读器', href: '/subscribe/' },
   { icon: '☾', label: '关于', hint: '关于这个小站', keys: 'about guanyu 关于', href: '/about/' },
 ];
 function runCmdAction(a: CmdAction) {
