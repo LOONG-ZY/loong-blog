@@ -20,7 +20,7 @@ const TAG_LIMIT = 12;
       <a data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener" hidden={!PROFILE.links.github}>GitHub</a>
       <a data-profile-link="email" href={PROFILE.links.email ? `mailto:${PROFILE.links.email}` : '#'} hidden={!PROFILE.links.email}>邮箱</a>
       <a data-profile-link="website" href={PROFILE.links.website || '#'} target="_blank" rel="noopener" hidden={!PROFILE.links.website}>主页</a>
-      <a href={url('/rss.xml')}>RSS 订阅</a>
+      <a href={url('/subscribe/')}>RSS 订阅</a>
       <a href={url('/about/')}>关于我</a>
     </div>
   </div>
