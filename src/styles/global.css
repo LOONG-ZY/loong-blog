@@ -1865,3 +1865,32 @@ body.immersive .read-bar:hover{opacity:1}
 @media(prefers-reduced-motion:reduce){.read-bar,.cmd-hit{transition:none}}
 
 body:has(.read-bar) #toTop{display:none!important}
+
+/* --- v20：RSS 订阅说明页 --- */
+.sub-hero p{max-width:42em}
+.sub-label{display:block;font-weight:700;margin:22px 0 8px}
+.sub-feed{display:flex;gap:10px;flex-wrap:wrap}
+.sub-feed input{flex:1 1 320px;min-width:0;padding:12px 16px;border-radius:14px;
+  border:1.5px solid var(--outline);background:var(--surface3);color:var(--on);
+  font:14px var(--font-mono,monospace)}
+.sub-feed input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.sub-steps{list-style:none;counter-reset:substep;margin:14px 0 4px;padding:0;display:grid;gap:14px}
+.sub-steps li{counter-increment:substep;display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:start}
+.sub-steps li::before{content:counter(substep);grid-row:span 2;width:40px;height:40px;display:grid;place-items:center;
+  border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);font-weight:900}
+.sub-steps b{font-size:16px}
+.sub-steps span{color:var(--muted);font-size:14px}
+.sub-readers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.sub-reader{display:flex;flex-direction:column;gap:3px;padding:16px 18px;border-radius:18px;
+  border:1px solid var(--outline-soft);background:var(--surface3);color:var(--on);transition:.2s}
+.sub-reader:hover{transform:translateY(-2px);border-color:var(--primary)}
+.sub-reader b{font-size:16px}
+.sub-reader span{color:var(--muted);font-size:13.5px}
+.sub-reader .sub-platform{color:var(--primary);font-weight:700;font-size:12.5px}
+.sub-posts{display:grid;gap:4px;margin-top:10px}
+.sub-post{display:flex;flex-direction:column;gap:2px;padding:13px 14px;border-radius:14px;color:var(--on)}
+.sub-post:hover{background:var(--surface3)}
+.sub-post b{font-size:16px}
+.sub-post span{color:var(--muted);font-size:13.5px}
+.sub-post .sub-date{font-size:12.5px}
+@media(max-width:760px){.sub-feed .btn{flex:1;justify-content:center}}
