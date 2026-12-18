@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import { allPosts, fmtDate, url } from '../lib/posts';
+
+const posts = (await allPosts()).slice(0, 5);
+const feedUrl = new URL(url('/rss.xml'), Astro.site).href;
+const readers = [
+  { name: 'Feedly', platform: '网页 / iPhone / 安卓', note: '最省事，打开网页就能订。', href: 'https://feedly.com/' },
+  { name: 'Inoreader', platform: '网页 / iPhone / 安卓', note: '功能全，免费版够用。', href: 'https://www.inoreader.com/' },
+  { name: 'NetNewsWire', platform: 'iPhone / iPad / Mac', note: '苹果生态里口碑很好的免费阅读器。', href: 'https://netnewswire.com/' },
+  { name: 'Fluent Reader', platform: 'Windows / Mac / Linux', note: '电脑上看，界面干净。', href: 'https://hyliu.me/fluent-reader/' },
+  { name: '阅读（Legado）', platform: '安卓 / 鸿蒙', note: '本来是看小说的，也能订 RSS。', href: 'https://github.com/gedoor/legado' },
+];
+---
+<BaseLayout
+  title="RSS 订阅"
+  pageTitle="RSS 订阅"
+  pageDesc="不用注册，不用关注。把下面这个地址丢进阅读器，我发新文章，它自己送到你那儿。"
+  crumb="首页 / RSS 订阅"
+>
+  <section class="card reveal sub-hero">
+    <h2>先说人话：RSS 是个什么玩意</h2>
+    <p>
+      你之前点「RSS 订阅」看到一堆代码，那不是给你看的，是给阅读器 App 看的——它相当于一份自动更新的文章清单。
+      你把清单地址交给阅读器，以后{SITE.name}发了新文章，阅读器会自己来取，不用你时不时打开网站看更没更，也不用注册账号、不用留邮箱。
+    </p>
+    <p class="muted">不想装 App 也没事，偶尔来逛逛一样。更新不勤，别抱太高期待。</p>
+
+    <label class="sub-label" for="feedUrl">订阅地址（复制这个）</label>
+    <div class="sub-feed">
+      <input id="feedUrl" type="text" readonly value={feedUrl} aria-label="RSS 订阅地址" />
+      <button class="btn primary" type="button" id="copyFeed">一键复制</button>
+    </div>
+    <p class="muted small" id="copyFeedMsg" role="status" aria-live="polite">复制好之后，粘贴到阅读器的「添加订阅」里就行。</p>
+    <p class="muted small">
+      已经有阅读器了？也可以<a href={url('/rss.xml')}>直接打开订阅源</a>，现在浏览器里看到的也会是排版好的页面，不再是一堆代码。
+    </p>
+  </section>
+
+  <section class="card reveal">
+    <h2>三步搞定</h2>
+    <ol class="sub-steps">
+      <li><b>装一个阅读器</b><span>下面挑一个顺手的，网页版的连装都不用装。</span></li>
+      <li><b>复制上面的地址</b><span>点「一键复制」，别自己手打，容易漏字。</span></li>
+      <li><b>在阅读器里添加订阅</b><span>一般叫「添加 / Add / 订阅」，把地址粘进去。之后新文章会自动出现在阅读器里。</span></li>
+    </ol>
+  </section>
+
+  <section class="card reveal">
+    <h2>阅读器挑一个</h2>
+    <div class="sub-readers">
+      {readers.map((r) => (
+        <a class="sub-reader" href={r.href} target="_blank" rel="noopener">
+          <b>{r.name}</b>
+          <span class="sub-platform">{r.platform}</span>
+          <span>{r.note}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="card reveal">
+    <h2>订了之后会收到什么</h2>
+    <p class="muted">就是这些文章的标题和简介，点开跳回站里读。最近的几篇长这样：</p>
+    <div class="sub-posts">
+      {posts.map((p) => (
+        <a class="sub-post" href={url(`/posts/${p.id}/`)}>
+          <span class="sub-date">{fmtDate(p.data.date)} · {p.data.category}</span>
+          <b>{p.data.title}</b>
+          {p.data.description && <span>{p.data.description}</span>}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      function bind() {
+        var btn = document.getElementById('copyFeed');
+        var input = document.getElementById('feedUrl');
+        var msg = document.getElementById('copyFeedMsg');
+        if (!btn || !input || btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function () {
+          function done(ok) {
+            if (msg) msg.textContent = ok
+              ? '复制好了。去阅读器里选「添加订阅」，粘贴进去就完事。'
+              : '没复制上，你长按/选中上面那串地址手动复制也一样。';
+            btn.textContent = ok ? '已复制 ✓' : '一键复制';
+            setTimeout(function () { btn.textContent = '一键复制'; }, 2400);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(input.value).then(function () { done(true); }, function () {
+              input.select(); done(document.execCommand && document.execCommand('copy'));
+            });
+          } else {
+            input.select();
+            done(document.execCommand && document.execCommand('copy'));
+          }
+        });
+      }
+      bind();
+      document.addEventListener('astro:page-load', bind);
+    })();
+  </script>
+</BaseLayout>

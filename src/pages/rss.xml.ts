@@ -8,6 +8,7 @@ export async function GET(context: any) {
     title: SITE.name,
     description: SITE.tagline + '。',
     site: context.site,
+    stylesheet: 'rss.xsl',
     items: posts.map(p => ({
       title: p.data.title,
       description: p.data.description,
