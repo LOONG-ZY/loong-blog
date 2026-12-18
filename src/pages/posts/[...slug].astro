@@ -26,12 +26,11 @@ const orbit = rel.map((p, i) => {
 });
 ---
 <BaseLayout
-  title={`${post.data.title} · LOONG 的小站`}
+  title={`${post.data.title}`}
   description={post.data.description}
   ogImage={url(`/og/${post.id}.svg`)}
   type="article"
   reading
-  explore={false}
 >
   {toc.length > 0 && (
     <details class="toc-mobile">
@@ -43,6 +42,14 @@ const orbit = rel.map((p, i) => {
       </nav>
     </details>
   )}
+  <div class="read-bar" id="readBar" role="toolbar" aria-label="阅读工具">
+    <button type="button" data-read-font="-1" aria-label="字号小一点" title="字号小一点">A-</button>
+    <button type="button" data-read-font="1" aria-label="字号大一点" title="字号大一点">A+</button>
+    <button type="button" data-read-width aria-label="切换阅读宽度" title="阅读宽度：窄 / 中 / 宽">中</button>
+    <button type="button" data-read-toc aria-label="跳到目录" title="目录">☰</button>
+    <button type="button" data-immersive data-immersive-icon="1" aria-pressed="false" aria-label="沉浸阅读" title="沉浸阅读（Esc 退出）">🌌</button>
+    <button type="button" data-read-top aria-label="回到顶部" title="回到顶部">↑</button>
+  </div>
   <div class="article-shell">
     <div style="min-width:0">
       <article class="card article reveal" data-post-id={post.id}>
@@ -71,7 +78,6 @@ const orbit = rel.map((p, i) => {
         <div class="article-actions">
           <button class="ghost like-btn" data-like={post.id}>♡ 喜欢这篇</button>
           <button class="ghost" data-share>🔗 分享 / 复制链接</button>
-          <button class="ghost" data-immersive aria-pressed="false">🌌 沉浸阅读</button>
           <a class="ghost" href={url('/archive/')} style="text-decoration:none">▤ 回到归档</a>
         </div>
       </article>
