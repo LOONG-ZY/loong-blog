@@ -12,6 +12,6 @@ export async function getStaticPaths() {
 }
 const { tag, posts } = Astro.props;
 ---
-<BaseLayout title={`#${tag} · LOONG 的小站`} pageTitle={`#${tag}`} pageDesc={`带这个标签的文章有 ${posts.length} 篇。`} crumb="首页 / 标签">
+<BaseLayout title={`#${tag}`} pageTitle={`#${tag}`} pageDesc={`带这个标签的文章有 ${posts.length} 篇。`} crumb="首页 / 标签">
   <div class="postgrid">{posts.map((post) => <PostCard post={post} />)}</div>
 </BaseLayout>
