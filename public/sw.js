@@ -1,5 +1,5 @@
 /* 个人小站 Service Worker：静态资源缓存优先，页面网络优先离线兜底 */
-const CACHE = 'loong-blog-v8';
+const CACHE = 'loong-blog-v9';
 const CORE = [
   '/loong-blog/',
   '/loong-blog/favicon.svg',
