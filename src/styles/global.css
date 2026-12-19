@@ -1894,3 +1894,26 @@ body:has(.read-bar) #toTop{display:none!important}
 .sub-post span{color:var(--muted);font-size:13.5px}
 .sub-post .sub-date{font-size:12.5px}
 @media(max-width:760px){.sub-feed .btn{flex:1;justify-content:center}}
+
+/* v21: 天气预报展开 + 快捷键表 */
+.weather-btns{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+#weatherForecast{margin-top:12px;border-top:1px dashed var(--outline);padding-top:8px}
+.wx-day{display:grid;grid-template-columns:44px 1fr auto 52px;gap:8px;align-items:center;
+  padding:6px 2px;font-size:13.5px;border-bottom:1px solid var(--outline-soft)}
+.wx-day:last-child{border-bottom:0}
+.wx-cond{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-temp{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wx-rain{color:var(--primary);text-align:right;font-size:12.5px;white-space:nowrap}
+.keys-sheet{max-width:560px}
+.keys-list{margin:18px 0 4px;display:grid;gap:2px}
+.keys-list>div{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;
+  padding:10px 4px;border-bottom:1px solid var(--outline-soft)}
+.keys-list>div:last-child{border-bottom:0}
+.keys-list dt{font-weight:600;white-space:nowrap}
+.keys-list dd{margin:0;color:var(--muted);line-height:1.65}
+.keys-list kbd{display:inline-block;padding:2px 8px;border-radius:7px;border:1px solid var(--outline);
+  border-bottom-width:2px;background:var(--surface3);font-family:var(--font-mono);font-size:12.5px}
+@media(max-width:560px){
+  .keys-list>div{grid-template-columns:1fr;gap:4px}
+  .wx-day{grid-template-columns:40px 1fr auto 48px}
+}
