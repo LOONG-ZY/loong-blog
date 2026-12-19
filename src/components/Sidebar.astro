@@ -39,7 +39,8 @@ const TAG_LIMIT = 12;
   <div class="panel reveal panel-optional">
     <h3>🌦 天气</h3>
     <div id="weather"><div class="skeleton" style="height:38px;width:60%"></div><p class="muted small">正在读取天气…</p></div>
-    <p style="margin:12px 0 0"><button class="ghost" id="weatherLoc">📍 用我的位置</button></p>
+    <div id="weatherForecast" hidden></div>
+    <p class="weather-btns"><button class="ghost" id="weatherMore" type="button" aria-expanded="false" hidden>未来几天 ↓</button><button class="ghost" id="weatherLoc" type="button">📍 用我的位置</button></p>
   </div>
 
 
