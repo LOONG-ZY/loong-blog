@@ -1,19 +1,29 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { PHOTO_WALLS } from '../data/site';
 
 export type Post = CollectionEntry<'posts'>;
 export const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 export const url = (p: string) => `${BASE}${p.startsWith('/') ? p : `/${p}`}`;
 
-const COVERS: Record<string, string> = {
-  '日常随笔': 'pink-clouds',
-  'AI 探索': 'galaxy-dream',
-  '音乐': 'anime-glow-sea',
-  '工具箱': 'galaxy-dream',
-  '建站笔记': 'anime-sky-girl',
-};
-
+// 文章封面全站唯一分配：60 张壁纸池按文章 id 确定性哈希选图，冲突自动顺延，
+// 同一篇文章在首页/归档/分类/标签/相关里永远同一张，且任意两篇不重复（文章数≤60 时）。
+const COVER_POOL = PHOTO_WALLS.map((w) => w.id);
+const coverAssign = new Map<string, string>();
+function hashStr(str: string): number { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+export function assignCovers(posts: Post[]) {
+  coverAssign.clear();
+  const used = new Set<string>();
+  // 先尊重作者手填的 cover，再给其余文章分配
+  for (const post of posts) if (post.data.cover) { coverAssign.set(post.id, post.data.cover); used.add(post.data.cover); }
+  const rest = posts.filter((post) => !post.data.cover).sort((a, b) => hashStr(a.id) - hashStr(b.id));
+  for (const post of rest) {
+    let i = hashStr(post.id + post.data.category) % COVER_POOL.length;
+    while (used.has(COVER_POOL[i]) && used.size < COVER_POOL.length) i = (i + 1) % COVER_POOL.length;
+    coverAssign.set(post.id, COVER_POOL[i]); used.add(COVER_POOL[i]);
+  }
+}
 export function coverOf(post: Post): string {
-  return post.data.cover || COVERS[post.data.category] || 'pink-clouds';
+  return coverAssign.get(post.id) || post.data.cover || COVER_POOL[hashStr(post.id) % COVER_POOL.length];
 }
 export function coverUrl(post: Post): string {
   const c = coverOf(post);
@@ -40,9 +50,11 @@ export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 export async function allPosts(): Promise<Post[]> {
   // 草稿（draft: true）在生产构建中不发布（借鉴 AstroPaper）
-  return (await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  const posts = (await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
+  assignCovers(posts);
+  return posts;
 }
 
 export function taxonomy(posts: Post[]) {
