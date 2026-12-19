@@ -310,6 +310,24 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     </div>
   </div>
 
+  <div class="overlay" id="keysOverlay" role="dialog" aria-modal="true" aria-label="快捷键清单">
+    <div class="sheet keys-sheet">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><h2>⌨ 快捷键</h2><p class="sub">不用记全，记住 Ctrl K 就够了。按 ? 随时叫出这张表。</p></div>
+        <button class="iconbtn square" data-close aria-label="关闭">✕</button>
+      </div>
+      <dl class="keys-list">
+        <div><dt><kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd></dt><dd>命令面板：搜文章、跳板块、换壁纸、听电台</dd></div>
+        <div><dt><kbd>/</kbd></dt><dd>也打开命令面板（不在输入框里时）</dd></div>
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd> + <kbd>回车</kbd></dt><dd>在命令面板里选一条执行</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>打开这张快捷键表</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>关弹窗、退沉浸阅读、关抽屉和大图</dd></div>
+        <div><dt><kbd>Ctrl</kbd> + <kbd>S</kbd></dt><dd>写作台里手动存一次草稿（平时自动存）</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>写作台正文里缩进，不跳走</dd></div>
+      </dl>
+    </div>
+  </div>
+
   <script type="application/json" id="postUrls" set:html={JSON.stringify(posts.map((p) => url(`/posts/${p.id}/`)))} />
   <button id="toTop" aria-label="回到顶部">↑</button>
   <Player />
