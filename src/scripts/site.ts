@@ -389,7 +389,6 @@ function showWallPreview(id: string) {
 }
 function renderWallFavs() {
   const grid = document.getElementById('wallFavGrid');
-  const empty = document.getElementById('wallFavEmpty');
   if (!grid) return;
   const favs = wallFavs();
   grid.innerHTML = '';
@@ -397,7 +396,9 @@ function renderWallFavs() {
     const card = document.querySelector(`[data-wall-card="${id}"]`);
     if (card) grid.appendChild(card.cloneNode(true));
   });
-  if (empty) (empty as HTMLElement).hidden = favs.length > 0;
+  // 空状态按实际渲染出的卡片数显隐（收藏里有已下架的旧 id 时也不误判）
+  const hasCards = grid.children.length > 0;
+  document.querySelectorAll<HTMLElement>('#wallFavEmpty').forEach((empty) => { empty.hidden = hasCards; });
   bindWallCards(grid);
   markSegs();
 }
