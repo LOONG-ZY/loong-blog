@@ -252,11 +252,6 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       </div>
       <div class="wall-tabs" role="tablist" aria-label="主题分类">
         <button class="wall-tab" role="tab" data-wall-cat="fav" aria-selected="false">♥ 收藏</button>
-        <div class="wall-panel" data-wall-panel="fav" hidden>
-        <p class="muted small wall-hint">点任意壁纸右上角的 ♡ 就能收进来，存在你的浏览器里。每日自动换会优先从收藏里抽。</p>
-        <div class="wallgrid" id="wallFavGrid"></div>
-        <p class="muted small" id="wallFavEmpty">还没收藏。去风景、动漫里挑几张顺眼的，点 ♡ 收进来。</p>
-      </div>
       {WALL_CATS.map((c, i) => (
           <button class="wall-tab" role="tab" data-wall-cat={c.id} aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>
         ))}
