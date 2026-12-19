@@ -85,6 +85,11 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           </label>
         </div>
 
+        <div class="wd-imgrow">
+          <button type="button" class="ghost" id="wdInsertImg">🖼 插入图片</button>
+          <span class="muted small">选图、把图拖进正文、或者直接粘贴都行。会自动压缩，用你的令牌存到站里，再插进正文。</span>
+          <input type="file" id="wdImgFile" accept="image/*" multiple hidden />
+        </div>
         <div class="wd-statusrow">
           <span id="wdDraftStatus" class="muted small">还没写，写了会自动存草稿。</span>
           <span class="wd-status-right">
@@ -185,6 +190,10 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
     .wd-pin-text b{font-size:14.5px}
     .wd-pin-text em{font-style:normal;font-size:13px;color:var(--muted)}
     .wd-preview .wd-pv-pin{color:var(--primary);font-weight:700}
+    .wd-imgrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:2px 0 12px}
+    .wd-imgrow .ghost{flex:none}
+    .wd-preview img.wd-pv-img{max-width:100%;height:auto;border-radius:16px;display:block;margin:14px 0}
+    .wd-body.wd-dragover{outline:3px dashed var(--primary);outline-offset:-6px}
     .wd-statusrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:2px}
     .wd-status-right{display:inline-flex;gap:14px;align-items:center}
     .wd-clear{border:0;background:none;padding:6px 2px;cursor:pointer;color:var(--faint);font-size:13px;text-decoration:underline;text-underline-offset:3px}
@@ -365,6 +374,10 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         const stash: string[] = [];
         const keep = (html: string) => { stash.push(html); return `\u0001${stash.length - 1}\u0002`; };
         s = s.replace(/`([^`]+)`/g, (_m, c) => keep(`<code>${c}</code>`));
+        s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt, src) =>
+          /^(https?:\/\/|\/|data:image\/)/i.test(src)
+            ? keep(`<img class="wd-pv-img" src="${src}" alt="${alt}" loading="lazy">`)
+            : alt);
         s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text, href) =>
           /^(https?:\/\/|mailto:|\/|#)/i.test(href)
             ? keep(`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`)
@@ -422,6 +435,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
       function autoDesc(body: string): string {
         const plain = body
           .replace(/```[\s\S]*?```/g, ' ')
+          .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
           .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
           .replace(/^[#>\-\*\d.)\s]+/gm, '')
           .replace(/[*_`]/g, '')
@@ -742,6 +756,90 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           publishBtn.textContent = '直接发布';
         }
       });
+
+      // ---------- 插入图片：压缩后用令牌提交到 public/uploads/，再插 Markdown ----------
+      const imgBtn = $('wdInsertImg') as unknown as HTMLButtonElement;
+      const imgFile = $('wdImgFile') as unknown as HTMLInputElement;
+      const activeBody = () => (formKind() === 'post' ? els.postBody : els.noteBody);
+      async function compressImage(file: File): Promise<{ blob: Blob; ext: string }> {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const w = Math.max(1, Math.round(bmp.width * scale));
+        const h = Math.max(1, Math.round(bmp.height * scale));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d')!.drawImage(bmp, 0, 0, w, h);
+        bmp.close?.();
+        const webp = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/webp', 0.82));
+        if (webp && webp.type === 'image/webp') return { blob: webp, ext: 'webp' };
+        const jpg = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/jpeg', 0.85));
+        if (!jpg) throw new Error('compress');
+        return { blob: jpg, ext: 'jpg' };
+      }
+      async function blobB64(blob: Blob): Promise<string> {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+      }
+      async function insertImages(files: File[]) {
+        const imgs = files.filter((f) => f.type.startsWith('image/'));
+        if (!imgs.length) { sayErr('这不是图片文件，换一张试试。'); return; }
+        const tok = getToken();
+        if (!tok) {
+          sayErr('插图要先配令牌（图要存到你的仓库里）。按下面四步配好，再插一次。');
+          $('wdTokenBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          tokenInput.focus();
+          return;
+        }
+        imgBtn.disabled = true;
+        try {
+          for (const file of imgs) {
+            imgBtn.textContent = `正在存图… ${file.name}`;
+            const { blob, ext } = await compressImage(file);
+            const d = new Date();
+            const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+            const rand = Math.random().toString(36).slice(2, 6);
+            const rel = `uploads/${d.getFullYear()}/${pad(d.getMonth() + 1)}/img-${stamp}-${rand}.${ext}`;
+            const res = await fetch(`https://api.github.com/repos/${REPO}/contents/public/${rel}`, {
+              method: 'PUT',
+              headers: { ...ghHeaders(tok), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message: `Upload image: ${rel}`, content: await blobB64(blob), branch: 'main' }),
+            });
+            if (!res.ok) { sayErr(`图没存进去：${errText(res.status)}`); return; }
+            const alt = file.name.replace(/\.[^.]+$/, '').replace(/[\[\]]/g, '') || '图片';
+            const ta = activeBody();
+            const md = `\n![${alt}](/loong-blog/${rel})\n`;
+            ta.setRangeText(md, ta.selectionStart, ta.selectionEnd, 'end');
+            ta.focus();
+            onInput();
+          }
+          say(`图插好了（${imgs.length} 张，已压缩存到站里）。发布文章后约一分钟，图和文一起上线；预览里现在可能还显示不出来，属正常。`);
+        } catch {
+          sayErr('图没存进去，可能是网络或图片格式的问题。换一张再试，正文没受影响。');
+        } finally {
+          imgBtn.disabled = false;
+          imgBtn.textContent = '🖼 插入图片';
+        }
+      }
+      imgBtn.addEventListener('click', () => imgFile.click());
+      imgFile.addEventListener('change', () => {
+        if (imgFile.files?.length) insertImages([...imgFile.files]);
+        imgFile.value = '';
+      });
+      [els.postBody, els.noteBody].forEach((ta) => {
+        ta.addEventListener('paste', (e) => {
+          const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
+          if (files.length) { e.preventDefault(); insertImages(files); }
+        });
+        ta.addEventListener('dragover', (e) => { e.preventDefault(); ta.classList.add('wd-dragover'); });
+        ta.addEventListener('dragleave', () => ta.classList.remove('wd-dragover'));
+        ta.addEventListener('drop', (e) => {
+          ta.classList.remove('wd-dragover');
+          const files = [...(e.dataTransfer?.files || [])].filter((f) => f.type.startsWith('image/'));
+          if (files.length) { e.preventDefault(); insertImages(files); }
+        });
+      });
+
       // ---------- 管理已发布（文章+短札） ----------
       // [manage-pure-start] 纯函数：解析/改写 frontmatter，保留没让改的字段和正文原样
       function fmUnquote(v) {
