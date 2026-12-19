@@ -78,6 +78,11 @@ const orbit = rel.map((p, i) => {
         <div class="article-actions">
           <button class="ghost like-btn" data-like={post.id}>♡ 喜欢这篇</button>
           <button class="ghost" data-share>🔗 分享 / 复制链接</button>
+          <button class="ghost" type="button" data-poster
+            data-poster-title={post.data.title}
+            data-poster-desc={post.data.description}
+            data-poster-meta={`${fmtDate(post.data.date)} · ${post.data.category}`}
+            data-poster-cover={coverUrl(post)}>🖼 生成分享海报</button>
           <a class="ghost" href={url('/archive/')} style="text-decoration:none">▤ 回到归档</a>
         </div>
       </article>
