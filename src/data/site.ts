@@ -46,7 +46,6 @@ export const WALLS = [
   { id: 'anime-sea-crossing', cat: 'anime', kind: 'photo', name: '海边道口', sub: '动漫 · 海边', pos: '50% 50%', dim: 0.26, line: '铁道口、积云和海，标准的新海诚式夏天。', credit: 'Chigu（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/x6128o' },
   { id: 'anime-glow-sea', cat: 'anime', kind: 'photo', name: '荧光海岸', sub: '动漫 · 夜海', pos: '35% 55%', dim: 0.34, line: '夜里的海浪发着蓝光，少女站在光里。', credit: 'Shuu Illust（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/72yzje' },
   { id: 'cartoon-cake-girl', cat: 'cartoon', kind: 'photo', name: '草莓蛋糕', sub: '卡通 · 甜点', pos: '50% 42%', dim: 0.22, line: '粉色双马尾捧着草莓蛋糕，甜度拉满。', credit: 'fushoufish（Wallhaven 收录）', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/po93d3' },
-  { id: 'cartoon-fox-pot', cat: 'cartoon', kind: 'photo', name: '罐子小狐狸', sub: '卡通 · Q版', pos: '62% 48%', dim: 0.18, line: '小狐狸躲在罐子里，只露出一个脑袋。', credit: 'Kaburagi Yasutaka（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/wy1d5r' },
   { id: 'cartoon-cake-nap', cat: 'cartoon', kind: 'photo', name: '蛋糕上打盹', sub: '卡通 · 甜点', pos: '50% 50%', dim: 0.2, line: '躺在草莓蛋糕上睡午觉，这日子没谁了。', credit: 'daisukerichard（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/1prd61' },
   { id: 'cartoon-cat-duo', cat: 'cartoon', kind: 'photo', name: '猫耳双子', sub: '卡通 · 猫耳', pos: '50% 42%', dim: 0.22, line: '两个猫耳小可爱站在蓝天底下，阳光正好。', credit: 'Hua Ming（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/l88x5y' },
   { id: 'cartoon-red-flower', cat: 'cartoon', kind: 'photo', name: '红底花簪', sub: '卡通 · 国风', pos: '38% 45%', dim: 0.3, line: '大红底色配花簪双丸子，喜庆又可爱。', credit: 'k1p（Wallhaven 收录）', license: '来源站收录 · 原创角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/lmql2r' },
@@ -54,15 +53,10 @@ export const WALLS = [
   { id: 'rainbow-falls', cat: 'scenery', kind: 'photo', name: '彩虹瀑布', sub: '风景 · 瀑布', pos: '50% 48%', dim: 0.24, line: '瀑布水雾里挂着一道彩虹，冰岛的夏天。', credit: 'Pexels 摄影师', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/6040675/' },
   { id: 'sakura-avenue', cat: 'scenery', kind: 'photo', name: '樱花大道', sub: '风景 · 樱花', pos: '50% 45%', dim: 0.22, line: '整条路都是樱花，走进去像进漫画。', credit: 'Lorna Pauli', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/37117448/' },
   { id: 'snow-lake', cat: 'scenery', kind: 'photo', name: '雪山湖', sub: '风景 · 雪山', pos: '50% 50%', dim: 0.26, line: '雪山倒映在湖里，蓝得干干净净。', credit: 'Pexels 摄影师', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/3185492/' },
-  { id: 'cloud-sunset', cat: 'scenery', kind: 'photo', name: '粉紫云霞', sub: '风景 · 晚霞', pos: '50% 42%', dim: 0.26, line: '粉紫色的云一层层铺开，晚霞天花板。', credit: 'Pexels 摄影师', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/3538136/' },
   { id: 'anime-frieren', cat: 'anime', kind: 'photo', name: '芙莉莲星空', sub: '动漫 · 芙莉莲', pos: '50% 50%', dim: 0.32, line: '芙莉莲一行人站在星空下，慢慢走。', credit: 'Wallhaven 收录', license: '来源站收录 · 葬送的芙莉莲', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/6le25w' },
   { id: 'anime-furina', cat: 'anime', kind: 'photo', name: '芙宁娜', sub: '动漫 · 原神', pos: '55% 42%', dim: 0.2, line: '芙宁娜笑得眼睛都弯了，粉紫色的光。', credit: 'Wallhaven 收录', license: '来源站收录 · 原神', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/3qw16y' },
-  { id: 'anime-firefly', cat: 'anime', kind: 'photo', name: '流萤', sub: '动漫 · 崩坏星穹铁道', pos: '45% 50%', dim: 0.24, line: '流萤抱着花站在海边，风把头发吹起来。', credit: 'Wallhaven 收录', license: '来源站收录 · 崩坏：星穹铁道', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/vp517p' },
-  { id: 'anime-linkclick', cat: 'anime', kind: 'photo', name: '时光代理人', sub: '动漫 · 国漫', pos: '55% 45%', dim: 0.28, line: '陆光和程小时，国漫里最会玩时间的两个人。', credit: 'Wallhaven 收录', license: '来源站收录 · 时光代理人', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/6lej1q' },
-  { id: 'anime-arknights', cat: 'anime', kind: 'photo', name: '明日方舟', sub: '动漫 · 国产游戏', pos: '50% 48%', dim: 0.3, line: '樱花水面上的干员们，国产游戏的美术天花板。', credit: 'Wallhaven 收录', license: '来源站收录 · 明日方舟', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/8gdkpy' },
   { id: 'cartoon-forest', cat: 'cartoon', kind: 'photo', name: '森林小精灵', sub: '卡通 · Q版', pos: '50% 50%', dim: 0.26, line: '小精灵躲在森林里看书，蘑菇比她还高。', credit: 'Wallhaven 收录', license: '来源站收录 · 通用角色', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/yqk91l' },
   { id: 'cartoon-snowglobe', cat: 'cartoon', kind: 'photo', name: '雪花球', sub: '卡通 · Q版', pos: '55% 48%', dim: 0.3, line: '猫耳少女抱着雪花球，圣诞氛围拉满。', credit: 'Wallhaven 收录', license: '来源站收录 · 蔚蓝档案', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/polkwm' },
-  { id: 'cartoon-anya', cat: 'cartoon', kind: 'photo', name: '阿尼亚日常', sub: '卡通 · 间谍过家家', pos: '50% 50%', dim: 0.24, line: '阿尼亚和邦德趴在地毯上，日常最可爱。', credit: 'Wallhaven 收录', license: '来源站收录 · 间谍过家家', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/3q3jgv' },
   { id: 'live-aurora', cat: 'live', kind: 'live', name: '极光流动', sub: '动态 · 极光', pos: '50% 42%', dim: 0.16, line: '极光在头顶慢慢飘，盯着看会走神。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-stars', cat: 'live', kind: 'live', name: '星河漫游', sub: '动态 · 星空', pos: '50% 55%', dim: 0.16, line: '星星一闪一闪，偶尔还有流星。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-rain', cat: 'live', kind: 'live', name: '雨幕夜话', sub: '动态 · 雨夜', pos: '35% 55%', dim: 0.16, line: '下雨的夜晚，适合开电台写东西。', credit: '', license: '', sourceName: '', source: '' },
@@ -71,6 +65,22 @@ export const WALLS = [
   { id: 'live-fireflies', cat: 'live', kind: 'live', name: '萤火虫夜', sub: '动态 · 萤火', pos: '50% 50%', dim: 0.16, line: '萤火虫在夜里一闪一闪，跟着鼠标聚过来。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-snow', cat: 'live', kind: 'live', name: '落雪', sub: '动态 · 雪', pos: '50% 50%', dim: 0.16, line: '雪花慢慢落，世界一下子安静了。', credit: '', license: '', sourceName: '', source: '' },
   { id: 'live-meteor', cat: 'live', kind: 'live', name: '流星雨', sub: '动态 · 流星', pos: '50% 55%', dim: 0.16, line: '流星一颗接一颗，记得许愿。', credit: '', license: '', sourceName: '', source: '' },
+  { id: 'pink-salt-lake', cat: 'scenery', kind: 'photo', name: '玫粉盐湖', sub: '风景 · 盐湖', pos: '50% 45%', dim: 0.24, line: '整片湖是玫粉色的，倒映着蓝天，像梦不像实景。', credit: 'Artem Zykin', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/9513136/' },
+  { id: 'cappadocia-balloons', cat: 'scenery', kind: 'photo', name: '热气球晨光', sub: '风景 · 热气球', pos: '50% 42%', dim: 0.24, line: '几十只热气球飘在晨光里，看着就想出发。', credit: 'Taryn Elliott', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/3889704/' },
+  { id: 'cloud-sea-sunset', cat: 'scenery', kind: 'photo', name: '云海落日', sub: '风景 · 云海', pos: '50% 48%', dim: 0.28, line: '落日沉进云海，山影一层一层的。', credit: 'Heber Vazquez', license: 'Pexels License', sourceName: 'Pexels', source: 'https://www.pexels.com/photo/23499711/' },
+  { id: 'anime-nahida', cat: 'anime', kind: 'photo', name: '纳西妲取景框', sub: '动漫 · 原神', pos: '63% 30%', dim: 0.16, line: '纳西妲比着取景框眨眼，蓝天干净得像假的。', credit: 'Wallhaven 收录', license: '来源站收录 · 原神', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/vp3qkl' },
+  { id: 'anime-hutao', cat: 'anime', kind: 'photo', name: '胡桃灯会', sub: '动漫 · 原神', pos: '52% 38%', dim: 0.28, line: '海灯节的灯笼和烟花，胡桃笑得最开心。', credit: 'Wallhaven 收录', license: '来源站收录 · 原神', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/jerqrw' },
+  { id: 'anime-kafka-silver', cat: 'anime', kind: 'photo', name: '天台紫霞', sub: '动漫 · 崩坏星穹铁道', pos: '45% 42%', dim: 0.3, line: '卡芙卡和银狼在天台看紫霞，星核猎手下班了。', credit: 'Wallhaven 收录', license: '来源站收录 · 崩坏：星穹铁道', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/w515e7' },
+  { id: 'anime-nezha', cat: 'anime', kind: 'photo', name: '哪吒踏浪', sub: '动漫 · 国漫', pos: '48% 52%', dim: 0.3, line: '哪吒踩着风火轮踏浪，混天绫红得发亮。', credit: 'Wallhaven 收录', license: '来源站收录 · 哪吒', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/yxydex' },
+  { id: 'anime-gojo', cat: 'anime', kind: 'photo', name: '五条悟侧脸', sub: '动漫 · 咒术回战', pos: '58% 42%', dim: 0.3, line: '五条悟的墨镜侧脸，冰蓝镜片是整张图的锚。', credit: 'Wallhaven 收录', license: '来源站收录 · 咒术回战', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/m9opdm' },
+  { id: 'cartoon-frieren-book', cat: 'cartoon', kind: 'photo', name: '芙莉莲翻书', sub: '卡通 · 芙莉莲', pos: '50% 45%', dim: 0.28, line: '芙莉莲翻开魔法书，勇者小队在书页上站着。', credit: 'Wallhaven 收录', license: '来源站收录 · 葬送的芙莉莲', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/rrz76w' },
+  { id: 'cartoon-miku-arcade', cat: 'cartoon', kind: 'photo', name: '初音街机', sub: '卡通 · 初音未来', pos: '68% 45%', dim: 0.22, line: 'Q版初音在街机厅比耶，青蓝格纹满屏。', credit: 'Wallhaven 收录', license: '来源站收录 · 初音未来', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/vpmo7p' },
+  { id: 'cartoon-genshin-feast', cat: 'cartoon', kind: 'photo', name: '原神团圆饭', sub: '卡通 · 原神', pos: '50% 55%', dim: 0.2, line: '一桌子Q版原神角色，热闹得像过年。', credit: 'Wallhaven 收录', license: '来源站收录 · 原神', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/578zj8' },
+  { id: 'cartoon-genshin-picnic', cat: 'cartoon', kind: 'photo', name: '原神野餐', sub: '卡通 · 原神', pos: '50% 55%', dim: 0.2, line: '可莉、七七和迪奥娜在草地上野餐。', credit: 'Wallhaven 收录', license: '来源站收录 · 原神', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/rdjrzj' },
+  { id: 'cartoon-tohru-stars', cat: 'cartoon', kind: 'photo', name: '星空托尔', sub: '卡通 · 小林家的龙女仆', pos: '50% 42%', dim: 0.3, line: 'Q版托尔站在星空里，和首页星图是一挂的。', credit: 'Wallhaven 收录', license: '来源站收录 · 小林家的龙女仆', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/e79pjk' },
+  { id: 'cartoon-bluearchive-sky', cat: 'cartoon', kind: 'photo', name: '蔚蓝天台', sub: '卡通 · 蔚蓝档案', pos: '38% 60%', dim: 0.2, line: '阿拜多斯五人坐在天台边，天空蓝得透亮。', credit: 'Wallhaven 收录', license: '来源站收录 · 蔚蓝档案', sourceName: 'Wallhaven', source: 'https://wallhaven.cc/w/zpzzeg' },
+  { id: 'live-stardust', cat: 'live', kind: 'live', name: '星尘轨迹', sub: '动态 · 星尘', pos: '50% 55%', dim: 0.16, line: '鼠标划过的地方会洒下星尘，慢慢熄灭。', credit: '', license: '', sourceName: '', source: '' },
+  { id: 'live-cloudsea', cat: 'live', kind: 'live', name: '云海日出', sub: '动态 · 云海', pos: '50% 50%', dim: 0.16, line: '云海一层层流动，太阳慢慢升起来，还有飞鸟。', credit: '', license: '', sourceName: '', source: '' },
 ] as const;
 export const PHOTO_WALLS = WALLS.filter((w) => w.kind === 'photo');
 export const LIVE_WALLS = WALLS.filter((w) => w.kind === 'live');
@@ -114,7 +124,7 @@ export const TIMELINE = [
   { date: '2026-12-01', title: '挑框架', text: 'Astro、Hugo、Hexo 看了一圈，最后选了 Astro。' },
 ];
 
-// 相册：28 张精选主题（风景/动漫各 10、卡通 8），署名与来源都在 caption 里。
+// 相册：36 张精选主题（风景/动漫/卡通各 12），署名与来源都在 caption 里。
 export const GALLERY = PHOTO_WALLS.map((w) => ({
   id: w.id,
   cat: w.cat,
