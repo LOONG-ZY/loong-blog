@@ -378,7 +378,7 @@ function showWallPreview(id: string) {
   if (nameEl) nameEl.textContent = pick.dataset.name || id;
   if (lineEl) lineEl.textContent = pick.dataset.line || '';
   if (pick.dataset.kind === 'live') {
-    media.innerHTML = `<span class="wall-live-preview ${id}" aria-hidden="true"></span>`;
+    media.innerHTML = `<span class="wall-live-preview ${id}" aria-hidden="true"><img src="/loong-blog/wallpapers/${pick.dataset.base || id}.webp" alt="" decoding="async" /></span>`;
   } else {
     media.innerHTML = `<img src="/loong-blog/wallpapers/${id}.webp" alt="" decoding="async" />`;
   }
@@ -480,7 +480,7 @@ const CMD_ACTIONS: CmdAction[] = [
   { icon: '▤', label: '归档', hint: '全部文章按时间排', keys: 'archive guidang 归档 文章', href: '/archive/' },
   { icon: '♪', label: '音乐', hint: '电台、开放全曲、试听', keys: 'music yinyue 音乐 歌', href: '/music/' },
   { icon: '📻', label: '直接听电台', hint: '不用进音乐页，点开就响', keys: 'radio diantai 电台 听歌 lofi', run: 'radio' },
-  { icon: '▦', label: '相册', hint: '46 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
+  { icon: '▦', label: '相册', hint: '72 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
   { icon: '🖼', label: '换一张壁纸', hint: '46 个里随机抽一张', keys: 'wallpaper bizhi 壁纸 主题 换一张 随机', run: 'wall' },
   { icon: '🎲', label: '随机一篇文章', hint: '抽到哪篇看哪篇', keys: 'random suiji 随机 文章', run: 'random' },
   { icon: '🌙', label: '切换明暗', hint: '深色 / 浅色来回切', keys: 'dark light ming an 明暗 深色 浅色 夜晚', run: 'theme' },
@@ -599,270 +599,128 @@ async function runSearch(qRaw: string) {
   }
 }
 
-/* ---------- 动态主题壁纸（canvas 轻动画，30fps 上限，后台/减少动效自动停） ---------- */
+/* ---------- 动漫动态壁纸（动漫场景底图 + 多层动画，30fps，后台/减少动效停） ---------- */
 let dynRaf = 0;
 let dynCleanup: (() => void) | null = null;
-function stopDynWall() {
-  cancelAnimationFrame(dynRaf);
-  dynCleanup?.();
-  dynCleanup = null;
-}
+function stopDynWall() { cancelAnimationFrame(dynRaf); dynCleanup?.(); dynCleanup = null; }
+const LIVE_FX: Record<string, string> = {
+  'live-anime-frieren': 'stars', 'live-anime-furina': 'bubbles', 'live-anime-hutao': 'lanterns',
+  'live-anime-nahida': 'leaves', 'live-anime-kafka': 'rain', 'live-anime-nezha': 'waves',
+  'live-anime-gojo': 'snow', 'live-anime-kimono': 'maple', 'live-anime-crossing': 'clouds',
+  'live-anime-glowsea': 'glowwaves', 'live-anime-skygirl': 'petals', 'live-anime-ferris': 'sparkle',
+};
 function initDynWall() {
   stopDynWall();
   const root = document.documentElement;
   const kind = root.dataset.wall || '';
+  const fx = LIVE_FX[kind];
   const canvas = document.getElementById('dynWall') as HTMLCanvasElement | null;
-  if (!canvas || !kind.startsWith('live-')) return;
-  const reduced = root.dataset.motion === 'reduce'
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!canvas || !fx) return;
+  const reduced = root.dataset.motion === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = canvas.getContext('2d'); if (!ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   let W = 0, H = 0;
-  const resize = () => {
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
+  const resize = () => { W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   resize();
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-  const stars = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.6, 1.9), p: rnd(0, 6.28), s: rnd(0.4, 1.4) }));
-  const petals = Array.from({ length: 72 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(5, 11), v: rnd(0.5, 1.2), p: rnd(0, 6.28), r: rnd(0, 6.28) }));
-  const flakes = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(1, 3.6), v: rnd(0.35, 1.1), p: rnd(0, 6.28) }));
-  const flies = Array.from({ length: 64 }, () => ({ x: Math.random(), y: Math.random(), p: rnd(0, 6.28), s: rnd(0.4, 1.1) }));
-  let mouseX = -9999, mouseY = -9999;
-  const onMouse = (e: PointerEvent) => { mouseX = e.clientX; mouseY = e.clientY; };
-  window.addEventListener('pointermove', onMouse, { passive: true });
-  const trail: { x: number; y: number; vx: number; vy: number; life: number; r: number }[] = [];
-  const drops = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random(), l: rnd(12, 26), v: rnd(0.35, 0.8) }));
+  const P = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(0.6, 2.2), v: rnd(0.4, 1.3), p: rnd(0, 6.28), r: rnd(0, 6.28) }));
+  let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
+  const onMouse = (e: PointerEvent) => { tx = e.clientX / Math.max(W, 1); ty = e.clientY / Math.max(H, 1); };
+  addEventListener('pointermove', onMouse, { passive: true });
   let t = rnd(0, 100);
+  const glow = (x: number, y: number, r: number, col: string, a: number) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+  };
+  const leaf = (x: number, y: number, s: number, rot: number, col: string, a: number) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.5, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(s, 0); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1;
+  };
   const draw = () => {
+    mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
+    const px = (mx - 0.5) * 26, py = (my - 0.5) * 16;
     ctx.clearRect(0, 0, W, H);
-    if (kind === 'live-aurora') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(6,26,34,0.55)'); g.addColorStop(1, 'rgba(10,44,36,0.25)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (let b = 0; b < 3; b++) {
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += 24) {
-          const y = H * (0.16 + b * 0.09)
-            + Math.sin(x / W * 4.2 + t * 0.35 + b * 1.7) * H * 0.055
-            + Math.sin(x / W * 9 + t * 0.6 + b) * H * 0.02;
-          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.lineTo(W, H * 0.62); ctx.lineTo(0, H * 0.62); ctx.closePath();
-        const bg = ctx.createLinearGradient(0, H * 0.08, 0, H * 0.62);
-        const cols = ['64,255,170', '90,220,200', '150,120,255'][b];
-        bg.addColorStop(0, `rgba(${cols},${0.34 - b * 0.08})`);
-        bg.addColorStop(1, `rgba(${cols},0)`);
-        ctx.fillStyle = bg; ctx.fill();
-      }
-      for (const s of stars.slice(0, 90)) {
-        ctx.globalAlpha = 0.35 + 0.4 * Math.abs(Math.sin(t * s.s + s.p));
-        ctx.fillStyle = '#eafff4';
-        ctx.beginPath(); ctx.arc(s.x * W, s.y * H * 0.6, s.r * 0.8, 0, 6.29); ctx.fill();
-      }
+    // 呼吸光晕 + 斜光扫过（所有场景共有，让底图活起来）
+    glow(W * (0.72 + Math.sin(t * 0.14) * 0.05) + px, H * 0.24 + py, W * 0.42, '255,230,190', 0.20 + 0.07 * Math.sin(t * 0.5));
+    glow(W * 0.18 - px, H * 0.82, W * 0.36, '170,200,255', 0.13 + 0.05 * Math.cos(t * 0.4));
+    const sweep = ((t * 0.045) % 1.6) - 0.3;
+    const sg = ctx.createLinearGradient(W * sweep, 0, W * (sweep + 0.35), H);
+    sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.07)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+    if (fx === 'stars' || fx === 'sparkle') {
+      for (const s of P) { const x = ((s.x + t * 0.0016 * s.v) % 1) * W + px * s.s * 0.4, y = s.y * H + py * s.s * 0.3;
+        ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * s.v + s.p)); ctx.fillStyle = fx === 'stars' ? '#fff' : '#ffe9b0';
+        ctx.beginPath(); ctx.arc(x, y, s.s, 0, 6.29); ctx.fill();
+        if (s.s > 1.8) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.stroke(); } }
       ctx.globalAlpha = 1;
-    } else if (kind === 'live-stars') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(8,12,40,0.62)'); g.addColorStop(1, 'rgba(24,32,72,0.35)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      const band = ctx.createRadialGradient(W * 0.62, H * 0.3, 0, W * 0.62, H * 0.3, W * 0.55);
-      band.addColorStop(0, 'rgba(185,200,255,0.20)'); band.addColorStop(1, 'rgba(185,200,255,0)');
-      ctx.fillStyle = band; ctx.fillRect(0, 0, W, H);
-      for (const s of stars) {
-        const drift = ((s.x + t * 0.0016 * s.s) % 1) * W;
-        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.s + s.p));
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(drift, s.y * H, s.r, 0, 6.29); ctx.fill();
-      }
+      for (let m = 0; m < 3; m++) { const c = (t * 0.4 + m * 2.1) % 5; if (c > 0.8) continue;
+        const x = W * (0.85 - c * 0.3), y = H * (0.1 + m * 0.12 + c * 0.22);
+        const g = ctx.createLinearGradient(x, y, x + 150, y - 70); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 150, y - 70); ctx.stroke(); }
+      if (fx === 'stars') for (const s of P.slice(0, 36)) glow((s.x + Math.sin(t * 0.2 + s.p) * 0.03) * W, (s.y + Math.cos(t * 0.16 + s.p) * 0.03) * H, 13, '216,255,154', 0.35 * Math.abs(Math.sin(t * 1.4 + s.p)));
+    } else if (fx === 'bubbles') {
+      for (const s of P.slice(0, 90)) { const y = (1 - ((s.y + t * 0.022 * s.v) % 1.05)) * H, x = s.x * W + Math.sin(t * 1.2 + s.p) * 18 + px;
+        ctx.strokeStyle = 'rgba(210,240,255,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 3 + s.s * 5, 0, 6.29); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x - s.s * 2, y - s.s * 2, 1.6, 0, 6.29); ctx.fill(); }
+      for (const s of P.slice(90)) glow(s.x * W, ((s.y + t * 0.01) % 1) * H, 20, '255,190,230', 0.16);
+    } else if (fx === 'lanterns') {
+      for (let i = 0; i < 22; i++) { const s = P[i * 3]; const y = (1 - ((s.y + t * 0.014 * s.v) % 1.1)) * H, x = s.x * W + Math.sin(t * 0.7 + s.p) * 24 + px;
+        glow(x, y, 34 + s.s * 12, '255,170,80', 0.5); ctx.fillStyle = 'rgba(255,120,60,.9)';
+        ctx.beginPath(); ctx.ellipse(x, y, 7 + s.s * 3, 10 + s.s * 4, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = 'rgba(255,230,170,.95)'; ctx.beginPath(); ctx.ellipse(x, y, 3.5, 6, 0, 0, 6.29); ctx.fill(); }
+      for (const s of P.slice(70)) { const y = (1 - ((s.y + t * 0.03 * s.v) % 1)) * H; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + s.p); ctx.fillStyle = '#ffb060'; ctx.beginPath(); ctx.arc(s.x * W + Math.sin(t + s.p) * 12, y, s.s * 0.9, 0, 6.29); ctx.fill(); }
       ctx.globalAlpha = 1;
-      const meteor = (t % 9);
-      if (meteor < 0.9) {
-        const mx = W * (0.75 - meteor * 0.35), my = H * (0.12 + meteor * 0.28);
-        const mg = ctx.createLinearGradient(mx, my, mx + 130, my - 62);
-        mg.addColorStop(0, 'rgba(255,255,255,0.9)'); mg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.strokeStyle = mg; ctx.lineWidth = 2; ctx.beginPath();
-        ctx.moveTo(mx, my); ctx.lineTo(mx + 130, my - 62); ctx.stroke();
-      }
-    } else if (kind === 'live-rain') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(18,30,44,0.5)'); g.addColorStop(1, 'rgba(36,52,74,0.3)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(190,220,255,0.4)'; ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (const d of drops) {
-        const x = d.x * W, y = ((d.y + t * d.v * 0.14) % 1.1) * H;
-        ctx.moveTo(x, y); ctx.lineTo(x - d.l * 0.22, y + d.l);
-      }
+    } else if (fx === 'leaves' || fx === 'maple' || fx === 'petals') {
+      const cols = fx === 'maple' ? ['#e8543a', '#f07840', '#c93a4a'] : fx === 'petals' ? ['#ffb7d5', '#ffd9ea', '#fff0f6'] : ['#7ed492', '#a8e6a1', '#ffe9a0'];
+      for (const s of P.slice(0, 95)) { const y = ((s.y + t * 0.02 * s.v) % 1.08) * H, x = ((s.x + t * 0.007 * s.v) % 1.05) * W + Math.sin(t * 1.3 + s.p) * 30 + px * s.s * 0.3;
+        leaf(x, y, 5 + s.s * 5, s.r + t * 0.8 * s.v, cols[Math.floor(s.p) % 3], 0.55 + 0.4 * Math.abs(Math.sin(t + s.p))); }
+      for (const s of P.slice(95)) glow(s.x * W, s.y * H, 16, '255,240,190', 0.14 * Math.abs(Math.sin(t + s.p)));
+    } else if (fx === 'rain') {
+      ctx.strokeStyle = 'rgba(190,220,255,.45)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (const s of P) { const x = s.x * W + px, y = ((s.y + t * 0.16 * s.v) % 1.1) * H; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 14 + s.s * 8); }
       ctx.stroke();
-    } else if (kind === 'live-waves') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(160,220,240,0.35)'); g.addColorStop(1, 'rgba(20,120,165,0.45)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (let b = 0; b < 4; b++) {
-        ctx.beginPath();
-        const base = H * (0.52 + b * 0.12);
-        for (let x = 0; x <= W; x += 20) {
-          const y = base + Math.sin(x / W * 5 + t * (0.5 + b * 0.13) + b * 1.4) * (10 + b * 5);
-          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
+      for (let i = 0; i < 14; i++) { const s = P[i * 7]; const c = (t * 0.7 + s.p) % 1; ctx.strokeStyle = `rgba(200,230,255,${0.5 * (1 - c)})`;
+        ctx.beginPath(); ctx.ellipse(s.x * W, H * (0.78 + s.y * 0.18), 8 + c * 30, 3 + c * 9, 0, 0, 6.29); ctx.stroke(); }
+      glow(W * 0.8, H * 0.2, W * 0.3, '190,140,255', 0.18);
+    } else if (fx === 'waves' || fx === 'glowwaves') {
+      for (let b = 0; b < 4; b++) { ctx.beginPath(); const base = H * (0.62 + b * 0.1);
+        for (let x = 0; x <= W; x += 18) { const y = base + Math.sin(x / W * 5 + t * (0.7 + b * 0.16) + b * 1.5) * (9 + b * 5); x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
         ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
-        ctx.fillStyle = `rgba(${[255, 190, 90, 25][b]},${[255, 235, 190, 125][b]},${[255, 250, 225, 170][b]},${0.16 + b * 0.1})`;
-        ctx.fill();
-      }
-    } else if (kind === 'live-sakura') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(255,214,232,0.42)'); g.addColorStop(1, 'rgba(255,240,246,0.22)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (const pt of petals) {
-        const y = ((pt.y + t * 0.018 * pt.v) % 1.08) * H;
-        const x = ((pt.x + t * 0.006 * pt.v) % 1.05) * W + Math.sin(t * 1.4 + pt.p) * 26;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(pt.r + t * 0.7 * pt.v);
-        ctx.globalAlpha = 0.55 + 0.4 * Math.abs(Math.sin(t + pt.p));
-        ctx.fillStyle = pt.s > 8 ? '#ffb7d5' : '#ffd9ea';
-        ctx.beginPath(); ctx.ellipse(0, 0, pt.s, pt.s * 0.55, 0, 0, 6.29); ctx.fill();
-        ctx.restore();
-      }
+        ctx.fillStyle = fx === 'glowwaves' ? `rgba(60,200,255,${0.10 + b * 0.07})` : `rgba(255,255,255,${0.12 + b * 0.08})`; ctx.fill(); }
+      for (const s of P.slice(0, 80)) { const y = H * (0.6 + s.y * 0.38), x = ((s.x + t * 0.012 * s.v) % 1) * W;
+        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 2 + s.p)); ctx.fillStyle = fx === 'glowwaves' ? '#9beaff' : '#fff';
+        ctx.beginPath(); ctx.arc(x, y + Math.sin(t + s.p) * 4, s.s * 0.9, 0, 6.29); ctx.fill(); }
       ctx.globalAlpha = 1;
-    } else if (kind === 'live-fireflies') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(6,26,18,0.66)'); g.addColorStop(1, 'rgba(14,44,28,0.42)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (const f of flies) {
-        let x = (f.x + Math.sin(t * 0.22 * f.s + f.p) * 0.045) * W;
-        let y = (f.y + Math.cos(t * 0.18 * f.s + f.p * 1.7) * 0.05) * H;
-        const dx = mouseX - x, dy = mouseY - y, dist = Math.hypot(dx, dy);
-        if (dist < 260 && dist > 1) { x += dx * 0.10; y += dy * 0.10; }
-        const glow = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 * f.s + f.p));
-        const rg = ctx.createRadialGradient(x, y, 0, x, y, 15);
-        rg.addColorStop(0, `rgba(216,255,154,${0.85 * glow})`); rg.addColorStop(1, 'rgba(216,255,154,0)');
-        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, 15, 0, 6.29); ctx.fill();
-        ctx.globalAlpha = glow; ctx.fillStyle = '#f2ffd0';
-        ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
-      }
-    } else if (kind === 'live-snow') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(120,165,215,0.4)'); g.addColorStop(1, 'rgba(220,238,252,0.28)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (const f of flakes) {
-        const y = ((f.y + t * 0.016 * f.v) % 1.05) * H;
-        const x = f.x * W + Math.sin(t * 0.9 + f.p) * (12 + f.s * 7);
-        ctx.globalAlpha = 0.45 + f.s * 0.16; ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(x, y, f.s, 0, 6.29); ctx.fill();
-      }
+      if (fx === 'waves') for (const s of P.slice(80)) { const y = (1 - ((s.y + t * 0.035 * s.v) % 1)) * H; ctx.fillStyle = 'rgba(255,150,70,.8)'; ctx.beginPath(); ctx.arc(s.x * W, y, s.s, 0, 6.29); ctx.fill(); }
+    } else if (fx === 'snow') {
+      for (const s of P) { const y = ((s.y + t * 0.018 * s.v) % 1.05) * H, x = s.x * W + Math.sin(t * 0.9 + s.p) * (14 + s.s * 9) + px * s.s * 0.3;
+        ctx.globalAlpha = 0.45 + s.s * 0.22; ctx.fillStyle = '#eaf6ff'; ctx.beginPath(); ctx.arc(x, y, s.s * 1.5, 0, 6.29); ctx.fill();
+        if (s.s > 1.9) { ctx.strokeStyle = 'rgba(190,230,255,.8)'; ctx.beginPath(); for (let k = 0; k < 3; k++) { const a = k * 1.05 + t * 0.3; ctx.moveTo(x - Math.cos(a) * 7, y - Math.sin(a) * 7); ctx.lineTo(x + Math.cos(a) * 7, y + Math.sin(a) * 7); } ctx.stroke(); } }
+      ctx.globalAlpha = 1; glow(W * 0.62, H * 0.3, W * 0.34, '140,210,255', 0.20);
+    } else if (fx === 'clouds') {
+      for (let b = 0; b < 5; b++) { const base = H * (0.14 + b * 0.15), sp = t * (0.006 + b * 0.004);
+        ctx.beginPath(); for (let x = 0; x <= W; x += 20) { const y = base + Math.sin(x / W * 4 + sp * 7 + b * 2) * (12 + b * 5); x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.lineTo(W, base + 90); ctx.lineTo(0, base + 90); ctx.closePath(); ctx.fillStyle = `rgba(255,255,255,${0.10 + b * 0.05})`; ctx.fill(); }
+      ctx.strokeStyle = 'rgba(60,70,110,.55)'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 7; i++) { const bx = ((i * 0.15 + t * 0.01) % 1.1) * W, by = H * (0.16 + (i % 3) * 0.06) + Math.sin(t * 2 + i) * 4, fl = Math.sin(t * 6 + i) * 4;
+        ctx.beginPath(); ctx.moveTo(bx - 8, by + fl); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by); ctx.quadraticCurveTo(bx + 3, by - 3, bx + 8, by + fl); ctx.stroke(); }
+      for (const s of P.slice(0, 50)) { ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + s.p)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x * W, H * (0.55 + s.y * 0.4), s.s, 0, 6.29); ctx.fill(); }
       ctx.globalAlpha = 1;
-    } else if (kind === 'live-meteor') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(7,13,46,0.66)'); g.addColorStop(1, 'rgba(30,38,92,0.4)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (const s of stars) {
-        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.s + s.p));
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.29); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      for (let m = 0; m < 5; m++) {
-        const cyc = (t * 0.55 + m * 1.37) % 4.2;
-        if (cyc > 0.85) continue;
-        const sx = W * (0.18 + ((m * 37) % 70) / 100), sy = H * (0.08 + ((m * 23) % 30) / 100);
-        const mx = sx - cyc * W * 0.22, my = sy + cyc * H * 0.3;
-        const mg = ctx.createLinearGradient(mx, my, mx + 150, my - 72);
-        mg.addColorStop(0, `rgba(255,255,255,${0.95 - cyc})`); mg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.strokeStyle = mg; ctx.lineWidth = 2.2; ctx.beginPath();
-        ctx.moveTo(mx, my); ctx.lineTo(mx + 150, my - 72); ctx.stroke();
-      }
-    } else if (kind === 'live-stardust') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(10,14,44,0.62)'); g.addColorStop(1, 'rgba(38,28,78,0.38)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (const s of stars) {
-        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.s + s.p));
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.29); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      // 鼠标星尘轨迹：粒子从光标处散开、慢慢熄灭
-      if (mouseX > -100) {
-        for (let i = 0; i < 3; i++) trail.push({ x: mouseX + rnd(-6, 6), y: mouseY + rnd(-6, 6), vx: rnd(-0.5, 0.5), vy: rnd(-0.7, 0.1), life: 1, r: rnd(1, 2.6) });
-        if (trail.length > 160) trail.splice(0, trail.length - 160);
-      }
-      for (let i = trail.length - 1; i >= 0; i--) {
-        const q = trail[i];
-        q.x += q.vx; q.y += q.vy; q.vy += 0.008; q.life -= 0.022;
-        if (q.life <= 0) { trail.splice(i, 1); continue; }
-        const rg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r * 5);
-        rg.addColorStop(0, `rgba(255,232,170,${0.8 * q.life})`); rg.addColorStop(1, 'rgba(255,232,170,0)');
-        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 5, 0, 6.29); ctx.fill();
-      }
-      // 缓慢漂移的星尘云
-      for (const f of flies) {
-        const x = ((f.x + t * 0.004 * f.s) % 1.05) * W;
-        const y = (f.y + Math.sin(t * 0.3 + f.p) * 0.02) * H;
-        ctx.globalAlpha = 0.25 + 0.45 * Math.abs(Math.sin(t * f.s + f.p));
-        ctx.fillStyle = '#ffe9b0';
-        ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 6.29); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    } else if (kind === 'live-cloudsea') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(70,90,170,0.45)'); g.addColorStop(0.45, 'rgba(240,150,150,0.35)'); g.addColorStop(1, 'rgba(255,205,160,0.4)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      // 日出光晕
-      const sunX = W * 0.72, sunY = H * (0.46 + Math.sin(t * 0.12) * 0.015);
-      const sg = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, W * 0.34);
-      sg.addColorStop(0, 'rgba(255,236,190,0.95)'); sg.addColorStop(0.25, 'rgba(255,190,140,0.55)'); sg.addColorStop(1, 'rgba(255,170,140,0)');
-      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(255,248,225,0.95)';
-      ctx.beginPath(); ctx.arc(sunX, sunY, Math.min(W, H) * 0.045, 0, 6.29); ctx.fill();
-      // 多层云海横向流动，越靠下越浓越快
-      for (let b = 0; b < 5; b++) {
-        const base = H * (0.5 + b * 0.11);
-        const speed = t * (0.008 + b * 0.006);
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += 18) {
-          const y = base
-            + Math.sin(x / W * 4.5 + speed * 6 + b * 1.9) * (14 + b * 6)
-            + Math.sin(x / W * 11 - speed * 9 + b) * (5 + b * 2);
-          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
-        const cg = ctx.createLinearGradient(0, base - 30, 0, H);
-        cg.addColorStop(0, `rgba(255,${225 - b * 14},${215 - b * 12},${0.34 + b * 0.13})`);
-        cg.addColorStop(1, `rgba(255,${200 - b * 16},${190 - b * 14},${0.55 + b * 0.1})`);
-        ctx.fillStyle = cg; ctx.fill();
-      }
-      // 云上飞鸟（小弧线）
-      ctx.strokeStyle = 'rgba(70,60,90,0.55)'; ctx.lineWidth = 1.6;
-      for (let i = 0; i < 6; i++) {
-        const bx = ((i * 0.17 + t * 0.008) % 1.1) * W;
-        const by = H * (0.2 + (i % 3) * 0.05) + Math.sin(t * 2 + i) * 4;
-        const flap = Math.sin(t * 6 + i * 1.3) * 4;
-        ctx.beginPath();
-        ctx.moveTo(bx - 8, by + flap); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
-        ctx.quadraticCurveTo(bx + 3, by - 3, bx + 8, by + flap);
-        ctx.stroke();
-      }
     }
+    // 暗角收边，突出人物
+    const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,10,30,0.20)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   };
-  if (reduced) { draw(); return; }
+  if (reduced) { draw(); dynCleanup = () => removeEventListener('pointermove', onMouse); return; }
   let last = 0;
-  const loop = (now: number) => {
-    dynRaf = requestAnimationFrame(loop);
-    if (document.hidden || now - last < 33) return; // 约 30fps 上限
-    last = now; t += 0.033;
-    draw();
-  };
+  const loop = (now: number) => { dynRaf = requestAnimationFrame(loop); if (document.hidden || now - last < 33) return; last = now; t += 0.033; draw(); };
   dynRaf = requestAnimationFrame(loop);
   const onVis = () => { if (!document.hidden) last = 0; };
-  document.addEventListener('visibilitychange', onVis);
-  window.addEventListener('resize', resize);
-  dynCleanup = () => {
-    document.removeEventListener('visibilitychange', onVis);
-    window.removeEventListener('resize', resize);
-    window.removeEventListener('pointermove', onMouse);
-  };
+  document.addEventListener('visibilitychange', onVis); addEventListener('resize', resize);
+  dynCleanup = () => { document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', resize); removeEventListener('pointermove', onMouse); };
 }
 
 /* ---------- 每页初始化 ---------- */
