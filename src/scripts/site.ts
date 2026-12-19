@@ -227,17 +227,58 @@ const WX: Record<number, string> = {
 async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
   const el = document.getElementById('weather');
   if (!el) return;
-  try {
-    const r = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`,
-    );
-    if (!r.ok) throw new Error('bad');
-    const c = (await r.json()).current;
+  const fc = document.getElementById('weatherForecast');
+  const moreBtn = document.getElementById('weatherMore') as HTMLButtonElement | null;
+  const cacheKey = `loong-wx-${lat.toFixed(2)}-${lon.toFixed(2)}`;
+  const paint = (j: any) => {
+    const c = j.current;
     el.innerHTML =
       `<div class="weather-big">${Math.round(c.temperature_2m)}°C <small>${WX[c.weather_code] || ''}</small></div>` +
       `<div class="muted small">${esc(label)} · 体感 ${Math.round(c.apparent_temperature)}°C · 湿度 ${c.relative_humidity_2m}% · 风速 ${c.wind_speed_10m} km/h</div>`;
+    const d = j.daily;
+    if (fc && d?.time?.length) {
+      const dayName = (iso: string, i: number) =>
+        i === 0 ? '今天' : i === 1 ? '明天' : `周${'日一二三四五六'[new Date(`${iso}T12:00:00`).getDay()]}`;
+      fc.innerHTML = d.time.map((iso: string, i: number) => {
+        const rain = d.precipitation_probability_max?.[i];
+        return `<div class="wx-day"><span>${dayName(iso, i)}</span><span class="wx-cond">${WX[d.weather_code[i]] || ''}</span>` +
+          `<span class="wx-temp">${Math.round(d.temperature_2m_min[i])}° ~ ${Math.round(d.temperature_2m_max[i])}°</span>` +
+          `${rain != null && rain >= 20 ? `<span class="wx-rain">💧${rain}%</span>` : '<span class="wx-rain"></span>'}</div>`;
+      }).join('');
+      if (moreBtn) moreBtn.hidden = false;
+    } else if (moreBtn) moreBtn.hidden = true;
+  };
+  if (moreBtn && !moreBtn.dataset.bound) {
+    moreBtn.dataset.bound = '1';
+    moreBtn.addEventListener('click', () => {
+      const box = document.getElementById('weatherForecast');
+      if (!box) return;
+      box.hidden = !box.hidden;
+      moreBtn.setAttribute('aria-expanded', String(!box.hidden));
+      moreBtn.textContent = box.hidden ? '未来几天 ↓' : '收起 ↑';
+    });
+  }
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+    if (cached && Date.now() - cached.t < 1800000) { paint(cached.j); return; }
+  } catch {}
+  try {
+    const r = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=auto`,
+    );
+    if (!r.ok) throw new Error('bad');
+    const j = await r.json();
+    paint(j);
+    try { sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), j })); } catch {}
   } catch {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+      if (cached?.j) { paint(cached.j); return; }
+    } catch {}
     el.innerHTML = '<p class="muted" style="margin:0">🌦 天气暂时读不到，稍后再来看看。</p>';
+    if (moreBtn) moreBtn.hidden = true;
   }
 }
 
@@ -326,12 +367,14 @@ const CMD_ACTIONS: CmdAction[] = [
   { icon: '♡', label: '友链', hint: '常去逛的站', keys: 'friends youlian 友链', href: '/friends/' },
   { icon: '✉', label: '留言板', hint: '路过留句话', keys: 'guestbook liuyan 留言', href: '/guestbook/' },
   { icon: '✉', label: 'RSS 订阅', hint: '新文章自动送到阅读器，不用注册', keys: 'rss dingyue subscribe 订阅 追更 阅读器', href: '/subscribe/' },
+  { icon: '⌨', label: '快捷键', hint: '按 ? 也能叫出来', keys: 'keys shortcut kuaijiejian 快捷键 键盘', run: 'keys' },
   { icon: '☾', label: '关于', hint: '关于这个小站', keys: 'about guanyu 关于', href: '/about/' },
 ];
 function runCmdAction(a: CmdAction) {
   document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
   if (a.href) { location.href = `${BASE}${a.href}`; return; }
-  if (a.run === 'radio') playRadioPick();
+  if (a.run === 'keys') document.getElementById('keysOverlay')?.classList.add('open');
+  else if (a.run === 'radio') playRadioPick();
   else if (a.run === 'theme') applyThemePref(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   else if (a.run === 'random') {
     try {
@@ -1008,6 +1051,83 @@ function initPage() {
     });
   });
 
+  // 分享海报：本地 canvas 画一张 1080×1440，下载 PNG，不上传任何东西
+  document.querySelectorAll<HTMLButtonElement>('[data-poster]').forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const old = btn.textContent;
+      btn.disabled = true; btn.textContent = '正在画…';
+      try {
+        const W = 1080, H = 1440;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d')!;
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#1d2440'); grad.addColorStop(.55, '#2c3a63'); grad.addColorStop(1, '#101527');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        // 封面图（同站图片，失败就只用渐变底）
+        const cover = btn.dataset.posterCover || '';
+        if (cover) {
+          await new Promise<void>((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.max(W / img.width, 760 / img.height);
+              const w = img.width * scale, h = img.height * scale;
+              ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 760); ctx.clip();
+              ctx.drawImage(img, (W - w) / 2, (760 - h) / 2, w, h); ctx.restore();
+              const fade = ctx.createLinearGradient(0, 430, 0, 760);
+              fade.addColorStop(0, 'rgba(16,21,39,0)'); fade.addColorStop(1, 'rgba(16,21,39,.96)');
+              ctx.fillStyle = fade; ctx.fillRect(0, 430, W, 330);
+              resolve();
+            };
+            img.onerror = () => resolve();
+            img.src = cover;
+          });
+        }
+        // 星点
+        ctx.fillStyle = 'rgba(255,255,255,.75)';
+        for (let i = 0; i < 90; i++) {
+          const x = (i * 173) % W, y = 760 + ((i * 211) % 620);
+          ctx.beginPath(); ctx.arc(x, y, i % 7 === 0 ? 2.6 : 1.4, 0, Math.PI * 2); ctx.fill();
+        }
+        const wrap = (text: string, maxW: number, font: string) => {
+          ctx.font = font; const lines: string[] = []; let line = '';
+          for (const ch of text) {
+            if (ctx.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; }
+            else line += ch;
+          }
+          if (line) lines.push(line);
+          return lines;
+        };
+        ctx.fillStyle = '#f4f1e8'; ctx.textBaseline = 'top';
+        let y = 800;
+        for (const line of wrap(btn.dataset.posterTitle || document.title, W - 160, '700 64px "Noto Serif SC",serif').slice(0, 3)) {
+          ctx.font = '700 64px "Noto Serif SC",serif'; ctx.fillText(line, 80, y); y += 86;
+        }
+        y += 14;
+        ctx.fillStyle = 'rgba(244,241,232,.82)';
+        for (const line of wrap(btn.dataset.posterDesc || '', W - 160, '34px "Noto Sans SC",sans-serif').slice(0, 3)) {
+          ctx.font = '34px "Noto Sans SC",sans-serif'; ctx.fillText(line, 80, y); y += 52;
+        }
+        ctx.fillStyle = '#e8c87a'; ctx.font = '600 32px "Noto Sans SC",sans-serif';
+        ctx.fillText(btn.dataset.posterMeta || '', 80, H - 210);
+        ctx.fillStyle = '#f4f1e8'; ctx.font = '700 40px "Noto Serif SC",serif';
+        ctx.fillText(`✦ ${siteName()}`, 80, H - 150);
+        ctx.fillStyle = 'rgba(244,241,232,.65)'; ctx.font = '28px "Noto Sans SC",sans-serif';
+        ctx.fillText(location.href.replace(/^https?:\/\//, ''), 80, H - 92);
+        const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'));
+        if (!blob) throw new Error('no blob');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${(btn.dataset.posterTitle || 'poster').replace(/[\\/:*?"<>|]/g, '')}-海报.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        btn.textContent = '✓ 海报下好了';
+      } catch { btn.textContent = '没画成，再试一次'; }
+      setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 2400);
+    });
+  });
+
   // 阅读进度：记在本地，卡片上标「读到哪了」，进文章能接着读
   const readKey = (id: string) => `loong-read-${id}`;
   const readPct = (id: string) => {
@@ -1069,6 +1189,11 @@ document.addEventListener('keydown', (e) => {
     const inp = document.getElementById('searchInput') as HTMLInputElement | null;
     runSearch(inp?.value || '');
     setTimeout(() => inp?.focus(), 60);
+  }
+  if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName || '') &&
+      !(e.target as HTMLElement)?.isContentEditable) {
+    e.preventDefault();
+    document.getElementById('keysOverlay')?.classList.add('open');
   }
   if (e.key === 'Escape') {
     document.body.classList.remove('immersive');
