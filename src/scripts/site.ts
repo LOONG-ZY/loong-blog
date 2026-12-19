@@ -311,8 +311,133 @@ function markSegs() {
     b.classList.toggle('on', (b as HTMLElement).dataset.fontPref === (root.dataset.fontsize || 'normal')));
   document.querySelectorAll('[data-stars-pref]').forEach((b) =>
     b.classList.toggle('on', (b as HTMLElement).dataset.starsPref === (root.dataset.stars || 'standard')));
+  const favs = wallFavs();
+  document.querySelectorAll('[data-wall-fav]').forEach((b) => {
+    const on = favs.includes((b as HTMLElement).dataset.wallFav!);
+    b.textContent = on ? '♥' : '♡';
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+  });
+  let daily = 'off';
+  try { daily = localStorage.getItem('loong-wall-daily') || 'off'; } catch {}
+  document.querySelectorAll('[data-daily-pref]').forEach((b) =>
+    b.classList.toggle('on', (b as HTMLElement).dataset.dailyPref === daily));
   const tb = document.getElementById('themeBtn');
   if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙';
+}
+
+
+/* ---------- 壁纸收藏 / 预览 / 每日换 / 自定义 ---------- */
+function wallFavs(): string[] {
+  try { return JSON.parse(localStorage.getItem('loong-wall-favs') || '[]'); } catch { return []; }
+}
+function setWallFavs(favs: string[]) {
+  try { localStorage.setItem('loong-wall-favs', JSON.stringify(favs)); } catch {}
+}
+function clearCustomWallVars() {
+  const st = document.documentElement.style;
+  ['--wall', '--wall-pos', '--wall-dim', '--seed', '--primary'].forEach((v) => st.removeProperty(v));
+}
+function applyWall(id: string, line?: string) {
+  const root = document.documentElement;
+  if (id !== 'custom') clearCustomWallVars();
+  root.dataset.wall = id;
+  try { localStorage.setItem('loong-wall', id); } catch {}
+  const lineEl = document.getElementById('wallLine');
+  if (lineEl && line) lineEl.textContent = line;
+  markSegs();
+  initDynWall();
+}
+function applyCustomWall(img: string, seed: string) {
+  const root = document.documentElement;
+  root.dataset.wall = 'custom';
+  root.style.setProperty('--wall', `url("${img}")`);
+  root.style.setProperty('--wall-pos', '50% 50%');
+  root.style.setProperty('--wall-dim', '0.24');
+  root.style.setProperty('--seed', seed);
+  root.style.setProperty('--primary', seed);
+  try {
+    localStorage.setItem('loong-wall', 'custom');
+    localStorage.setItem('loong-wall-custom', JSON.stringify({ img, seed }));
+  } catch {}
+  const lineEl = document.getElementById('wallLine');
+  if (lineEl) lineEl.textContent = '这张是你自己上传的壁纸，只存在你的浏览器里。';
+  markSegs();
+  initDynWall();
+}
+let wallPreviewId = '';
+function showWallPreview(id: string) {
+  const pick = document.querySelector<HTMLElement>(`[data-wall-pick="${id}"]`);
+  const box = document.getElementById('wallPreview');
+  const media = document.getElementById('wallPreviewMedia');
+  if (!pick || !box || !media) return;
+  wallPreviewId = id;
+  box.hidden = false;
+  const nameEl = document.getElementById('wallPreviewName');
+  const lineEl = document.getElementById('wallPreviewLine');
+  if (nameEl) nameEl.textContent = pick.dataset.name || id;
+  if (lineEl) lineEl.textContent = pick.dataset.line || '';
+  if (pick.dataset.kind === 'live') {
+    media.innerHTML = `<span class="wall-live-preview ${id}" aria-hidden="true"></span>`;
+  } else {
+    media.innerHTML = `<img src="/loong-blog/wallpapers/${id}.webp" alt="" decoding="async" />`;
+  }
+  const favBtn = document.getElementById('wallPreviewFav');
+  if (favBtn) favBtn.textContent = wallFavs().includes(id) ? '♥ 已收藏' : '♡ 收藏';
+  const applyBtn = document.getElementById('wallPreviewApply');
+  if (applyBtn) applyBtn.textContent = document.documentElement.dataset.wall === id ? '✓ 正在用这张' : '用这张';
+}
+function renderWallFavs() {
+  const grid = document.getElementById('wallFavGrid');
+  const empty = document.getElementById('wallFavEmpty');
+  if (!grid) return;
+  const favs = wallFavs();
+  grid.innerHTML = '';
+  favs.forEach((id) => {
+    const card = document.querySelector(`[data-wall-card="${id}"]`);
+    if (card) grid.appendChild(card.cloneNode(true));
+  });
+  if (empty) (empty as HTMLElement).hidden = favs.length > 0;
+  bindWallCards(grid);
+  markSegs();
+}
+function toggleWallFav(id: string) {
+  const favs = wallFavs();
+  setWallFavs(favs.includes(id) ? favs.filter((f) => f !== id) : [...favs, id]);
+  renderWallFavs();
+  if (wallPreviewId === id) showWallPreview(id);
+}
+function bindWallCards(scope: ParentNode) {
+  scope.querySelectorAll('[data-wall-pick]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', () => showWallPreview(el.dataset.wallPick!));
+    el.addEventListener('dblclick', () => applyWall(el.dataset.wallPick!, el.dataset.line));
+  });
+  scope.querySelectorAll('[data-wall-fav]').forEach((b) => {
+    const el = b as HTMLElement;
+    if (el.dataset.bound) return;
+    el.dataset.bound = '1';
+    el.addEventListener('click', (e) => { e.stopPropagation(); toggleWallFav(el.dataset.wallFav!); });
+  });
+}
+function maybeDailyWall() {
+  try {
+    if (localStorage.getItem('loong-wall-daily') !== 'on') return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem('loong-wall-daily-date') === today) return;
+    const favs = wallFavs();
+    const pool = favs.length ? favs
+      : [...document.querySelectorAll<HTMLElement>('[data-wall-pick]')].map((b) => b.dataset.wallPick!);
+    if (!pool.length) return;
+    let h = 0;
+    for (const ch of today) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const id = pool[h % pool.length];
+    const pick = document.querySelector<HTMLElement>(`[data-wall-pick="${id}"]`);
+    localStorage.setItem('loong-wall-daily-date', today);
+    applyWall(id, pick?.dataset.line);
+  } catch {}
 }
 
 /* ---------- 搜索 ---------- */
@@ -354,8 +479,8 @@ const CMD_ACTIONS: CmdAction[] = [
   { icon: '▤', label: '归档', hint: '全部文章按时间排', keys: 'archive guidang 归档 文章', href: '/archive/' },
   { icon: '♪', label: '音乐', hint: '电台、开放全曲、试听', keys: 'music yinyue 音乐 歌', href: '/music/' },
   { icon: '📻', label: '直接听电台', hint: '不用进音乐页，点开就响', keys: 'radio diantai 电台 听歌 lofi', run: 'radio' },
-  { icon: '▦', label: '相册', hint: '36 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
-  { icon: '🖼', label: '换一张壁纸', hint: '36 个里随机抽一张', keys: 'wallpaper bizhi 壁纸 主题 换一张 随机', run: 'wall' },
+  { icon: '▦', label: '相册', hint: '46 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
+  { icon: '🖼', label: '换一张壁纸', hint: '46 个里随机抽一张', keys: 'wallpaper bizhi 壁纸 主题 换一张 随机', run: 'wall' },
   { icon: '🎲', label: '随机一篇文章', hint: '抽到哪篇看哪篇', keys: 'random suiji 随机 文章', run: 'random' },
   { icon: '🌙', label: '切换明暗', hint: '深色 / 浅色来回切', keys: 'dark light ming an 明暗 深色 浅色 夜晚', run: 'theme' },
   { icon: '✎', label: '写一笔', hint: '写文章或短札，直接发布', keys: 'write xie 写 文章 短札 发布', href: '/write/' },
@@ -508,6 +633,7 @@ function initDynWall() {
   let mouseX = -9999, mouseY = -9999;
   const onMouse = (e: PointerEvent) => { mouseX = e.clientX; mouseY = e.clientY; };
   window.addEventListener('pointermove', onMouse, { passive: true });
+  const trail: { x: number; y: number; vx: number; vy: number; life: number; r: number }[] = [];
   const drops = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random(), l: rnd(12, 26), v: rnd(0.35, 0.8) }));
   let t = rnd(0, 100);
   const draw = () => {
@@ -646,6 +772,77 @@ function initDynWall() {
         ctx.strokeStyle = mg; ctx.lineWidth = 2.2; ctx.beginPath();
         ctx.moveTo(mx, my); ctx.lineTo(mx + 150, my - 72); ctx.stroke();
       }
+    } else if (kind === 'live-stardust') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(10,14,44,0.62)'); g.addColorStop(1, 'rgba(38,28,78,0.38)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.s + s.p));
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // 鼠标星尘轨迹：粒子从光标处散开、慢慢熄灭
+      if (mouseX > -100) {
+        for (let i = 0; i < 3; i++) trail.push({ x: mouseX + rnd(-6, 6), y: mouseY + rnd(-6, 6), vx: rnd(-0.5, 0.5), vy: rnd(-0.7, 0.1), life: 1, r: rnd(1, 2.6) });
+        if (trail.length > 160) trail.splice(0, trail.length - 160);
+      }
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const q = trail[i];
+        q.x += q.vx; q.y += q.vy; q.vy += 0.008; q.life -= 0.022;
+        if (q.life <= 0) { trail.splice(i, 1); continue; }
+        const rg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r * 5);
+        rg.addColorStop(0, `rgba(255,232,170,${0.8 * q.life})`); rg.addColorStop(1, 'rgba(255,232,170,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 5, 0, 6.29); ctx.fill();
+      }
+      // 缓慢漂移的星尘云
+      for (const f of flies) {
+        const x = ((f.x + t * 0.004 * f.s) % 1.05) * W;
+        const y = (f.y + Math.sin(t * 0.3 + f.p) * 0.02) * H;
+        ctx.globalAlpha = 0.25 + 0.45 * Math.abs(Math.sin(t * f.s + f.p));
+        ctx.fillStyle = '#ffe9b0';
+        ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (kind === 'live-cloudsea') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(70,90,170,0.45)'); g.addColorStop(0.45, 'rgba(240,150,150,0.35)'); g.addColorStop(1, 'rgba(255,205,160,0.4)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // 日出光晕
+      const sunX = W * 0.72, sunY = H * (0.46 + Math.sin(t * 0.12) * 0.015);
+      const sg = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, W * 0.34);
+      sg.addColorStop(0, 'rgba(255,236,190,0.95)'); sg.addColorStop(0.25, 'rgba(255,190,140,0.55)'); sg.addColorStop(1, 'rgba(255,170,140,0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,248,225,0.95)';
+      ctx.beginPath(); ctx.arc(sunX, sunY, Math.min(W, H) * 0.045, 0, 6.29); ctx.fill();
+      // 多层云海横向流动，越靠下越浓越快
+      for (let b = 0; b < 5; b++) {
+        const base = H * (0.5 + b * 0.11);
+        const speed = t * (0.008 + b * 0.006);
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 18) {
+          const y = base
+            + Math.sin(x / W * 4.5 + speed * 6 + b * 1.9) * (14 + b * 6)
+            + Math.sin(x / W * 11 - speed * 9 + b) * (5 + b * 2);
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+        const cg = ctx.createLinearGradient(0, base - 30, 0, H);
+        cg.addColorStop(0, `rgba(255,${225 - b * 14},${215 - b * 12},${0.34 + b * 0.13})`);
+        cg.addColorStop(1, `rgba(255,${200 - b * 16},${190 - b * 14},${0.55 + b * 0.1})`);
+        ctx.fillStyle = cg; ctx.fill();
+      }
+      // 云上飞鸟（小弧线）
+      ctx.strokeStyle = 'rgba(70,60,90,0.55)'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 6; i++) {
+        const bx = ((i * 0.17 + t * 0.008) % 1.1) * W;
+        const by = H * (0.2 + (i % 3) * 0.05) + Math.sin(t * 2 + i) * 4;
+        const flap = Math.sin(t * 6 + i * 1.3) * 4;
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, by + flap); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
+        ctx.quadraticCurveTo(bx + 3, by - 3, bx + 8, by + flap);
+        ctx.stroke();
+      }
     }
   };
   if (reduced) { draw(); return; }
@@ -770,19 +967,83 @@ function initPage() {
   const curPanel = curPick?.closest('[data-wall-panel]') as HTMLElement | null;
   if (curPanel) showWallCat(curPanel.dataset.wallPanel!);
 
-  document.querySelectorAll('[data-wall-pick]').forEach((b) => {
+  bindWallCards(document);
+  renderWallFavs();
+  maybeDailyWall();
+  const previewApply = document.getElementById('wallPreviewApply');
+  if (previewApply && !previewApply.dataset.bound) {
+    previewApply.dataset.bound = '1';
+    previewApply.addEventListener('click', () => {
+      if (!wallPreviewId) return;
+      const pick = document.querySelector<HTMLElement>(`[data-wall-pick="${wallPreviewId}"]`);
+      applyWall(wallPreviewId, pick?.dataset.line);
+      showWallPreview(wallPreviewId);
+    });
+  }
+  const previewFav = document.getElementById('wallPreviewFav');
+  if (previewFav && !previewFav.dataset.bound) {
+    previewFav.dataset.bound = '1';
+    previewFav.addEventListener('click', () => { if (wallPreviewId) toggleWallFav(wallPreviewId); });
+  }
+  document.querySelectorAll('[data-daily-pref]').forEach((b) => {
     const el = b as HTMLElement;
     if (el.dataset.bound) return;
     el.dataset.bound = '1';
     el.addEventListener('click', () => {
-      root.dataset.wall = el.dataset.wallPick!;
-      try { localStorage.setItem('loong-wall', root.dataset.wall); } catch {}
-      const line = document.getElementById('wallLine');
-      if (line && el.dataset.line) line.textContent = el.dataset.line;
+      try {
+        localStorage.setItem('loong-wall-daily', el.dataset.dailyPref!);
+        if (el.dataset.dailyPref === 'on') localStorage.removeItem('loong-wall-daily-date');
+      } catch {}
       markSegs();
-      initDynWall();
+      maybeDailyWall();
     });
   });
+  const uploadBtn = document.getElementById('wallUploadBtn');
+  const uploadInput = document.getElementById('wallUpload') as HTMLInputElement | null;
+  if (uploadBtn && uploadInput && !uploadBtn.dataset.bound) {
+    uploadBtn.dataset.bound = '1';
+    uploadBtn.addEventListener('click', () => uploadInput.click());
+    uploadInput.addEventListener('change', () => {
+      const file = uploadInput.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const scale = Math.min(1, 1920 / img.naturalWidth, 1440 / img.naturalHeight);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.naturalWidth * scale);
+        cv.height = Math.round(img.naturalHeight * scale);
+        const cx = cv.getContext('2d');
+        if (!cx) return;
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        // 提取主色：缩到 24x24 取饱和度加权平均色相
+        const tiny = document.createElement('canvas'); tiny.width = 24; tiny.height = 24;
+        const tx = tiny.getContext('2d');
+        let seed = '#7b72c5';
+        if (tx) {
+          tx.drawImage(img, 0, 0, 24, 24);
+          const data = tx.getImageData(0, 0, 24, 24).data;
+          let r = 0, g = 0, b2 = 0, wsum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const R = data[i], G = data[i + 1], B = data[i + 2];
+            const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+            const w = 0.25 + (mx - mn) / 255;
+            r += R * w; g += G * w; b2 += B * w; wsum += w;
+          }
+          const toHex = (v: number) => Math.round(v / wsum).toString(16).padStart(2, '0');
+          seed = `#${toHex(r)}${toHex(g)}${toHex(b2)}`;
+        }
+        let dataUrl = cv.toDataURL('image/webp', 0.82);
+        if (!dataUrl.startsWith('data:image/webp')) dataUrl = cv.toDataURL('image/jpeg', 0.85);
+        applyCustomWall(dataUrl, seed);
+        uploadBtn.textContent = '✓ 已用你的图片';
+        setTimeout(() => { uploadBtn.textContent = '🖼 上传图片'; }, 2600);
+      };
+      img.src = url;
+      uploadInput.value = '';
+    });
+  }
   document.querySelectorAll('[data-theme-pref]').forEach((b) => {
     const el = b as HTMLElement;
     if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', () => applyThemePref(el.dataset.themePref!)); }
