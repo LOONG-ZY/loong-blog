@@ -224,7 +224,7 @@ const WX: Record<number, string> = {
   71: '🌨 小雪', 73: '🌨 中雪', 75: '❄️ 大雪', 80: '🌦 阵雨', 81: '🌧 阵雨', 82: '⛈ 暴雨',
   95: '⛈ 雷阵雨', 96: '⛈ 雷阵雨伴冰雹', 99: '⛈ 强雷阵雨',
 };
-async function loadWeather(lat = 31.23, lon = 121.47, label = '上海') {
+async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
   const el = document.getElementById('weather');
   if (!el) return;
   try {
@@ -860,7 +860,7 @@ function initPage() {
       if (!document.body.contains(nowBar)) { clearInterval(timer); return; }
       paintClock();
     }, 20000);
-    // 天气小字：与侧栏同源（上海），半小时缓存，读不到就不显示，不占地方
+    // 天气小字：与侧栏同源（宁波），半小时缓存，读不到就不显示，不占地方
     if (wx) {
       const paintWx = (txt: string) => { wx.textContent = txt; wx.hidden = !txt; };
       try {
@@ -868,10 +868,10 @@ function initPage() {
         if (cached && Date.now() - cached.t < 1800000) paintWx(cached.txt);
         else throw new Error('stale');
       } catch {
-        fetch('https://api.open-meteo.com/v1/forecast?latitude=31.23&longitude=121.47&current=temperature_2m,weather_code&timezone=auto')
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=29.87&longitude=121.55&current=temperature_2m,weather_code&timezone=auto')
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad'))))
           .then((j) => {
-            const txt = `上海 ${Math.round(j.current.temperature_2m)}°C ${WX[j.current.weather_code] || ''}`.trim();
+            const txt = `宁波 ${Math.round(j.current.temperature_2m)}°C ${WX[j.current.weather_code] || ''}`.trim();
             paintWx(txt);
             try { sessionStorage.setItem('loong-wx-mini', JSON.stringify({ t: Date.now(), txt })); } catch {}
           })
