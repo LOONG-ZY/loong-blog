@@ -347,6 +347,8 @@ function applyWall(id: string, line?: string) {
   if (lineEl && line) lineEl.textContent = line;
   markSegs();
   initDynWall();
+  // 预览区若开着，立刻跟已应用的这张对齐（按钮变「✓ 正在用这张」）
+  if (!document.getElementById('wallPreview')?.hidden) syncWallPreviewToApplied();
 }
 function applyCustomWall(img: string, seed: string) {
   const root = document.documentElement;
@@ -364,6 +366,7 @@ function applyCustomWall(img: string, seed: string) {
   if (lineEl) lineEl.textContent = '这张是你自己上传的壁纸，只存在你的浏览器里。';
   markSegs();
   initDynWall();
+  syncWallPreviewToApplied();
 }
 let wallPreviewId = '';
 function showWallPreview(id: string) {
@@ -387,6 +390,99 @@ function showWallPreview(id: string) {
   const applyBtn = document.getElementById('wallPreviewApply');
   if (applyBtn) applyBtn.textContent = document.documentElement.dataset.wall === id ? '✓ 正在用这张' : '用这张';
 }
+/* 预览与已应用分离：预览只是看大图，绝不改已应用主题；
+   关面板/打开面板/应用后，预览区都回到已应用的那张，避免看着像「复原了」。 */
+function syncWallPreviewToApplied() {
+  const applied = document.documentElement.dataset.wall || '';
+  const box = document.getElementById('wallPreview');
+  const pick = applied && applied !== 'custom'
+    ? document.querySelector<HTMLElement>(`[data-wall-pick="${applied}"]`)
+    : null;
+  if (pick) {
+    showWallPreview(applied);
+  } else {
+    wallPreviewId = '';
+    if (box) box.hidden = true;
+  }
+  const lineEl = document.getElementById('wallLine');
+  if (lineEl) {
+    lineEl.textContent = applied === 'custom'
+      ? '这张是你自己上传的壁纸，只存在你的浏览器里。'
+      : (pick?.dataset.line || lineEl.textContent);
+  }
+  markSegs();
+}
+
+/* Astro ClientRouter 换页（切板块）时会用新页面 <html> 的属性整体替换当前根元素属性
+   （swapRootAttributes），data-wall / 明暗 / 布局等偏好和自定义壁纸的内联变量全被清掉，
+   而首屏内联脚本同文已执行过、不会在换页时重跑，于是主题「复原」成默认，
+   刷新后内联脚本读 localStorage 才恢复。修法：换页前快照根元素偏好，
+   astro:after-swap（新页面绘制/转场截图前）同步恢复，不等刷新。 */
+const ROOT_PREF_KEYS = ['wall', 'themePref', 'theme', 'layout', 'motion', 'width', 'fontsize', 'stars', 'daypart'] as const;
+let rootPrefSnapshot: { dataset: Record<string, string | undefined>; style: string } | null = null;
+function captureRootPrefs() {
+  const root = document.documentElement;
+  const dataset: Record<string, string | undefined> = {};
+  ROOT_PREF_KEYS.forEach((k) => { dataset[k] = root.dataset[k]; });
+  rootPrefSnapshot = { dataset, style: root.getAttribute('style') || '' };
+}
+function restoreRootPrefs() {
+  const root = document.documentElement;
+  if (rootPrefSnapshot) {
+    ROOT_PREF_KEYS.forEach((k) => {
+      const v = rootPrefSnapshot!.dataset[k];
+      if (v === undefined) delete root.dataset[k];
+      else root.dataset[k] = v;
+    });
+    if (rootPrefSnapshot.style) root.setAttribute('style', rootPrefSnapshot.style);
+    else root.removeAttribute('style');
+  } else {
+    restoreAppearancePrefsFromStorage();
+  }
+  syncWallPreviewToApplied();
+  initDynWall();
+}
+/* 快照缺失时的兜底：从 localStorage 恢复（只补缺失项，不覆盖已恢复的快照） */
+function restoreAppearancePrefsFromStorage() {
+  const root = document.documentElement;
+  try {
+    if (!root.dataset.wall) {
+      const saved = localStorage.getItem('loong-wall') || '';
+      if (saved === 'custom') {
+        const cw = JSON.parse(localStorage.getItem('loong-wall-custom') || 'null');
+        if (cw && cw.img) {
+          root.dataset.wall = 'custom';
+          root.style.setProperty('--wall', `url("${cw.img}")`);
+          root.style.setProperty('--wall-pos', '50% 50%');
+          root.style.setProperty('--wall-dim', '0.24');
+          if (cw.seed) { root.style.setProperty('--seed', cw.seed); root.style.setProperty('--primary', cw.seed); }
+        } else root.dataset.wall = 'pink-clouds';
+      } else if (saved && document.querySelector(`[data-wall-pick="${saved}"]`)) {
+        root.dataset.wall = saved;
+      } else {
+        root.dataset.wall = 'pink-clouds';
+      }
+    }
+    if (root.dataset.themePref === undefined) {
+      const pref = localStorage.getItem('loong-theme') || 'auto';
+      root.dataset.themePref = pref;
+      root.dataset.theme = pref === 'auto'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : '')
+        : pref === 'dark' ? 'dark' : '';
+    }
+    if (root.dataset.layout === undefined) root.dataset.layout = localStorage.getItem('loong-layout') || 'list';
+    if (root.dataset.motion === undefined && localStorage.getItem('loong-motion') === 'reduce') root.dataset.motion = 'reduce';
+    if (root.dataset.width === undefined) root.dataset.width = localStorage.getItem('loong-width') || 'normal';
+    if (root.dataset.fontsize === undefined) root.dataset.fontsize = localStorage.getItem('loong-fontsize') || 'normal';
+    if (root.dataset.stars === undefined) root.dataset.stars = localStorage.getItem('loong-stars') || 'standard';
+    if (root.dataset.daypart === undefined) {
+      const h = new Date().getHours();
+      root.dataset.daypart = h < 5 ? 'night' : h < 9 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'dusk' : 'night';
+    }
+  } catch {}
+}
+document.addEventListener('astro:before-swap', captureRootPrefs);
+document.addEventListener('astro:after-swap', restoreRootPrefs);
 function renderWallFavs() {
   const grid = document.getElementById('wallFavGrid');
   if (!grid) return;
@@ -726,13 +822,16 @@ function initDynWall() {
 /* ---------- 每页初始化 ---------- */
 function initPage() {
   applyLocalProfile();
+  restoreAppearancePrefsFromStorage();
   initPlayer();
   initDynWall();
   const root = document.documentElement;
   markSegs();
+  syncWallPreviewToApplied();
 
   const open = (id: string) => document.getElementById(id)?.classList.add('open');
   const closeAll = () => {
+    syncWallPreviewToApplied();
     document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
     document.getElementById('drawer')?.classList.remove('open');
     document.getElementById('menuBtn')?.setAttribute('aria-expanded', 'false');
@@ -820,11 +919,21 @@ function initPage() {
     const el = t as HTMLElement;
     if (el.dataset.bound) return;
     el.dataset.bound = '1';
-    el.addEventListener('click', () => showWallCat(el.dataset.wallCat!));
+    el.addEventListener('click', () => { showWallCat(el.dataset.wallCat!); markSegs(); });
   });
   const curPick = document.querySelector(`[data-wall-pick="${root.dataset.wall}"]`);
   const curPanel = curPick?.closest('[data-wall-panel]') as HTMLElement | null;
   if (curPanel) showWallCat(curPanel.dataset.wallPanel!);
+  const wallBtnEl = document.getElementById('wallBtn');
+  if (wallBtnEl && !wallBtnEl.dataset.wallSyncBound) {
+    wallBtnEl.dataset.wallSyncBound = '1';
+    wallBtnEl.addEventListener('click', () => {
+      const pick = document.querySelector(`[data-wall-pick="${root.dataset.wall}"]`);
+      const panel = pick?.closest('[data-wall-panel]') as HTMLElement | null;
+      if (panel) showWallCat(panel.dataset.wallPanel!);
+      syncWallPreviewToApplied();
+    });
+  }
 
   bindWallCards(document);
   renderWallFavs();
