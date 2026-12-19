@@ -92,11 +92,23 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <script is:inline>
     try {
       var root = document.documentElement;
-      var WALL_IDS = ['pink-clouds','sakura-blue','aurora-violet','maldives-sea','galaxy-dream','anime-sky-girl','anime-ferris','anime-kimono','anime-sea-crossing','anime-glow-sea','cartoon-cake-girl','cartoon-fox-pot','cartoon-cake-nap','cartoon-cat-duo','cartoon-red-flower','aurora-pines','rainbow-falls','sakura-avenue','snow-lake','cloud-sunset','anime-frieren','anime-furina','anime-firefly','anime-linkclick','anime-arknights','cartoon-forest','cartoon-snowglobe','cartoon-anya','live-aurora','live-stars','live-rain','live-waves','live-sakura','live-fireflies','live-snow','live-meteor'];
-      var WALL_OLD = {milkyway:'galaxy-dream','aurora-lake':'aurora-violet',snowpeak:'aurora-violet',cloudsea:'pink-clouds','summer-clouds':'anime-sky-girl','sakura-sky':'sakura-blue','sea-dusk':'anime-glow-sea','sunset-waves':'maldives-sea','golden-portrait':'cartoon-cake-girl','wheat-dress':'cartoon-cake-nap','dark-bloom':'cartoon-red-flower','sea-silhouette':'cartoon-cat-duo','hanfu-pink':'cartoon-cake-girl','sakura-girl':'cartoon-fox-pot','white-dress':'cartoon-cake-nap','sunflower-smile':'cartoon-cat-duo','hanfu-red':'cartoon-red-flower'};
+      var WALL_IDS = ['pink-clouds','sakura-blue','aurora-violet','maldives-sea','galaxy-dream','anime-sky-girl','anime-ferris','anime-kimono','anime-sea-crossing','anime-glow-sea','cartoon-cake-girl','cartoon-cake-nap','cartoon-cat-duo','cartoon-red-flower','aurora-pines','rainbow-falls','sakura-avenue','snow-lake','anime-frieren','anime-furina','cartoon-forest','cartoon-snowglobe','live-aurora','live-stars','live-rain','live-waves','live-sakura','live-fireflies','live-snow','live-meteor','pink-salt-lake','cappadocia-balloons','cloud-sea-sunset','anime-nahida','anime-hutao','anime-kafka-silver','anime-nezha','anime-gojo','cartoon-frieren-book','cartoon-miku-arcade','cartoon-genshin-feast','cartoon-genshin-picnic','cartoon-tohru-stars','cartoon-bluearchive-sky','live-stardust','live-cloudsea'];
+      var WALL_OLD = {milkyway:'galaxy-dream','aurora-lake':'aurora-violet',snowpeak:'aurora-violet',cloudsea:'pink-clouds','summer-clouds':'anime-sky-girl','sakura-sky':'sakura-blue','sea-dusk':'anime-glow-sea','sunset-waves':'maldives-sea','golden-portrait':'cartoon-cake-girl','wheat-dress':'cartoon-cake-nap','dark-bloom':'cartoon-red-flower','sea-silhouette':'cartoon-cat-duo','hanfu-pink':'cartoon-cake-girl','sakura-girl':'cartoon-frieren-book','white-dress':'cartoon-cake-nap','sunflower-smile':'cartoon-cat-duo','hanfu-red':'cartoon-red-flower','cloud-sunset':'cloud-sea-sunset','anime-firefly':'anime-kafka-silver','anime-linkclick':'anime-nezha','anime-arknights':'anime-hutao','cartoon-fox-pot':'cartoon-frieren-book','cartoon-anya':'cartoon-genshin-picnic'};
       var savedWall = localStorage.getItem('loong-wall');
       if (WALL_OLD[savedWall]) savedWall = WALL_OLD[savedWall];
       root.dataset.wall = WALL_IDS.indexOf(savedWall) >= 0 ? savedWall : 'pink-clouds';
+      if (savedWall === 'custom') {
+        try {
+          var cw = JSON.parse(localStorage.getItem('loong-wall-custom') || 'null');
+          if (cw && cw.img) {
+            root.dataset.wall = 'custom';
+            root.style.setProperty('--wall', 'url("' + cw.img + '")');
+            root.style.setProperty('--wall-pos', '50% 50%');
+            root.style.setProperty('--wall-dim', '0.24');
+            if (cw.seed) { root.style.setProperty('--seed', cw.seed); root.style.setProperty('--primary', cw.seed); }
+          }
+        } catch (e2) {}
+      }
       if (root.dataset.wall.indexOf('live-') !== 0) {
         var pre = document.createElement('link');
         pre.rel = 'preload'; pre.as = 'image';
@@ -227,28 +239,67 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <div><h2>外观设置</h2><p class="sub">换张壁纸，整站颜色跟着变。选完记在你的浏览器里。</p></div>
         <button class="iconbtn square" data-close aria-label="关闭">✕</button>
       </div>
+      <div class="wall-preview" id="wallPreview" hidden>
+        <div class="wall-preview-media" id="wallPreviewMedia"></div>
+        <div class="wall-preview-info">
+          <b id="wallPreviewName"></b>
+          <p id="wallPreviewLine"></p>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="wallPreviewApply" type="button">用这张</button>
+            <button class="btn" id="wallPreviewFav" type="button">♡ 收藏</button>
+          </div>
+        </div>
+      </div>
       <div class="wall-tabs" role="tablist" aria-label="主题分类">
-        {WALL_CATS.map((c, i) => (
+        <button class="wall-tab" role="tab" data-wall-cat="fav" aria-selected="false">♥ 收藏</button>
+        <div class="wall-panel" data-wall-panel="fav" hidden>
+        <p class="muted small wall-hint">点任意壁纸右上角的 ♡ 就能收进来，存在你的浏览器里。每日自动换会优先从收藏里抽。</p>
+        <div class="wallgrid" id="wallFavGrid"></div>
+        <p class="muted small" id="wallFavEmpty">还没收藏。去风景、动漫里挑几张顺眼的，点 ♡ 收进来。</p>
+      </div>
+      {WALL_CATS.map((c, i) => (
           <button class="wall-tab" role="tab" data-wall-cat={c.id} aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>
         ))}
+      </div>
+      <div class="wall-panel" data-wall-panel="fav" hidden>
+        <p class="muted small wall-hint">点任意壁纸右上角的 ♡ 就能收进来，存在你的浏览器里。每日自动换会优先从收藏里抽。</p>
+        <div class="wallgrid" id="wallFavGrid"></div>
+        <p class="muted small" id="wallFavEmpty">还没收藏。去风景、动漫里挑几张顺眼的，点 ♡ 收进来。</p>
       </div>
       {WALL_CATS.map((c, i) => (
         <div class="wall-panel" data-wall-panel={c.id} hidden={i !== 0}>
           <p class="muted small wall-hint">{c.hint}</p>
           <div class="wallgrid">
             {WALLS.filter((w) => w.cat === c.id).map((w) => (
-              <button class="wallopt" data-wall-pick={w.id} data-line={w.line} aria-pressed="false">
-                {w.kind === 'live'
-                  ? <span class={`wall-live-preview ${w.id}`} aria-hidden="true"></span>
-                  : <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="560" height="315" alt={w.name} loading="lazy" decoding="async" style={`object-position:${w.pos}`} />}
-                <b>{w.name}</b><span>{w.sub}{w.credit ? ` · ${w.credit}` : ''}</span>
-              </button>
+              <div class="wallopt" data-wall-card={w.id}>
+                <button class="wallpick-main" data-wall-pick={w.id} data-line={w.line} data-name={w.name} data-kind={w.kind} aria-pressed="false" title="点一下先大图预览，双击直接用">
+                  {w.kind === 'live'
+                    ? <span class={`wall-live-preview ${w.id}`} aria-hidden="true"></span>
+                    : <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="560" height="315" alt={w.name} loading="lazy" decoding="async" style={`object-position:${w.pos}`} />}
+                  <b>{w.name}</b><span>{w.sub}{w.credit ? ` · ${w.credit}` : ''}</span>
+                </button>
+                <button class="wall-fav" data-wall-fav={w.id} type="button" aria-label={`收藏${w.name}`} aria-pressed="false">♡</button>
+              </div>
             ))}
           </div>
         </div>
       ))}
-      <p class="muted small wall-credit">一共 36 个主题：风景来自 Pexels，动漫和卡通从 Wallhaven 精选（中日热门人物都有），作者和来源写在相册页。没用 AI 图。</p>
+      <p class="muted small wall-credit">一共 46 个主题：风景来自 Pexels，动漫和卡通从 Wallhaven 精选（中日热门人物都有），作者和来源写在相册页。没用 AI 图。点一下先大图预览，双击直接用；♡ 收藏、每天自动换、用自己的图都在下面。</p>
       <div style="margin-top:10px">
+        <div class="setrow">
+          <div><b>每天自动换一张</b><span>按日期轮换，有收藏先从收藏里抽</span></div>
+          <div class="seg" id="dailySeg">
+            <button data-daily-pref="off">关</button>
+            <button data-daily-pref="on">开</button>
+          </div>
+        </div>
+        <div class="setrow">
+          <div><b>用自己的图片</b><span>上传一张当壁纸，只存你的浏览器，自动提取主色配整站</span></div>
+          <div>
+            <button class="btn" id="wallUploadBtn" type="button">🖼 上传图片</button>
+            <input type="file" id="wallUpload" accept="image/*" hidden />
+          </div>
+        </div>
         <div class="setrow">
           <div><b>明暗模式</b><span>跟随系统，或手动指定</span></div>
           <div class="seg" id="themeSeg">
