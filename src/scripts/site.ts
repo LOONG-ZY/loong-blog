@@ -577,6 +577,7 @@ const CMD_ACTIONS: CmdAction[] = [
   { icon: '♪', label: '音乐', hint: '电台、开放全曲、试听', keys: 'music yinyue 音乐 歌', href: '/music/' },
   { icon: '📻', label: '直接听电台', hint: '不用进音乐页，点开就响', keys: 'radio diantai 电台 听歌 lofi', run: 'radio' },
   { icon: '▦', label: '相册', hint: '72 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
+  { icon: '🎬', label: '放映', hint: '短片《风吹过世界的尽头》', keys: 'film fangying 放映 短片 电影 风吹过世界的尽头', href: '/film/' },
   { icon: '🖼', label: '换一张壁纸', hint: '46 个里随机抽一张', keys: 'wallpaper bizhi 壁纸 主题 换一张 随机', run: 'wall' },
   { icon: '🎲', label: '随机一篇文章', hint: '抽到哪篇看哪篇', keys: 'random suiji 随机 文章', run: 'random' },
   { icon: '🌙', label: '切换明暗', hint: '深色 / 浅色来回切', keys: 'dark light ming an 明暗 深色 浅色 夜晚', run: 'theme' },
