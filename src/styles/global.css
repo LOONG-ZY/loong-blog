@@ -2126,3 +2126,29 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
 /* ===== v26 放映页第二部：两部之间的分隔 ===== */
 .film-divider{border:0;border-top:1px solid var(--outline-soft);margin:48px 0 8px;position:relative}
 .film-divider::after{content:"✦";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);background:var(--bg);padding:0 14px;color:var(--muted);font-size:14px}
+
+/* ===== v27 工具页新增：密码 / 颜色 / 正则 / 文本整理 / 随机抽取 ===== */
+@media(min-width:861px){ .tools-grid .tool-wide{grid-column:span 2} }
+.tool-row{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.tool-row label{white-space:nowrap}
+.tool-row input[type="range"]{flex:1;accent-color:var(--primary)}
+.tool-checks{flex-wrap:wrap;gap:6px 16px;margin:4px 0 10px}
+.tool-checks label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pw-out{font-family:var(--font-mono);font-size:17px;letter-spacing:.04em;overflow-wrap:anywhere}
+.pw-meter{height:8px;border-radius:99px;background:var(--surface3);overflow:hidden;margin:12px 0 6px}
+.pw-meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--seed),var(--seed2));transition:width .3s}
+.tool-color-row input[type="color"]{width:52px;height:42px;padding:2px;border:1px solid var(--outline-soft);border-radius:12px;background:var(--surface2);cursor:pointer}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.swatch{flex:1 1 88px;min-height:56px;border:0;border-radius:12px;cursor:pointer;padding:8px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);font-size:12px;font-weight:700}
+.swatch span{line-height:1.3}
+.re-chips{flex-wrap:wrap;gap:8px;margin:8px 0}
+.re-chips button{font-size:13px}
+#reOut mark{background:color-mix(in srgb,var(--seed) 45%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.rk-out{font-size:19px;font-weight:700;text-align:center}
+.tools-grid .tool-wide .result{min-height:56px}
+@media(max-width:640px){
+  .tool-row{flex-wrap:wrap}
+  .swatch{flex:1 1 44%}
+}
