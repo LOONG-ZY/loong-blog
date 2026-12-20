@@ -2042,3 +2042,29 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
 .wall-live-preview img{width:100%;height:100%;object-fit:cover;display:block}
 .wall-live-preview::after{content:"✦ 动";position:absolute;right:8px;bottom:8px;background:rgba(20,20,40,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px;backdrop-filter:blur(4px)}
 .wall-preview-media .wall-live-preview{height:100%;min-height:180px}
+
+/* ===== v24 放映页：21:9 宽银幕 ===== */
+.film-wrap{padding:22px}
+.film-screen{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:21/9;box-shadow:var(--shadow)}
+.film-screen video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.film-play{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(10,14,22,.55);color:#fff;font-size:30px;line-height:1;backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;transition:.2s}
+.film-play:hover{transform:scale(1.08);background:rgba(10,14,22,.72)}
+.film-under{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
+.film-title{font-family:var(--font-serif);font-size:clamp(26px,4vw,36px);margin:0 0 8px}
+.film-synopsis{max-width:56ch;line-height:1.8;margin:0}
+.film-chips{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.film-chips span{font-size:13.5px;padding:6px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--outline-soft);white-space:nowrap}
+.film-actions{margin-top:18px;flex-wrap:wrap}
+.film-credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 28px;margin:14px 0 0}
+.film-credits div{border-top:1px solid var(--outline-soft);padding-top:10px}
+.film-credits dt{font-size:12.5px;color:var(--muted);letter-spacing:.08em}
+.film-credits dd{margin:4px 0 0;font-weight:700}
+.film-poster-card img{width:100%;border-radius:18px;display:block;box-shadow:var(--shadow-sm)}
+@media(max-width:760px){
+  .film-wrap{padding:14px}
+  .film-screen{border-radius:14px}
+  .film-play{width:64px;height:64px;font-size:24px}
+  .film-chips{flex-direction:row;flex-wrap:wrap}
+}
