@@ -201,7 +201,7 @@ export const SKILLS = [
 // 获取方式：https://giscus.app 选择仓库 LOONG-ZY/loong-blog（需开启 Discussions 并安装 giscus app）
 export const GISCUS = {
   repo: 'LOONG-ZY/loong-blog',
-  repoId: '',
-  category: 'Announcements',
-  categoryId: '',
+  repoId: 'R_kgDOWTF4uQ',
+  category: '留言板',
+  categoryId: 'DIC_kwDOWTF4uc4DN6L_',
 };
