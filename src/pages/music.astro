@@ -68,7 +68,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 /* ============ 音乐页 v3 ============
 音源（全部合法公开来源，不抓取版权歌曲）：
 - 电台：16 台精选公开电台流（lofi/爵士/古典/电子/摇滚…）+ Radio Browser 目录搜索，打开即听
-- 开放全曲：Openverse（CC 授权，含 Jamendo 等）完整曲目；匿名限流 429 时自动用 Audius 同类全曲顶上
+- 开放全曲：Openverse（CC 授权，含 Jamendo 等）完整曲目；Openverse 匿名接口极不稳定（429 限流数小时、403 Cloudflare、超时都常见），且中文流行歌名在 CC 库里根本没有——所以任何失败或 0 结果都自动用 Audius 同类全曲顶上，Audius 再不行用典藏顶上，绝不留空
 - Audius：开放平台完整曲目，热门榜单支持风格分类 + 换一批（offset 分页）
 - 典藏全曲：Internet Archive Free Music Archive 收藏，完整曲目，metadata 取音频文件
 - 本地文件：拖放/选择，本机播放
@@ -111,7 +111,7 @@ chips: ['lofi', 'jazz', 'chillout', 'classical', 'ambient', 'electronic', 'rock'
 hotLabel: '精选电台',
 },
 openverse: {
-note: '开放授权的完整曲目，随便听整首。偶尔会限流，限流了会自动给你找 Audius 的同类全曲顶上。',
+note: '开放授权的完整曲目，随便听整首。开放曲库不太稳，打不开或搜不到时会自动给你找 Audius / 典藏的同类全曲顶上。',
 placeholder: '搜开放全曲，如 lofi / piano / jazz / ambient',
 chips: ['lofi', 'piano', 'jazz', 'ambient', 'acoustic'],
 hotLabel: '随便来点',
@@ -289,6 +289,34 @@ badge: '全曲', duration: x.duration || undefined, source: 'audius',
 link: x.permalink? `https://audius.co${x.permalink}`: undefined,
 }));
 
+/* 开放全曲兜底链：Openverse 失败（429/403/超时）或 0 结果时，
+先用 Audius 同类全曲顶上，再不行用典藏顶上，绝不留空列表。
+中文流行歌名在 CC 库里根本没有，Audius/典藏也大概率没有，
+这时如实告诉用户去试听源或原平台，而不是假装搜不到是 bug。 */
+async function fallbackFullTracks(term: string, reason: string): Promise<{ list: Track[]; note: string }> {
+try {
+const d = await audiusFetch(`tracks/search?query=${encodeURIComponent(term)}&app_name=LOONG_BLOG`);
+const list = mapAudius((d.data || []).slice(0, 24));
+if (list.length) return { list, note: `${reason}，先给你找了 Audius 的同类全曲，照样能听整首。` };
+} catch { /* Audius 也不行，试典藏 */ }
+try {
+const list = await searchArchive(term);
+if (list.length) return { list, note: `${reason}，Audius 也没找到，先给你找了典藏里的同类全曲，照样能听整首。` };
+} catch { /* 掉到底 */ }
+return { list: [], note: `${reason}，Audius 和典藏里也没找到「${term}」。主流歌的完整版不在这些免费库里，可以去「主流试听」听 30 秒，或点 ↗ 去原平台听全曲。` };
+}
+
+async function searchOpenverseFull(q: string): Promise<{ list: Track[]; note: string }> {
+const term = q || 'lofi';
+try {
+const list = await searchOpenverse(q);
+if (list.length) return { list, note: '' };
+return await fallbackFullTracks(term, `开放曲库里没有「${q || term}」`);
+} catch {
+return await fallbackFullTracks(term, '开放曲库这会儿打不开');
+}
+}
+
 async function loadTracks(kind: 'search' | 'hot' | 'more') {
 const seq = ++searchSeq;
 const status = $('musicStatus');
@@ -305,16 +333,9 @@ try {
 let list: Track[] = [];
 if (source === 'radio') list = await searchRadio(kind === 'hot' || kind === 'more' ? '': q);
 else if (source === 'openverse') {
-try {
-list = await searchOpenverse(kind === 'hot' || kind === 'more' ? '': q);
-} catch (e: any) {
-// 开放曲库匿名限流（429）时不留空列表，用 Audius 的同类全曲顶上
-if (e?.status === 429) {
-const d = await audiusFetch(`tracks/search?query=${encodeURIComponent(q || 'lofi')}&app_name=LOONG_BLOG`);
-list = mapAudius((d.data || []).slice(0, 24));
-note = '开放曲库这会儿限流了，先给你找了 Audius 的同类全曲，照样能听整首。';
-} else throw e;
-}
+const r = await searchOpenverseFull(kind === 'hot' || kind === 'more' ? '': q);
+list = r.list;
+note = r.note;
 }
 else if (source === 'itunes') list = await searchItunes(kind === 'hot' || kind === 'more' ? '周杰伦': q);
 else if (source === 'archive') list = await searchArchive(kind === 'hot' || kind === 'more' ? '': q);
