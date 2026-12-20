@@ -10,14 +10,9 @@ import { url } from '../lib/posts';
       <button class="wall-tab" data-gallery-cat={c.id} aria-selected="false">{c.label}</button>
     ))}
   </div>
-  <div class="filmstrip" aria-label="胶片带预览，横向滑动">
-    {GALLERY.slice(0, 10).map((g, i) => (
-      <figure class="film-frame" data-gallery={i} data-cat={g.cat} tabindex="0" role="button" aria-label={`放大查看 ${g.title}`}>
-        <img src={url(g.src.replace('/wallpapers/','/wallpapers/thumb/'))} width="560" height="315" alt={g.title} loading="lazy" decoding="async" />
-        <figcaption>{g.title}</figcaption>
-      </figure>
-    ))}
-    <span class="film-hint" aria-hidden="true">← 拖着看 →</span>
+  <div class="filmstrip" aria-label="胶片带预览，自动流动，悬停暂停">
+    <div class="film-viewport"><div class="film-track" id="filmTrack"></div></div>
+    <span class="film-hint" aria-hidden="true">自动流动 · 悬停暂停</span>
   </div>
   <div class="gallery">
     {GALLERY.map((g, i) => (
@@ -51,16 +46,47 @@ import { url } from '../lib/posts';
 
   <script define:vars={{ items: GALLERY.map((g) => ({ ...g, src: url(g.src) })), wallIds: GALLERY.map((g) => g.id) }}>
     function initGallery() {
-      document.querySelectorAll('[data-gallery-cat]').forEach((t) => {
+      // 胶片带：按当前分类重建（旧版只取前 10 张，里面一张卡通都没有，
+    // 切到卡通时 10 张全被隐藏，只剩深色底条，看起来就是黑的）。
+    // 两份拷贝无缝循环，CSS 动画自动流动，不用手拉。
+    const track = document.getElementById('filmTrack');
+    const buildFilmstrip = (cat) => {
+      if (!track) return;
+      const list = items.map((g, i) => ({ ...g, idx: i })).filter((g) => cat === 'all' || g.cat === cat);
+      track.innerHTML = '';
+      const mk = (g) => {
+        const fig = document.createElement('figure');
+        fig.className = 'film-frame'; fig.tabIndex = 0; fig.setAttribute('role', 'button');
+        fig.setAttribute('aria-label', `放大查看 ${g.title}`);
+        const img = document.createElement('img');
+        img.src = g.src.replace('/wallpapers/', '/wallpapers/thumb/');
+        img.width = 560; img.height = 315; img.alt = g.title; img.loading = 'lazy'; img.decoding = 'async';
+        const cap = document.createElement('figcaption'); cap.textContent = g.title;
+        fig.append(img, cap);
+        fig.addEventListener('click', () => show(g.idx));
+        fig.addEventListener('keydown', (e) => { if (e.key === 'Enter') show(g.idx); });
+        return fig;
+      };
+      // 复制两份做无缝循环；速度约 55px/s，时长按单份宽度算
+      [...list, ...list].forEach((g) => track.appendChild(mk(g)));
+      const seconds = Math.max(18, (list.length * 230) / 55);
+      track.style.animationDuration = `${seconds}s`;
+      track.style.animationName = 'none';
+      void track.offsetWidth; // 重启动画，切分类后从头流
+      track.style.animationName = '';
+    };
+    document.querySelectorAll('[data-gallery-cat]').forEach((t) => {
         if (t.dataset.bound) return; t.dataset.bound = '1';
         t.addEventListener('click', () => {
           document.querySelectorAll('[data-gallery-cat]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
           const cat = t.dataset.galleryCat;
-          document.querySelectorAll('[data-gallery]').forEach((el) => {
+          document.querySelectorAll('.gallery [data-gallery]').forEach((el) => {
             el.style.display = (cat === 'all' || el.dataset.cat === cat) ? '' : 'none';
           });
+          buildFilmstrip(cat);
         });
       });
+      buildFilmstrip('all'); // 首屏就建好胶片带（点开卡通前也一样）
       const box = document.getElementById('lightbox');
       if (!box || box.dataset.bound) return;
       box.dataset.bound = '1';
