@@ -2072,8 +2072,9 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
 .film-chapters-label{font-size:13px;color:var(--muted);font-weight:700}
 .film-chapters button{border:1px solid var(--outline-soft);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13.5px;cursor:pointer}
 .film-chapters button:hover{border-color:var(--text)}
-.film-hint{padding:10px 22px 0;margin:0}
-.film-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;padding:26px 22px 0;align-items:start}
+.film-screen-16-9{aspect-ratio:16/9}
+.film-note{padding:10px 22px 0;margin:0}
+.film-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;padding:24px 22px 0;align-items:start}
 .film-main h2{font-family:var(--font-serif);font-size:24px;margin:0 0 12px}
 .film-main section+section{margin-top:28px}
 .film-main p{line-height:1.95;margin:0 0 12px}
@@ -2091,17 +2092,20 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
 .film-rail .film-actions{margin-top:14px;flex-wrap:wrap}
 .film-rail .film-actions .btn{flex:1 1 auto;justify-content:center;text-align:center}
 .film-rail p.muted{margin:12px 2px 0}
-.film-stills{padding:30px 22px 0}
+.film-stills{padding:24px 22px 0}
 .film-stills h2{font-family:var(--font-serif);font-size:24px;margin:0 0 14px}
 .film-stills-note{font-family:var(--font-sans);font-size:13px;letter-spacing:0}
 .film-stills-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .film-still{padding:0;border:0;background:none;cursor:pointer;text-align:left}
 .film-still img{width:100%;aspect-ratio:21/9;object-fit:cover;display:block;border-radius:12px;box-shadow:var(--shadow-sm);transition:.25s}
+.film-stills-grid.film-stills-16-9 .film-still img{aspect-ratio:16/9}
 .film-still:hover img{transform:translateY(-3px)}
 .film-still span{display:block;font-size:13px;color:var(--muted);padding:8px 2px 0}
 .film-still span b{color:var(--text)}
-.film-poster-card{padding:30px 22px 22px}
+.film-poster-card{padding:24px 22px 22px}
 .film-poster-card h2{font-family:var(--font-serif);font-size:24px;margin:0 0 8px}
+.film-poster-card>p{max-width:780px;margin-left:auto;margin-right:auto}
+.film-poster-card a{display:block;max-width:780px;margin-inline:auto}
 .film-poster-card img{width:100%;border-radius:18px;display:block;box-shadow:var(--shadow-sm)}
 /* 旧版放映页残留类名（若他处引用，不至于裸奔） */
 .film-wrap{padding:22px}
@@ -2117,7 +2121,7 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
   .film-stills-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:760px){
-  .film-masthead,.film-chapters,.film-hint,.film-grid,.film-stills,.film-poster-card{padding-left:14px;padding-right:14px}
+  .film-masthead,.film-chapters,.film-note,.film-grid,.film-stills,.film-poster-card{padding-left:14px;padding-right:14px}
   .film-screen{margin:0 14px;border-radius:14px}
   .film-play{width:64px;height:64px;font-size:24px}
   .film-chips{flex-direction:row;flex-wrap:wrap}
@@ -2125,5 +2129,5 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
 }
 
 /* ===== v26 放映页第二部：两部之间的分隔 ===== */
-.film-divider{border:0;border-top:1px solid var(--outline-soft);margin:64px 0 8px;position:relative}
+.film-divider{border:0;border-top:1px solid var(--outline-soft);margin:48px 0 8px;position:relative}
 .film-divider::after{content:"✦";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);background:var(--bg);padding:0 14px;color:var(--muted);font-size:14px}
