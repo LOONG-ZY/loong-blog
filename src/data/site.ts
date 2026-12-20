@@ -18,6 +18,7 @@ export const NAV = [
   { label: '分类', href: '/categories/', icon: '◈' },
   { label: '音乐', href: '/music/', icon: '♪' },
   { label: '相册', href: '/gallery/', icon: '▦' },
+  { label: '放映', href: '/film/', icon: '🎬' },
   { label: '项目', href: '/projects/', icon: '✦' },
   { label: '工具', href: '/tools/', icon: '⚒' },
   { label: '友链', href: '/friends/', icon: '♡' },
