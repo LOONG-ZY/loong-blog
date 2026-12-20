@@ -68,7 +68,7 @@ const desertStills = [
       <button type="button" data-seek="15">00:15 芙莉莲走入</button>
       <button type="button" data-seek="24">00:24 片名落下</button>
     </div>
-    <p class="muted small film-hint" id="filmHint" role="status">点播放就行，声音不大。手机上横过来看更像电影。</p>
+    <p class="muted small film-note" id="filmHint" role="status">点播放就行，声音不大。手机上横过来看更像电影。</p>
 
     <div class="film-grid">
       <div class="film-main">
@@ -164,7 +164,7 @@ const desertStills = [
       </div>
     </header>
 
-    <div class="film-screen" id="filmScreen2">
+    <div class="film-screen film-screen-16-9" id="filmScreen2">
       <video
         id="filmVideo2"
         poster={desertPosterUrl}
@@ -189,7 +189,7 @@ const desertStills = [
       <button type="button" data-seek="18">00:18 拱门框景</button>
       <button type="button" data-seek="25">00:25 空旷遗址</button>
     </div>
-    <p class="muted small film-hint" id="filmHint2" role="status">点播放就行，只有风沙声。手机上横过来看更像电影。</p>
+    <p class="muted small film-note" id="filmHint2" role="status">点播放就行，只有风沙声。手机上横过来看更像电影。</p>
 
     <div class="film-grid">
       <div class="film-main">
@@ -247,7 +247,7 @@ const desertStills = [
 
     <section class="film-stills">
       <h2>剧照 <span class="muted film-stills-note">点一张，跳到那一秒</span></h2>
-      <div class="film-stills-grid">
+      <div class="film-stills-grid film-stills-16-9">
         {desertStills.map((s) => (
           <button type="button" class="film-still" data-seek={s.t}>
             <img src={s.src} alt={`剧照 ${s.cap}`} loading="lazy" width="1280" height="720" />
