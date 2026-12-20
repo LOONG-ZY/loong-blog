@@ -2123,3 +2123,7 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
   .film-chips{flex-direction:row;flex-wrap:wrap}
   .film-badge{display:none}
 }
+
+/* ===== v26 放映页第二部：两部之间的分隔 ===== */
+.film-divider{border:0;border-top:1px solid var(--outline-soft);margin:64px 0 8px;position:relative}
+.film-divider::after{content:"✦";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);background:var(--bg);padding:0 14px;color:var(--muted);font-size:14px}
