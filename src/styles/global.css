@@ -2052,28 +2052,74 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
 .wall-live-preview::after{content:"✦ 动";position:absolute;right:8px;bottom:8px;background:rgba(20,20,40,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px;backdrop-filter:blur(4px)}
 .wall-preview-media .wall-live-preview{height:100%;min-height:180px}
 
-/* ===== v24 放映页：21:9 宽银幕 ===== */
-.film-wrap{padding:22px}
-.film-screen{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:21/9;box-shadow:var(--shadow)}
+/* ===== v25 放映页：电影画刊 ===== */
+.film-mag{max-width:1060px;margin-inline:auto}
+.film-masthead{padding:10px 22px 0;text-align:left}
+.film-kicker{font-size:12.5px;letter-spacing:.28em;color:var(--muted);margin:0 0 14px;font-weight:700}
+.film-bigtitle{font-family:var(--font-serif);font-size:clamp(44px,8vw,84px);line-height:1.06;letter-spacing:.01em;margin:0 0 10px}
+.film-en{font-size:13px;letter-spacing:.42em;color:var(--muted);margin:0 0 18px;text-transform:uppercase}
+.film-dek{font-size:17px;line-height:1.9;max-width:62ch;margin:0 0 20px}
+.film-byline{display:flex;flex-wrap:wrap;gap:8px 22px;padding:14px 0;border-top:1px solid var(--outline-soft);border-bottom:1px solid var(--outline-soft);font-size:13.5px;color:var(--muted);margin:0 0 22px}
+.film-byline span b,.film-byline span{font-weight:600}
+.film-screen{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:21/9;box-shadow:var(--shadow);margin:0 22px}
 .film-screen video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .film-play{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;
   background:rgba(10,14,22,.55);color:#fff;font-size:30px;line-height:1;backdrop-filter:blur(6px);
   display:flex;align-items:center;justify-content:center;transition:.2s}
 .film-play:hover{transform:scale(1.08);background:rgba(10,14,22,.72)}
+.film-badge{position:absolute;right:14px;bottom:12px;margin:0;background:rgba(10,14,22,.6);color:#fff;font-size:11.5px;letter-spacing:.14em;padding:5px 10px;border-radius:999px;pointer-events:none}
+.film-chapters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 22px 0}
+.film-chapters-label{font-size:13px;color:var(--muted);font-weight:700}
+.film-chapters button{border:1px solid var(--outline-soft);background:var(--surface2);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13.5px;cursor:pointer}
+.film-chapters button:hover{border-color:var(--text)}
+.film-hint{padding:10px 22px 0;margin:0}
+.film-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;padding:26px 22px 0;align-items:start}
+.film-main h2{font-family:var(--font-serif);font-size:24px;margin:0 0 12px}
+.film-main section+section{margin-top:28px}
+.film-main p{line-height:1.95;margin:0 0 12px}
+.film-credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 28px;margin:14px 0 0}
+.film-credits div{border-top:1px solid var(--outline-soft);padding-top:10px}
+.film-credits dt{font-size:12.5px;color:var(--muted);letter-spacing:.08em}
+.film-credits dd{margin:4px 0 0;font-weight:700}
+.film-rail{position:sticky;top:92px}
+.film-infobox{border:1px solid var(--outline-soft);border-radius:18px;padding:18px;background:var(--surface2)}
+.film-infobox-kicker{font-size:11.5px;letter-spacing:.3em;color:var(--muted);margin:0 0 8px;font-weight:700}
+.film-infobox-title{font-family:var(--font-serif);font-size:20px;margin:0 0 12px}
+.film-infobox ul{list-style:none;margin:0;padding:0}
+.film-infobox li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--outline-soft);font-size:14px}
+.film-infobox li span{color:var(--muted)}
+.film-rail .film-actions{margin-top:14px;flex-wrap:wrap}
+.film-rail .film-actions .btn{flex:1 1 auto;justify-content:center;text-align:center}
+.film-rail p.muted{margin:12px 2px 0}
+.film-stills{padding:30px 22px 0}
+.film-stills h2{font-family:var(--font-serif);font-size:24px;margin:0 0 14px}
+.film-stills-note{font-family:var(--font-sans);font-size:13px;letter-spacing:0}
+.film-stills-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.film-still{padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.film-still img{width:100%;aspect-ratio:21/9;object-fit:cover;display:block;border-radius:12px;box-shadow:var(--shadow-sm);transition:.25s}
+.film-still:hover img{transform:translateY(-3px)}
+.film-still span{display:block;font-size:13px;color:var(--muted);padding:8px 2px 0}
+.film-still span b{color:var(--text)}
+.film-poster-card{padding:30px 22px 22px}
+.film-poster-card h2{font-family:var(--font-serif);font-size:24px;margin:0 0 8px}
+.film-poster-card img{width:100%;border-radius:18px;display:block;box-shadow:var(--shadow-sm)}
+/* 旧版放映页残留类名（若他处引用，不至于裸奔） */
+.film-wrap{padding:22px}
 .film-under{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
 .film-title{font-family:var(--font-serif);font-size:clamp(26px,4vw,36px);margin:0 0 8px}
 .film-synopsis{max-width:56ch;line-height:1.8;margin:0}
 .film-chips{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .film-chips span{font-size:13.5px;padding:6px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--outline-soft);white-space:nowrap}
 .film-actions{margin-top:18px;flex-wrap:wrap}
-.film-credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 28px;margin:14px 0 0}
-.film-credits div{border-top:1px solid var(--outline-soft);padding-top:10px}
-.film-credits dt{font-size:12.5px;color:var(--muted);letter-spacing:.08em}
-.film-credits dd{margin:4px 0 0;font-weight:700}
-.film-poster-card img{width:100%;border-radius:18px;display:block;box-shadow:var(--shadow-sm)}
+@media(max-width:900px){
+  .film-grid{grid-template-columns:1fr}
+  .film-rail{position:static}
+  .film-stills-grid{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:760px){
-  .film-wrap{padding:14px}
-  .film-screen{border-radius:14px}
+  .film-masthead,.film-chapters,.film-hint,.film-grid,.film-stills,.film-poster-card{padding-left:14px;padding-right:14px}
+  .film-screen{margin:0 14px;border-radius:14px}
   .film-play{width:64px;height:64px;font-size:24px}
   .film-chips{flex-direction:row;flex-wrap:wrap}
+  .film-badge{display:none}
 }
