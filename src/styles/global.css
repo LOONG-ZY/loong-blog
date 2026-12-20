@@ -1722,16 +1722,25 @@ html[data-motion="reduce"] .note-card.reveal.in,
 html[data-motion="reduce"] .note-card.reveal.in:hover{transform:none}
 
 /* --- 相册胶片带 + 瀑布混排 --- */
-.filmstrip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 16px 14px;margin-bottom:20px;
-  background:#14161f;border-radius:20px;scrollbar-width:thin;position:relative}
-.filmstrip::before,.filmstrip::after{content:"";position:absolute;left:0;right:0;height:12px;pointer-events:none;
+/* --- 相册胶片带：自动流动（不用手拉），悬停/聚焦暂停，减少动效停住 --- */
+.filmstrip{display:flex;gap:14px;align-items:center;overflow:hidden;padding:16px 16px 14px;margin-bottom:20px;
+  background:#14161f;border-radius:20px;position:relative}
+.filmstrip::before,.filmstrip::after{content:"";position:absolute;left:0;right:0;height:12px;pointer-events:none;z-index:2;
   background:radial-gradient(circle 3.5px at 12px 6px,rgba(255,255,255,.85) 3.5px,transparent 4px);background-size:30px 12px}
 .filmstrip::before{top:3px}.filmstrip::after{bottom:3px}
-.film-frame{flex:0 0 216px;margin:0;scroll-snap-align:start;cursor:pointer;position:relative}
+.film-viewport{flex:1;min-width:0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.film-track{display:flex;width:max-content;animation:film-flow 60s linear infinite;will-change:transform}
+@keyframes film-flow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.filmstrip:hover .film-track,.filmstrip:focus-within .film-track{animation-play-state:paused}
+html[data-motion="reduce"] .film-track{animation:none}
+@media(prefers-reduced-motion:reduce){.film-track{animation:none}}
+.film-frame{flex:0 0 216px;margin:0 14px 0 0;cursor:pointer;position:relative}
 .film-frame img{width:216px;height:128px;object-fit:cover;display:block;border-radius:8px;transition:.3s}
 .film-frame:hover img{transform:scale(1.03)}
 .film-frame figcaption{color:rgba(255,255,255,.88);font-size:12.5px;padding:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.film-hint{flex:0 0 auto;align-self:center;color:rgba(255,255,255,.55);font-size:12.5px;writing-mode:vertical-rl;letter-spacing:.3em}
+.film-hint{flex:0 0 auto;align-self:center;color:rgba(255,255,255,.55);font-size:12.5px;writing-mode:vertical-rl;letter-spacing:.3em;white-space:nowrap}
 .gallery .gitem:nth-child(3n){border-radius:10px}
 .gallery .gitem:nth-child(4n) img{aspect-ratio:1/1}
 .gallery .gitem:nth-child(5n) img{aspect-ratio:16/10}
