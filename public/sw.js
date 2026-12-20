@@ -1,5 +1,5 @@
 /* 个人小站 Service Worker：静态资源缓存优先，页面网络优先离线兜底 */
-const CACHE = 'loong-blog-v10';
+const CACHE = 'loong-blog-v11';
 const CORE = [
   '/loong-blog/',
   '/loong-blog/favicon.svg',
@@ -22,6 +22,10 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== location.origin) return; // 外部 API 不缓存
+  // 媒体文件和分段（Range）请求一律不拦截：浏览器直接向服务器拿，
+  // 否则 Service Worker 经手 206 分段响应会在部分手机浏览器上让 <video> 一直缓冲、播不出来。
+  if (/\.(?:mp4|webm|mp3|m4a|ogg|wav)$/.test(url.pathname)) return;
+  if (request.headers.has('range')) return;
   const isAsset = /\.(?:webp|svg|css|js|woff2?)$/.test(url.pathname);
   if (isAsset) {
     e.respondWith(
