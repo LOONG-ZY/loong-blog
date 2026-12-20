@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="音乐" pageTitle="♪ 音乐" pageDesc="电台打开即听，开放曲库能听整首，主流歌是 30 秒试听。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
+<BaseLayout title="音乐" pageTitle="♪ 音乐" pageDesc="电台打开即听，全是能听整首的歌。主流歌只有 30 秒试听，放最后面了。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
 <!-- 正在播放：大唱片 + 氛围光 -->
 <section class="music-hero" id="musicHero">
 <div class="music-hero-glow" aria-hidden="true"></div>
@@ -12,14 +12,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <div class="music-hero-main">
 <p class="music-hero-eyebrow"><span class="music-live-dot"></span><span id="heroBadge">夜晚电台</span></p>
 <h2 id="heroTitle">挑一首，或者直接开电台</h2>
-<p class="music-hero-artist" id="heroArtist">电台和开放全曲能一直听，不用等歌单加载。</p>
+<p class="music-hero-artist" id="heroArtist">这里全是能听整首的歌，不用等歌单加载。</p>
 <div class="music-hero-controls">
 <button class="music-ctl" id="heroPrev" aria-label="上一首">⏮</button>
 <button class="music-ctl main" id="heroToggle" aria-label="播放或暂停">▶</button>
 <button class="music-ctl" id="heroNext" aria-label="下一首">⏭</button>
 <a class="music-ext" id="heroExt" href="#" target="_blank" rel="noopener" hidden>去原平台听全曲 ↗</a>
 </div>
-<p class="music-boundary">主流版权歌在这里是官方 30 秒试听，想听完整版点「去原平台」；<b>电台、开放全曲和本地文件，随便听完整首。</b></p>
+<p class="music-boundary">这里的歌都能听整首：<b>电台、开放全曲、Audius、典藏和本地文件，随便听完整首。</b>主流版权歌只有官方 30 秒试听，放最后面了，想听完整版点「去原平台」。</p>
 </div>
 </section>
 
@@ -27,15 +27,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <div class="seg music-seg" role="group" aria-label="选择音源">
 <button class="on" data-source="radio">📻 电台 · 打开即听</button>
 <button data-source="openverse">🌿 开放全曲</button>
-<button data-source="itunes">🎧 主流试听</button>
 <button data-source="audius">🎛 Audius</button>
+<button data-source="archive">📚 典藏全曲</button>
 <button data-source="local">📁 本地文件</button>
+<button data-source="itunes">🎧 主流试听 · 30 秒</button>
 </div>
 <p class="music-source-note" id="sourceNote"></p>
 <p class="row music-search-row">
 <span class="grow"><input id="musicQuery" placeholder="搜电台，如 lofi / jazz / chill" autocomplete="off" /></span>
 <button class="primary" id="musicSearch">搜索</button>
 <button class="ghost" id="musicHot">精选推荐</button>
+<button class="ghost" id="musicMore" hidden>换一批</button>
 </p>
 <div class="music-chips" id="musicChips"></div>
 <div class="music-drop" id="musicDrop" hidden>
@@ -63,13 +65,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </div>
 
 <script>
-/* ============ 音乐页 v2 ============
+/* ============ 音乐页 v3 ============
 音源（全部合法公开来源，不抓取版权歌曲）：
-- 电台：精选公开电台流 + Radio Browser 目录搜索，打开即听、无限续播
-- 开放全曲：Openverse（CC 授权，含 Jamendo 等）完整曲目
-- 主流试听：iTunes 官方 30 秒试听（多区轮换，CN 区无结果的坑已绕开）
-- Audius：开放平台完整曲目（多节点轮换）
+- 电台：16 台精选公开电台流（lofi/爵士/古典/电子/摇滚…）+ Radio Browser 目录搜索，打开即听
+- 开放全曲：Openverse（CC 授权，含 Jamendo 等）完整曲目；匿名限流 429 时自动用 Audius 同类全曲顶上
+- Audius：开放平台完整曲目，热门榜单支持风格分类 + 换一批（offset 分页）
+- 典藏全曲：Internet Archive Free Music Archive 收藏，完整曲目，metadata 取音频文件
 - 本地文件：拖放/选择，本机播放
+- 主流试听：iTunes 官方 30 秒试听，放最后一位，仅作补充
 歌词：LRCLIB，标题清洗 + 模糊搜索 + 缓存（旧版 esc 作用域 bug 已修） */
 const esc = (s: string) =>
 String(s?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]!));
@@ -90,32 +93,40 @@ const CURATED_RADIO: Track[] = [
 { title: '0n Smooth Jazz', artist: '顺滑爵士', src: 'https://0n-smoothjazz.radionetz.de/0n-smoothjazz.aac', badge: '电台 LIVE', live: true, source: 'radio'},
 { title: 'Your Classical Relax', artist: '古典放松', src: 'https://relax.stream.publicradio.org/relax.mp3', badge: '电台 LIVE', live: true, source: 'radio'},
 { title: 'MANGORADIO', artist: '流行 / 舞曲', src: 'https://mangoradio.stream.laut.fm/mangoradio', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm 爵士', artist: 'laut.fm · 爵士', src: 'https://stream.laut.fm/jazz', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm 氛围', artist: 'laut.fm · 环境 / 氛围', src: 'https://stream.laut.fm/ambient', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm 古典', artist: 'laut.fm · 古典', src: 'https://stream.laut.fm/klassik', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm 电子', artist: 'laut.fm · 电子', src: 'https://stream.laut.fm/electronic', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm House', artist: 'laut.fm · house 舞曲', src: 'https://stream.laut.fm/house', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm Techno', artist: 'laut.fm · techno', src: 'https://stream.laut.fm/techno', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm 摇滚', artist: 'laut.fm · 摇滚', src: 'https://stream.laut.fm/rock', badge: '电台 LIVE', live: true, source: 'radio'},
+{ title: 'laut.fm 灵魂乐', artist: 'laut.fm · soul / R&B', src: 'https://stream.laut.fm/soul', badge: '电台 LIVE', live: true, source: 'radio'},
 ];
 
 const SOURCE_META: Record<string, { note: string; placeholder: string; chips: string[]; hotLabel: string}> = {
 radio: {
-note: '24 小时电台，点开就响。哪台连不上会自动跳下一台。',
+note: '24 小时电台，点开就响，全是整段直播。哪台连不上会自动跳下一台。',
 placeholder: '搜电台，如 lofi / jazz / chill / classical',
-chips: ['lofi', 'jazz', 'chillout', 'classical', 'ambient'],
+chips: ['lofi', 'jazz', 'chillout', 'classical', 'ambient', 'electronic', 'rock'],
 hotLabel: '精选电台',
 },
 openverse: {
-note: '开放授权的完整曲目，随便听整首。',
+note: '开放授权的完整曲目，随便听整首。偶尔会限流，限流了会自动给你找 Audius 的同类全曲顶上。',
 placeholder: '搜开放全曲，如 lofi / piano / jazz / ambient',
 chips: ['lofi', 'piano', 'jazz', 'ambient', 'acoustic'],
 hotLabel: '随便来点',
 },
-itunes: {
-note: '主流歌只有官方 30 秒试听，搜歌手名最准。听全曲点 ↗ 去原平台。',
-placeholder: '搜歌曲或歌手，如 周杰伦 / Taylor Swift / 晴天',
-chips: ['周杰伦', '林俊杰', 'Taylor Swift', '邓紫棋', 'lofi'],
-hotLabel: '热门试听',
-},
 audius: {
-note: 'Audius 上的完整曲目，电子和 lofi 居多。主流歌手这儿基本搜不到。',
+note: 'Audius 上的完整曲目，电子和 lofi 居多。点下面风格可以换榜单，主流歌手这儿基本搜不到。',
 placeholder: '搜 Audius，如 lofi / house / piano',
-chips: ['lofi', 'house', 'piano', 'chill', 'jazz'],
+chips: ['全部', '电子', '嘻哈', '流行', '摇滚', '爵士'],
 hotLabel: '今日热门',
+},
+archive: {
+note: 'Internet Archive 典藏里的免费音乐，全是整首，独立、民谣、古典居多，搜歌名或歌手名。',
+placeholder: '搜典藏，如 folk / piano / jazz / 歌手名',
+chips: ['folk', 'piano', 'jazz', 'classical', 'ambient'],
+hotLabel: '大家常听的',
 },
 local: {
 note: '你自己的音频文件，完整播放，文件只留在本机。',
@@ -123,11 +134,22 @@ placeholder: '',
 chips: [],
 hotLabel: '精选推荐',
 },
+itunes: {
+note: '这里只有主流歌的官方 30 秒试听，搜歌手名最准。想听整首去前面几个音源，或者点 ↗ 去原平台。',
+placeholder: '搜歌曲或歌手，如 周杰伦 / Taylor Swift / 晴天',
+chips: ['周杰伦', '林俊杰', 'Taylor Swift', '邓紫棋', 'lofi'],
+hotLabel: '热门试听',
+},
 };
 
 let source = 'radio';
 let tracks: Track[] = [];
 let searchSeq = 0;
+let hotPage = 0;
+let audiusGenre = '';
+const AUDIUS_GENRES: Record<string, string> = {
+'电子': 'Electronic', '嘻哈': 'Hip-Hop/Rap', '流行': 'Pop', '摇滚': 'Rock', '爵士': 'Jazz',
+};
 
 const $ = (id: string) => document.getElementById(id)!;
 const player = () => (window as any).__loongPlayer;
@@ -137,7 +159,11 @@ const ctl = new AbortController();
 const timer = setTimeout(() => ctl.abort(), timeout);
 try {
 const r = await fetch(url, { signal: ctl.signal});
-if (!r.ok) throw new Error(`HTTP ${r.status}`);
+if (!r.ok) {
+const err: any = new Error(`HTTP ${r.status}`);
+err.status = r.status;
+throw err;
+}
 return await r.json();
 } finally { clearTimeout(timer);}
 }
@@ -169,9 +195,11 @@ throw lastErr || new Error('radio failed');
 
 async function searchOpenverse(q: string): Promise<Track[]> {
 const term = q || ['lofi', 'piano', 'jazz', 'ambient'][Math.floor(Math.random() * 4)];
+const page = q ? 1 : hotPage + 1;
 const d = await fetchJSON(
-`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(term)}&categories=music&page_size=24&filter_dead=false`,
+`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(term)}&categories=music&page=${page}&page_size=24&filter_dead=false`,
 );
+if ((d as any)?.detail) { const e: any = new Error('throttled'); e.status = 429; throw e; }
 return (d.results || [])
 .filter((x: any) => x.url && (x.duration || 0) >= 60000)
 .map((x: any) => ({
@@ -184,6 +212,44 @@ link: x.foreign_landing_url || undefined,
 duration: x.duration? Math.round(x.duration / 1000): undefined,
 source: 'openverse',
 }));
+}
+
+/* Internet Archive 典藏：Free Music Archive 收藏，全曲免费。
+搜歌名/歌手名；热门按下载量排序。每个条目再读一次 metadata 拿音频文件。 */
+async function searchArchive(q: string): Promise<Track[]> {
+const term = q.trim();
+const query = term
+? `collection:freemusicarchive AND (title:(${term}) OR creator:(${term}) OR description:(${term}))`
+: 'collection:freemusicarchive';
+const sort = term ? '' : '&sort=downloads+desc';
+const d = await fetchJSON(
+`https://archive.org/advancedsearch.php?q=${encodeURIComponent(query)}&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&rows=10&output=json${sort}`,
+);
+const docs = (d.response?.docs || []).slice(0, 10);
+const metas = await Promise.all(docs.map(async (doc: any) => {
+try { return await fetchJSON(`https://archive.org/metadata/${encodeURIComponent(doc.identifier)}`, 6000); }
+catch { return null; }
+}));
+const out: Track[] = [];
+for (let i = 0; i < docs.length; i++) {
+const meta = metas[i];
+if (!meta) continue;
+const files = (meta.files || []).filter((f: any) =>
+/\.(mp3|m4a|flac|ogg)$/i.test(f.name || '') && Number(f.length || 0) >= 60 && f.source === 'original');
+const f = files[0] || (meta.files || []).find((x: any) => /\.(mp3|m4a)$/i.test(x.name || ''));
+if (!f) continue;
+out.push({
+title: String(docs[i].title || f.name.replace(/\.[^.]+$/, '')).replace(/\s+/g, ' ').trim(),
+artist: docs[i].creator || meta.metadata?.creator || 'Internet Archive',
+src: `https://archive.org/download/${encodeURIComponent(docs[i].identifier)}/${encodeURIComponent(f.name)}`,
+badge: '全曲 · 典藏',
+link: `https://archive.org/details/${encodeURIComponent(docs[i].identifier)}`,
+duration: f.length ? Math.round(Number(f.length)) : undefined,
+source: 'archive',
+});
+if (out.length >= 12) break;
+}
+return out;
 }
 
 async function searchItunes(q: string): Promise<Track[]> {
@@ -223,37 +289,60 @@ badge: '全曲', duration: x.duration || undefined, source: 'audius',
 link: x.permalink? `https://audius.co${x.permalink}`: undefined,
 }));
 
-async function loadTracks(kind: 'search' | 'hot') {
+async function loadTracks(kind: 'search' | 'hot' | 'more') {
 const seq = ++searchSeq;
 const status = $('musicStatus');
 const q = ($('musicQuery') as HTMLInputElement).value.trim();
-if (kind === 'search' &&!q && source!== 'radio' && source!== 'openverse') {
+if (kind === 'more') hotPage++;
+else hotPage = 0;
+if (kind === 'search' &&!q && source!== 'radio' && source!== 'openverse' && source!== 'archive') {
 status.textContent = '先输入关键词，或者点「精选推荐」直接听。';
 return;
 }
 status.innerHTML = '<div class="skeleton" style="height:58px"></div><div class="skeleton" style="height:58px;margin-top:10px"></div>';
+let note = '';
 try {
 let list: Track[] = [];
-if (source === 'radio') list = await searchRadio(kind === 'hot'? '': q);
-else if (source === 'openverse') list = await searchOpenverse(kind === 'hot'? '': q);
-else if (source === 'itunes') list = await searchItunes(kind === 'hot'? '周杰伦': q);
-else if (source === 'audius') {
-const d = kind === 'hot'
-? await audiusFetch('tracks/trending?app_name=LOONG_BLOG')
-: await audiusFetch(`tracks/search?query=${encodeURIComponent(q)}&app_name=LOONG_BLOG`);
+if (source === 'radio') list = await searchRadio(kind === 'hot' || kind === 'more' ? '': q);
+else if (source === 'openverse') {
+try {
+list = await searchOpenverse(kind === 'hot' || kind === 'more' ? '': q);
+} catch (e: any) {
+// 开放曲库匿名限流（429）时不留空列表，用 Audius 的同类全曲顶上
+if (e?.status === 429) {
+const d = await audiusFetch(`tracks/search?query=${encodeURIComponent(q || 'lofi')}&app_name=LOONG_BLOG`);
 list = mapAudius((d.data || []).slice(0, 24));
+note = '开放曲库这会儿限流了，先给你找了 Audius 的同类全曲，照样能听整首。';
+} else throw e;
+}
+}
+else if (source === 'itunes') list = await searchItunes(kind === 'hot' || kind === 'more' ? '周杰伦': q);
+else if (source === 'archive') list = await searchArchive(kind === 'hot' || kind === 'more' ? '': q);
+else if (source === 'audius') {
+if (kind === 'search') {
+const d = await audiusFetch(`tracks/search?query=${encodeURIComponent(q)}&app_name=LOONG_BLOG`);
+list = mapAudius((d.data || []).slice(0, 24));
+} else {
+const genre = audiusGenre ? `&genre=${encodeURIComponent(audiusGenre)}` : '';
+const d = await audiusFetch(`tracks/trending?app_name=LOONG_BLOG&limit=24&offset=${hotPage * 24}${genre}`);
+list = mapAudius((d.data || []).slice(0, 24));
+}
 }
 if (seq!== searchSeq) return;
 tracks = list;
-status.textContent = list.length
-? `${list.length} 首/台已就绪，点任意一首开始。播放中翻到别的页面也不会断。`
-: '';
+status.textContent = note || (list.length
+? `${list.length} 首/台已就绪，全是能听整首的，点任意一首开始。播放中翻到别的页面也不会断。`
+: (source === 'itunes'
+? '没搜到试听，换个歌手名再试，或者去前面几个音源听整首。'
+: '没有找到。换个关键词，或者切到电台直接听。'));
 render();
 } catch {
 if (seq!== searchSeq) return;
 tracks = source === 'radio'? CURATED_RADIO: [];
 status.textContent = tracks.length
 ? '目录暂时读不到，先听精选电台吧。'
+: source === 'archive'
+? '典藏这会儿连不上，换个音源或稍后再试——电台一般最稳。'
 : '这个音源暂时连不上，换个音源或稍后再试——电台一般最稳。';
 render();
 }
@@ -297,9 +386,18 @@ input.placeholder = meta.placeholder;
 $('musicChips').innerHTML = meta.chips
 .map((c) => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
 $('musicChips').querySelectorAll('[data-chip]').forEach((b) => b.addEventListener('click', () => {
-input.value = (b as HTMLElement).dataset.chip!;
+const chip = (b as HTMLElement).dataset.chip!;
+if (next === 'audius') {
+// Audius 的 chips 是风格榜单，不是搜索词
+audiusGenre = AUDIUS_GENRES[chip] || '';
+($('musicQuery') as HTMLInputElement).value = '';
+loadTracks('hot');
+return;
+}
+input.value = chip;
 loadTracks('search');
 }));
+$('musicMore').hidden = !['openverse', 'audius', 'archive'].includes(next);
 const isLocal = next === 'local';
 $('musicDrop').hidden =!isLocal;
 document.querySelector('.music-search-row')?.toggleAttribute('hidden', isLocal);
@@ -516,6 +614,7 @@ setSource((b as HTMLElement).dataset.source!)));
 $('musicSearch').addEventListener('click', () => loadTracks('search'));
 $('musicQuery').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') loadTracks('search');});
 $('musicHot').addEventListener('click', () => loadTracks('hot'));
+$('musicMore').addEventListener('click', () => loadTracks('more'));
 $('localFiles').addEventListener('change', (e) =>
 addLocalFiles([...(((e.target as HTMLInputElement).files) || [])]));
 const drop = $('musicDrop');
