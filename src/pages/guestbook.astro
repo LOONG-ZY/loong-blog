@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { GISCUS, PROFILE, SITE } from '../data/site';
-// 留言板（借鉴 Butterfly 信封留言墙）：Giscus 配置好后自动启用，未配置不假装能留言
+// 留言板（借鉴 Butterfly 信封留言墙）：Giscus 已接好，留言走 GitHub Discussions
 const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
 const letters = [
   { from: '芙莉莲', text: '路过的话，留句话再走吧。不急。', tone: 1 },
-  { from: `站长 ${PROFILE.name}`, text: '留言功能还没接好，我知道。接好了第一时间把这条换掉。', tone: 3 },
+  { from: `站长 ${PROFILE.name}`, text: '留言要登一下 GitHub 账号，写完就存在仓库的「留言板」里，我能看到。不想写也没关系，看看别人留了什么也行。', tone: 3 },
 ];
 ---
 <BaseLayout title="留言板" pageTitle="✉ 留言板" pageDesc="路过留句话。留言走 GitHub 账号，不用再注册别的。" crumb="首页 / 留言板">
@@ -22,10 +22,13 @@ const letters = [
   <div class="card reveal" style="margin-top:26px">
     <h2>✍️ 写一封信</h2>
     {enabled ? (
-      <div id="giscusBox"></div>
+      <>
+        <p class="muted">留言要登录 GitHub 账号，写完会存到仓库 Discussions 的「留言板」分类里，站长能看到、也能回。不登录也能看别人已经留了什么。</p>
+        <div id="giscusBox"></div>
+      </>
     ) : (
       <>
-        <p class="muted">留言框还没接好，先去 GitHub 上找我吧，接好了这里就能直接写。</p>
+        <p class="muted">留言框这会儿没加载出来，刷新一下再试，或者直接去 GitHub Discussions 看看。</p>
         <p class="row">
           <a class="btn primary" href={`${SITE.repo}/discussions`} target="_blank" rel="noopener">先去 GitHub Discussions 看看</a>
           <a class="btn tonal" href={SITE.github} target="_blank" rel="noopener">在 GitHub 找到站长</a>
@@ -35,6 +38,15 @@ const letters = [
   </div>
   {enabled && (
     <script define:vars={{ GISCUS }}>
+      function giscusTheme() {
+        return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      }
+      function syncGiscusTheme() {
+        const frame = document.querySelector('iframe.giscus-frame');
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+        }
+      }
       function loadGiscus() {
         const box = document.getElementById('giscusBox');
         if (!box || box.dataset.bound) return;
@@ -50,11 +62,22 @@ const letters = [
         s.dataset.mapping = 'pathname';
         s.dataset.reactionsEnabled = '1';
         s.dataset.emitMetadata = '0';
-        s.dataset.inputPosition = 'top';
-        s.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        s.dataset.inputPosition = 'bottom';
+        s.dataset.theme = giscusTheme();
         s.dataset.lang = 'zh-CN';
+        s.dataset.loading = 'lazy';
         box.appendChild(s);
       }
+      // 站内明暗切换时同步 giscus 主题（iframe 已加载才发消息）
+      if (!window.__giscusThemeObs) {
+        window.__giscusThemeObs = new MutationObserver(function (muts) {
+          for (const m of muts) {
+            if (m.attributeName === 'data-theme') syncGiscusTheme();
+          }
+        });
+        window.__giscusThemeObs.observe(document.documentElement, { attributes: true });
+      }
+      loadGiscus();
       document.addEventListener('astro:page-load', loadGiscus);
     </script>
   )}
