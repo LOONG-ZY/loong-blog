@@ -4,79 +4,138 @@ import { url } from '../lib/posts';
 
 const videoUrl = url('/film/wind-at-worlds-end.mp4');
 const posterUrl = url('/film/poster.png');
+const stills = [
+  { src: url('/film/still-2.webp'), t: 2, label: '00:02', cap: '海岸空镜' },
+  { src: url('/film/still-10.webp'), t: 10, label: '00:10', cap: '镜头转向崖边' },
+  { src: url('/film/still-215.webp'), t: 21.5, label: '00:21', cap: '芙莉莲走入' },
+  { src: url('/film/still-255.webp'), t: 25.5, label: '00:25', cap: '片名落下' },
+];
 ---
 <BaseLayout
   title="放映 · 风吹过世界的尽头"
   pageTitle="放映"
-  pageDesc="一部 27 秒的短片。欧洲北部海岸，秋季傍晚，芙莉莲慢慢走进镜头，片名只放在最后。"
   crumb="首页 / 放映"
   ogImage={posterUrl}
   type="video.other"
   reading
 >
-  <section class="card reveal film-wrap">
+  <article class="film-mag reveal">
+    <header class="film-masthead">
+      <p class="film-kicker">🎬 SCREENING · 第 001 期 · 2026 年 12 月</p>
+      <h1 class="film-bigtitle">风吹过<br />世界的尽头</h1>
+      <p class="film-en">WIND AT THE END OF THE WORLD</p>
+      <p class="film-dek">
+        欧洲北部海岸，秋季傍晚。海在崖下慢慢退潮，芙莉莲拄着法杖站在崖边，
+        长发被海风吹起。她没有回头，只是慢慢走进镜头。片名留到最后才出现。
+      </p>
+      <div class="film-byline">
+        <span>主角 · 芙莉莲</span>
+        <span>质感 · 35mm 胶片</span>
+        <span>片长 · 26.9 秒</span>
+        <span>生成 · Muse Video</span>
+      </div>
+    </header>
+
     <div class="film-screen" id="filmScreen">
       <video
         id="filmVideo"
-        src={videoUrl}
         poster={posterUrl}
         controls
-        preload="metadata"
+        preload="auto"
         playsinline
         aria-label="短片《风吹过世界的尽头》"
-      ></video>
+      >
+        <source src={videoUrl} type="video/mp4" />
+        你的浏览器放不了这段视频，可以点下面的「下载视频」离线看。
+      </video>
       <button class="film-play" id="filmPlay" type="button" aria-label="播放短片">
         <span aria-hidden="true">▶</span>
       </button>
+      <p class="film-badge" aria-hidden="true">21:9 · 宽银幕</p>
     </div>
-    <div class="film-under">
-      <div>
-        <h2 class="film-title">风吹过世界的尽头</h2>
-        <p class="muted film-synopsis">
-          欧洲北部海岸，秋季傍晚。海在崖下慢慢退潮，芙莉莲拄着法杖站在崖边，
-          长发被海风吹起。她没有回头，只是慢慢走进镜头。片名留到最后才出现。
-        </p>
-      </div>
-      <div class="film-chips" aria-label="影片信息">
-        <span>⏱ 26.9 秒</span>
-        <span>🎞 35mm 胶片质感</span>
-        <span>🌊 欧洲北部海岸</span>
-        <span>🍂 秋季傍晚</span>
-        <span>📐 1680×720 · 21:9</span>
-      </div>
-    </div>
-    <div class="row film-actions">
-      <button class="btn primary" type="button" id="filmPlayBtn">▶ 播放</button>
-      <a class="btn" href={videoUrl} download="wind-at-worlds-end.mp4">↓ 下载视频（7.5 MB）</a>
-      <a class="btn" href={posterUrl} download="wind-at-worlds-end-poster.png">🖼 下载海报</a>
-    </div>
-    <p class="muted small" id="filmHint" role="status">点播放就行，声音不大。手机上横过来看更像电影。</p>
-  </section>
 
-  <section class="card reveal">
-    <h2>关于这部片子</h2>
-    <p>
-      先说清楚：这不是实拍的，是 AI 生成的（Muse Video）。画面里的海、崖和晚霞都是算出来的，
-      芙莉莲也是。想看的其实就一个镜头——她慢慢走进画面的那一下，所以片子只有 27 秒，
-      片名也特意只放在结尾，不提前剧透。
-    </p>
-    <dl class="film-credits">
-      <div><dt>片名</dt><dd>《风吹过世界的尽头》</dd></div>
-      <div><dt>主角</dt><dd>芙莉莲</dd></div>
-      <div><dt>场景</dt><dd>欧洲北部海岸悬崖，秋季傍晚</dd></div>
-      <div><dt>质感</dt><dd>35mm 胶片，欧洲独立艺术电影</dd></div>
-      <div><dt>时长</dt><dd>26.9 秒</dd></div>
-      <div><dt>生成</dt><dd>Muse Video（AI 生成）</dd></div>
-    </dl>
-  </section>
+    <div class="film-chapters" role="group" aria-label="跳到片段">
+      <span class="film-chapters-label">跳到：</span>
+      <button type="button" data-seek="0">00:00 海岸空镜</button>
+      <button type="button" data-seek="15">00:15 芙莉莲走入</button>
+      <button type="button" data-seek="24">00:24 片名落下</button>
+    </div>
+    <p class="muted small film-hint" id="filmHint" role="status">点播放就行，声音不大。手机上横过来看更像电影。</p>
 
-  <section class="card reveal film-poster-card">
-    <h2>海报</h2>
-    <p class="muted">片里 21.5 秒那一帧：芙莉莲拄着法杖站在崖边，长发被海风吹起的那一刻。</p>
-    <a href={posterUrl} target="_blank" rel="noopener">
-      <img src={posterUrl} alt="《风吹过世界的尽头》电影海报：芙莉莲站在欧洲北部海岸的悬崖边" loading="lazy" width="1680" height="1050" />
-    </a>
-  </section>
+    <div class="film-grid">
+      <div class="film-main">
+        <section>
+          <h2>关于这部片子</h2>
+          <p>
+            先说清楚：这不是实拍的，是 AI 生成的（Muse Video）。画面里的海、崖和晚霞都是算出来的，
+            芙莉莲也是。想看的其实就一个镜头——她慢慢走进画面的那一下，所以片子只有 27 秒，
+            片名也特意只放在结尾，不提前剧透。
+          </p>
+          <p>
+            最开始只有 15 秒的海岸空镜，后来加了芙莉莲在崖边犹豫的半步，
+            又把片名挪到最后、前段的渐黑改成镜头慢慢转向她、让她自己走进来。
+            现在这一版，就是改到最后的样子。
+          </p>
+        </section>
+        <section>
+          <h2>演职 · 制作</h2>
+          <dl class="film-credits">
+            <div><dt>片名</dt><dd>《风吹过世界的尽头》</dd></div>
+            <div><dt>主角</dt><dd>芙莉莲</dd></div>
+            <div><dt>场景</dt><dd>欧洲北部海岸悬崖，秋季傍晚</dd></div>
+            <div><dt>质感</dt><dd>35mm 胶片，欧洲独立艺术电影</dd></div>
+            <div><dt>时长</dt><dd>26.9 秒</dd></div>
+            <div><dt>画幅</dt><dd>1680×720 · 21:9</dd></div>
+            <div><dt>生成</dt><dd>Muse Video（AI 生成）</dd></div>
+            <div><dt>声音</dt><dd>海风、远浪、零星钢琴</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <aside class="film-rail">
+        <div class="film-infobox">
+          <p class="film-infobox-kicker">本期放映</p>
+          <p class="film-infobox-title">风吹过世界的尽头</p>
+          <ul>
+            <li><span>片长</span><b>26.9 秒</b></li>
+            <li><span>画幅</span><b>21:9 宽银幕</b></li>
+            <li><span>地点</span><b>欧洲北部海岸</b></li>
+            <li><span>季节</span><b>秋季傍晚</b></li>
+            <li><span>质感</span><b>35mm 胶片</b></li>
+          </ul>
+        </div>
+        <div class="row film-actions">
+          <button class="btn primary" type="button" id="filmPlayBtn">▶ 播放</button>
+          <button class="btn" type="button" id="filmReplayBtn">↺ 再看一遍</button>
+        </div>
+        <div class="row film-actions">
+          <a class="btn" href={videoUrl} download="wind-at-worlds-end.mp4">↓ 下载视频（7.5 MB）</a>
+          <a class="btn" href={posterUrl} download="wind-at-worlds-end-poster.png">🖼 下载海报</a>
+        </div>
+        <p class="muted small">视频播不了的话，先刷新一次；还不行就点「下载视频」离线看，7.5 MB。</p>
+      </aside>
+    </div>
+
+    <section class="film-stills">
+      <h2>剧照 <span class="muted film-stills-note">点一张，跳到那一秒</span></h2>
+      <div class="film-stills-grid">
+        {stills.map((s) => (
+          <button type="button" class="film-still" data-seek={s.t}>
+            <img src={s.src} alt={`剧照 ${s.cap}`} loading="lazy" width="1280" height="549" />
+            <span><b>{s.label}</b> {s.cap}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="film-poster-card">
+      <h2>海报</h2>
+      <p class="muted">片里 21.5 秒那一帧：芙莉莲拄着法杖站在崖边，长发被海风吹起的那一刻。</p>
+      <a href={posterUrl} target="_blank" rel="noopener">
+        <img src={posterUrl} alt="《风吹过世界的尽头》电影海报：芙莉莲站在欧洲北部海岸的悬崖边" loading="lazy" width="1680" height="1050" />
+      </a>
+    </section>
+  </article>
 
   <script is:inline>
     (function () {
@@ -84,18 +143,36 @@ const posterUrl = url('/film/poster.png');
         var v = document.getElementById('filmVideo');
         var overlay = document.getElementById('filmPlay');
         var btn = document.getElementById('filmPlayBtn');
+        var replay = document.getElementById('filmReplayBtn');
         var hint = document.getElementById('filmHint');
         if (!v || v.dataset.bound) return;
         v.dataset.bound = '1';
+        var retried = false;
         function showOverlay(show) {
           if (overlay) overlay.style.display = show ? '' : 'none';
           if (btn) btn.textContent = show ? '▶ 播放' : '⏸ 暂停';
         }
         function toggle() {
-          if (v.paused) { v.play(); } else { v.pause(); }
+          if (v.paused) {
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {
+              if (hint) hint.textContent = '点了一下没播起来，再点一次，或者点「下载视频」离线看。';
+            });
+          } else { v.pause(); }
+        }
+        function seek(t) {
+          try { v.currentTime = t; } catch (e) {}
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+          var scr = document.getElementById('filmScreen');
+          if (scr && scr.scrollIntoView) scr.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         if (overlay) overlay.addEventListener('click', toggle);
         if (btn) btn.addEventListener('click', toggle);
+        if (replay) replay.addEventListener('click', function () { seek(0); });
+        document.querySelectorAll('[data-seek]').forEach(function (el) {
+          el.addEventListener('click', function () { seek(parseFloat(el.getAttribute('data-seek')) || 0); });
+        });
         v.addEventListener('play', function () { showOverlay(false); });
         v.addEventListener('pause', function () { showOverlay(true); });
         v.addEventListener('ended', function () {
@@ -103,7 +180,16 @@ const posterUrl = url('/film/poster.png');
           if (hint) hint.textContent = '片名在结尾。再看一遍？点播放就行。';
         });
         v.addEventListener('error', function () {
-          if (hint) hint.textContent = '视频没加载出来，刷新一下，或者点「下载视频」离线看。';
+          if (!retried) {
+            retried = true;
+            try { v.load(); } catch (e) {}
+            if (hint) hint.textContent = '视频卡了一下，正在重新加载……还不行就点「下载视频」离线看。';
+          } else if (hint) {
+            hint.textContent = '视频没加载出来，刷新一下，或者点「下载视频」离线看。';
+          }
+        });
+        v.addEventListener('stalled', function () {
+          if (hint && v.readyState < 2) hint.textContent = '视频还在缓冲，稍等一下……';
         });
       }
       bind();
