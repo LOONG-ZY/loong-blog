@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { allPosts, isoDate, url } from './posts';
+import { moodLabel } from './icons';
 import type { StarNode } from '../scripts/stars';
 
 /** 星图数据源：首页首屏星图导航使用。
@@ -11,16 +12,16 @@ export async function buildStarNodes(): Promise<StarNode[]> {
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   const beacons: StarNode[] = [
-    { id: 'music', kind: 'beacon', title: '音乐星云', category: '板块', desc: '试听、开放曲库、本地文件与同步歌词，翻页不断播。', href: url('/music/'), glyph: '♪', tags: ['音乐', '歌词'] },
-    { id: 'tools', kind: 'beacon', title: '工具箱行星', category: '板块', desc: '番茄钟、Markdown 预览与一堆小工具。', href: url('/tools/'), glyph: '⚒', tags: ['工具'] },
-    { id: 'gallery', kind: 'beacon', title: '相册星团', category: '板块', desc: '五张主题壁纸原画，点开可以放大，也可以设为整站壁纸。', href: url('/gallery/'), glyph: '▦', tags: ['相册', '壁纸'] },
-    { id: 'projects', kind: 'beacon', title: '项目星系', category: '板块', desc: '正在做的东西，含 GitHub 仓库实时卡片。', href: url('/projects/'), glyph: '✦', tags: ['项目', 'GitHub'] },
-    { id: 'notes', kind: 'beacon', title: '短札流星雨', category: '板块', desc: '闲言碎语瀑布流，每条短札在星图里都是一颗小星。', href: url('/notes/'), glyph: '✎', tags: ['短札'] },
-    { id: 'shelf', kind: 'beacon', title: '追番书单', category: '板块', desc: '在看与想看的番剧和书，可以搜 Bangumi。', href: url('/shelf/'), glyph: '▣', tags: ['番剧', '书单'] },
-    { id: 'friends', kind: 'beacon', title: '友链星座', category: '板块', desc: '去朋友们的站点串串门。', href: url('/friends/'), glyph: '♡', tags: ['友链'] },
-    { id: 'guestbook', kind: 'beacon', title: '留言信标', category: '板块', desc: '给小站留一封信，信封墙在这里。', href: url('/guestbook/'), glyph: '✉', tags: ['留言'] },
-    { id: 'archive', kind: 'beacon', title: '归档星表', category: '板块', desc: '全部文章按时间排开，也有星座视图。', href: url('/archive/'), glyph: '▤', tags: ['归档'] },
-    { id: 'about', kind: 'beacon', title: '关于 · 观测站', category: '板块', desc: '站长、统计图与技能条，观测这片星空的地方。', href: url('/about/'), glyph: '☾', tags: ['关于'] },
+    { id: 'music', kind: 'beacon', title: '音乐星云', category: '板块', desc: '试听、开放曲库、本地文件与同步歌词，翻页不断播。', href: url('/music/'), glyph: 'music', tags: ['音乐', '歌词'] },
+    { id: 'tools', kind: 'beacon', title: '工具箱行星', category: '板块', desc: '番茄钟、Markdown 预览与一堆小工具。', href: url('/tools/'), glyph: 'tools', tags: ['工具'] },
+    { id: 'gallery', kind: 'beacon', title: '相册星团', category: '板块', desc: '五张主题壁纸原画，点开可以放大，也可以设为整站壁纸。', href: url('/gallery/'), glyph: 'image', tags: ['相册', '壁纸'] },
+    { id: 'projects', kind: 'beacon', title: '项目星系', category: '板块', desc: '正在做的东西，含 GitHub 仓库实时卡片。', href: url('/projects/'), glyph: 'star', tags: ['项目', 'GitHub'] },
+    { id: 'notes', kind: 'beacon', title: '短札流星雨', category: '板块', desc: '闲言碎语瀑布流，每条短札在星图里都是一颗小星。', href: url('/notes/'), glyph: 'pen', tags: ['短札'] },
+    { id: 'shelf', kind: 'beacon', title: '追番书单', category: '板块', desc: '在看与想看的番剧和书，可以搜 Bangumi。', href: url('/shelf/'), glyph: 'book', tags: ['番剧', '书单'] },
+    { id: 'friends', kind: 'beacon', title: '友链星座', category: '板块', desc: '去朋友们的站点串串门。', href: url('/friends/'), glyph: 'heart', tags: ['友链'] },
+    { id: 'guestbook', kind: 'beacon', title: '留言信标', category: '板块', desc: '给小站留一封信，信封墙在这里。', href: url('/guestbook/'), glyph: 'mail', tags: ['留言'] },
+    { id: 'archive', kind: 'beacon', title: '归档星表', category: '板块', desc: '全部文章按时间排开，也有星座视图。', href: url('/archive/'), glyph: 'archive', tags: ['归档'] },
+    { id: 'about', kind: 'beacon', title: '关于 · 观测站', category: '板块', desc: '站长、统计图与技能条，观测这片星空的地方。', href: url('/about/'), glyph: 'moon', tags: ['关于'] },
   ];
 
   return [
@@ -38,7 +39,7 @@ export async function buildStarNodes(): Promise<StarNode[]> {
     ...notes.map((n) => ({
       id: `note-${n.id}`,
       kind: 'note' as const,
-      title: `${n.data.mood || '短札'} · ${isoDate(n.data.date)}`,
+      title: `${moodLabel(n.data.mood || '短札')} · ${isoDate(n.data.date)}`,
       category: '短札',
       date: isoDate(n.data.date),
       desc: (n.body || '').trim().slice(0, 120),
