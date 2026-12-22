@@ -1,1 +1,31 @@
-{"background_color": "#eef6ef", "description": "慢慢收集，认真生活。AI Agent、音乐与实用工具的个人博客。", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "/loong-blog/favicon.svg", "type": "image/svg+xml"}, {"purpose": "maskable", "sizes": "512x512", "src": "/loong-blog/wallpapers/pink-clouds.webp", "type": "image/webp"}], "lang": "zh-CN", "name": "我的小站 · 慢慢收集，认真生活", "scope": "/loong-blog/", "short_name": "小站", "start_url": "/loong-blog/", "theme_color": "#1f7a4d"}
+{
+  "background_color": "#171e42",
+  "description": "慢慢收集，认真生活。AI Agent、音乐与实用工具的个人博客。",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/loong-blog/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/loong-blog/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/loong-blog/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "zh-CN",
+  "name": "我的小站 · 慢慢收集，认真生活",
+  "scope": "/loong-blog/",
+  "short_name": "小站",
+  "start_url": "/loong-blog/",
+  "theme_color": "#171e42"
+}
