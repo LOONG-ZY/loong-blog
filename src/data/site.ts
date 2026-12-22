@@ -118,7 +118,7 @@ export const PROJECTS = [
     name: `${profile.name} 的小站（本博客）`,
     desc: '就是你现在看的这个站。Astro 搭的，有星图导航、音乐播放器，推代码自动部署。',
     url: 'https://github.com/LOONG-ZY/loong-blog',
-    site: 'https://loong-zy.github.io/loong-blog/',
+    site: 'https://77544.bbroot.com/',
     tags: ['Astro', 'TypeScript', 'GitHub Pages'],
     status: '持续更新',
     cover: 'pink-clouds',
