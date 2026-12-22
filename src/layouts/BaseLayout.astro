@@ -4,6 +4,7 @@ import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
 import { NAV, SITE, WALLS, WALL_CATS, PROFILE } from '../data/site';
 import { allPosts, taxonomy, url } from '../lib/posts';
+import { icon, hasIcon } from '../lib/icons';
 import '../styles/global.css';
 
 interface Props {
@@ -49,10 +50,10 @@ const HEAD_STYLE: Record<string, { no: string; en: string; vert: string }> = {
   shelf: { no: '09', en: 'SHELF', vert: '追番书单' },
   friends: { no: '10', en: 'FRIENDS', vert: '串个门' },
   guestbook: { no: '11', en: 'LETTERS', vert: '留言板' },
-  subscribe: { no: '✉', en: 'SUBSCRIBE', vert: '追更不用催' },
-  film: { no: '🎬', en: 'SCREENING', vert: '慢慢看' },
+  subscribe: { no: 'mail', en: 'SUBSCRIBE', vert: '追更不用催' },
+  film: { no: 'film', en: 'SCREENING', vert: '慢慢看' },
   about: { no: '12', en: 'ABOUT', vert: '关于小站' },
-  posts: { no: '✦', en: 'READING', vert: '慢慢读' },
+  posts: { no: 'star', en: 'READING', vert: '慢慢读' },
 };
 const headKey = path.split('/').filter(Boolean).find((s) => HEAD_STYLE[s]) || 'posts';
 const headStyle = HEAD_STYLE[headKey];
@@ -70,6 +71,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <meta name="site-name" content={SITE.name} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+  <link rel="apple-touch-icon" href={url('/icon-192.png')} />
   <link rel="manifest" href={url('/manifest.webmanifest')} />
   <meta name="theme-color" content="#1f7a4d" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -144,8 +146,8 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
 
   <header class="topbar">
     <div class="topbar-in">
-      <button class="iconbtn square" id="menuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">☰</button>
-      <a class="brand" href={url('/')}><span class="mark">✦</span><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
+      <button class="iconbtn square" id="menuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer" set:html={icon('menu')} />
+      <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
       <nav class="main" aria-label="主导航">
         {NAV.slice(0, 8).map((n) => (
           <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}>{n.label}</a>
@@ -154,15 +156,15 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           <summary class={NAV.slice(8).some((n) => isActive(n.href)) ? 'active' : ''}>更多 ▾</summary>
           <div class="more-menu">
             {NAV.slice(8).map((n) => (
-              <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}><span>{n.icon}</span>{n.label}</a>
+              <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}><span set:html={icon(n.icon, 15)} />{n.label}</a>
             ))}
           </div>
         </details>
       </nav>
-      <button class="iconbtn hide-m" id="searchBtn">🔍 搜索 <kbd>Ctrl K</kbd></button>
-      <button class="iconbtn square search-m" id="searchBtnM" aria-label="搜索">🔍</button>
-      <button class="iconbtn square" id="wallBtn" aria-label="外观设置" title="外观设置">🖼</button>
-      <button class="iconbtn square" id="themeBtn" aria-label="切换明暗" title="切换明暗">🌙</button>
+      <button class="iconbtn hide-m" id="searchBtn"><span set:html={icon('search', 15)} /> 搜索 <kbd>Ctrl K</kbd></button>
+      <button class="iconbtn square search-m" id="searchBtnM" aria-label="搜索" set:html={icon('search')} />
+      <button class="iconbtn square" id="wallBtn" aria-label="外观设置" title="外观设置" set:html={icon('image')} />
+      <button class="iconbtn square" id="themeBtn" aria-label="切换明暗" title="切换明暗" set:html={icon('moon')} />
     </div>
   </header>
 
@@ -170,13 +172,13 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     <div class="scrim" data-drawer-close></div>
     <div class="panel-in">
       <div class="row" style="justify-content:space-between">
-        <a class="brand" href={url('/')}><span class="mark">✦</span><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
-        <button class="iconbtn square" data-drawer-close aria-label="关闭菜单">✕</button>
+        <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
+        <button class="iconbtn square" data-drawer-close aria-label="关闭菜单" set:html={icon('close')} />
       </div>
       <p class="muted small" data-profile="bio">{PROFILE.bio}</p>
       <nav aria-label="移动导航">
         {NAV.map((n) => (
-          <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span>{n.icon}</span>{n.label}</a>
+          <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span set:html={icon(n.icon, 15)} />{n.label}</a>
         ))}
       </nav>
     </div>
@@ -185,7 +187,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <div class="wrap">
     {pageTitle && (
       <section class={`pagehead ph-${headKey}`}>
-        <span class="ph-no" aria-hidden="true">{headStyle.no}</span>
+        {hasIcon(headStyle.no) ? <span class="ph-no" aria-hidden="true" set:html={icon(headStyle.no, 84)} /> : <span class="ph-no" aria-hidden="true">{headStyle.no}</span>}
         <span class="ph-en" aria-hidden="true">{headStyle.en}</span>
         <span class="ph-vert" aria-hidden="true">{headStyle.vert}</span>
         <div class="ph-in">
@@ -206,10 +208,10 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     </div>
 
     <footer class="site">
-      <div class="foot-big" aria-hidden="true"><span data-profile="name">{PROFILE.name}</span><em>的小站 ✦ 慢慢收集，认真生活</em></div>
+      <div class="foot-big" aria-hidden="true"><span data-profile="name">{PROFILE.name}</span><em>的小站</em> <span class="mark" set:html={icon('star', 20)} /> 慢慢收集，认真生活</div>
       <div class="foot-grid">
         <div>
-          <a class="brand" href={url('/')}><span class="mark">✦</span><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
+          <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
           <p class="muted" style="max-width:340px" data-profile="bio">{PROFILE.bio}</p>
           <p class="muted small" id="wallLine">天文台头顶就是银河，站里最耐看的一张。</p>
         </div>
@@ -227,8 +229,8 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
           <a class="flink" data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener">GitHub</a>
           <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
-          <a class="flink" href={url('/write/')}>✎ 写一笔</a>
-          <a class="flink" href={url('/profile/')}>☺ 编辑资料</a>
+          <a class="flink" href={url('/write/')}><span set:html={icon('pen', 14)} /> 写一笔</a>
+          <a class="flink" href={url('/profile/')}><span set:html={icon('smile', 14)} /> 编辑资料</a>
         </div>
       </div>
       <div class="foot-bottom">
@@ -242,7 +244,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     <div class="sheet">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><h2>外观设置</h2><p class="sub">换张壁纸，整站颜色跟着变。选完记在你的浏览器里。</p></div>
-        <button class="iconbtn square" data-close aria-label="关闭">✕</button>
+        <button class="iconbtn square" data-close aria-label="关闭" set:html={icon('close')} />
       </div>
       <div class="wall-preview" id="wallPreview" hidden>
         <div class="wall-preview-media" id="wallPreviewMedia"></div>
@@ -251,20 +253,20 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           <p id="wallPreviewLine"></p>
           <div class="row" style="gap:10px;flex-wrap:wrap">
             <button class="btn primary" id="wallPreviewApply" type="button">用这张</button>
-            <button class="btn" id="wallPreviewFav" type="button">♡ 收藏</button>
+            <button class="btn" id="wallPreviewFav" type="button"><span set:html={icon('heart', 14)} /> 收藏</button>
           </div>
         </div>
       </div>
       <div class="wall-tabs" role="tablist" aria-label="主题分类">
-        <button class="wall-tab" role="tab" data-wall-cat="fav" aria-selected="false">♥ 收藏</button>
+        <button class="wall-tab" role="tab" data-wall-cat="fav" aria-selected="false"><span set:html={icon('heart', 14)} /> 收藏</button>
       {WALL_CATS.map((c, i) => (
           <button class="wall-tab" role="tab" data-wall-cat={c.id} aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>
         ))}
       </div>
       <div class="wall-panel" data-wall-panel="fav" hidden>
-        <p class="muted small wall-hint">点任意壁纸右上角的 ♡ 就能收进来，存在你的浏览器里。每日自动换会优先从收藏里抽。</p>
+        <p class="muted small wall-hint">点任意壁纸右上角的爱心就能收进来，存在你的浏览器里。每日自动换会优先从收藏里抽。</p>
         <div class="wallgrid" id="wallFavGrid"></div>
-        <p class="muted small" id="wallFavEmpty">还没收藏。去风景、动漫里挑几张顺眼的，点 ♡ 收进来。</p>
+        <p class="muted small" id="wallFavEmpty">还没收藏。去风景、动漫里挑几张顺眼的，点爱心收进来。</p>
       </div>
       {WALL_CATS.map((c, i) => (
         <div class="wall-panel" data-wall-panel={c.id} hidden={i !== 0}>
@@ -278,13 +280,13 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
                     : <img src={url(`/wallpapers/thumb/${w.id}.webp`)} width="560" height="315" alt={w.name} loading="lazy" decoding="async" style={`object-position:${w.pos}`} />}
                   <b>{w.name}</b><span>{w.sub}{w.credit ? ` · ${w.credit}` : ''}</span>
                 </button>
-                <button class="wall-fav" data-wall-fav={w.id} type="button" aria-label={`收藏${w.name}`} aria-pressed="false">♡</button>
+                <button class="wall-fav" data-wall-fav={w.id} type="button" aria-label={`收藏${w.name}`} aria-pressed="false" set:html={icon('heart', 15)} />
               </div>
             ))}
           </div>
         </div>
       ))}
-      <p class="muted small wall-credit">一共 72 个主题：风景/动漫/卡通各 20 张，动漫动态 12 个场景。风景来自 Pexels，动漫和卡通从 Wallhaven 精选（中日热门人物都有），作者和来源写在相册页。没用 AI 图。点一下先大图预览，双击直接用；♡ 收藏、每天自动换、用自己的图都在下面。</p>
+      <p class="muted small wall-credit">一共 72 个主题：风景/动漫/卡通各 20 张，动漫动态 12 个场景。风景来自 Pexels，动漫和卡通从 Wallhaven 精选（中日热门人物都有），作者和来源写在相册页。没用 AI 图。点一下先大图预览，双击直接用；爱心收藏、每天自动换、用自己的图都在下面。</p>
       <div style="margin-top:10px">
         <div class="setrow">
           <div><b>每天自动换一张</b><span>按日期轮换，有收藏先从收藏里抽</span></div>
@@ -296,7 +298,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         <div class="setrow">
           <div><b>用自己的图片</b><span>上传一张当壁纸，只存你的浏览器，自动提取主色配整站</span></div>
           <div>
-            <button class="btn" id="wallUploadBtn" type="button">🖼 上传图片</button>
+            <button class="btn" id="wallUploadBtn" type="button"><span set:html={icon('image', 15)} /> 上传图片</button>
             <input type="file" id="wallUpload" accept="image/*" hidden />
           </div>
         </div>
@@ -354,18 +356,18 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     <div class="sheet">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><h2>想去哪儿？</h2><p class="sub">搜文章，或者直接跳板块、换壁纸、听电台。↑↓ 选择，回车执行。</p></div>
-        <button class="iconbtn square" data-close aria-label="关闭">✕</button>
+        <button class="iconbtn square" data-close aria-label="关闭" set:html={icon('close')} />
       </div>
       <p style="margin:18px 0 6px"><input id="searchInput" placeholder="搜文章，或输入「音乐 / 壁纸 / 随机 / 写一笔」" autocomplete="off" /></p>
-      <div id="searchResults"><div class="empty"><span class="big">🔍</span>输入关键词搜文章，或者点个标签。<div class="chips" style="justify-content:center;margin-top:14px">{tags.slice(0, 8).map(([tag]) => <button class="chip" type="button" data-search-tag={tag}>#{tag}</button>)}</div></div></div>
+      <div id="searchResults"><div class="empty"><span class="big" set:html={icon('search', 30)} />输入关键词搜文章，或者点个标签。<div class="chips" style="justify-content:center;margin-top:14px">{tags.slice(0, 8).map(([tag]) => <button class="chip" type="button" data-search-tag={tag}>#{tag}</button>)}</div></div></div>
     </div>
   </div>
 
   <div class="overlay" id="keysOverlay" role="dialog" aria-modal="true" aria-label="快捷键清单">
     <div class="sheet keys-sheet">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
-        <div><h2>⌨ 快捷键</h2><p class="sub">不用记全，记住 Ctrl K 就够了。按 ? 随时叫出这张表。</p></div>
-        <button class="iconbtn square" data-close aria-label="关闭">✕</button>
+        <div><h2><span set:html={icon('keyboard', 20)} /> 快捷键</h2><p class="sub">不用记全，记住 Ctrl K 就够了。按 ? 随时叫出这张表。</p></div>
+        <button class="iconbtn square" data-close aria-label="关闭" set:html={icon('close')} />
       </div>
       <dl class="keys-list">
         <div><dt><kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd></dt><dd>命令面板：搜文章、跳板块、换壁纸、听电台</dd></div>
@@ -380,7 +382,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   </div>
 
   <script type="application/json" id="postUrls" set:html={JSON.stringify(posts.map((p) => url(`/posts/${p.id}/`)))} />
-  <button id="toTop" aria-label="回到顶部">↑</button>
+  <button id="toTop" aria-label="回到顶部" set:html={icon('arrowUp')} />
   <Player />
   <script>
     import '../scripts/site.ts';
