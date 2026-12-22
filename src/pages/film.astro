@@ -551,10 +551,44 @@ const snowfallStills = [
         });
       }
       function bindAll() {
+        initFilmBars();
         bindFilm({ video: 'filmVideo', overlay: 'filmPlay', btn: 'filmPlayBtn', replay: 'filmReplayBtn', hint: 'filmHint', screen: 'filmScreen', endText: '片名在结尾。再看一遍？点播放就行。' });
         bindFilm({ video: 'filmVideo2', overlay: 'filmPlay2', btn: 'filmPlayBtn2', replay: 'filmReplayBtn2', hint: 'filmHint2', screen: 'filmScreen2', endText: '播完了。天黑了，风沙还在走。再看一遍？点播放就行。' });
         bindFilm({ video: 'filmVideo3', overlay: 'filmPlay3', btn: 'filmPlayBtn3', replay: 'filmReplayBtn3', hint: 'filmHint3', screen: 'filmScreen3', endText: '播完了。画卷合上了。再看一遍？点播放就行。' });
         bindFilm({ video: 'filmVideo4', overlay: 'filmPlay4', btn: 'filmPlayBtn4', replay: 'filmReplayBtn4', hint: 'filmHint4', screen: 'filmScreen4', endText: '播完了。雪还在下，灯火还亮着。再看一遍？点播放就行。' });
+      }
+      /* 放映页专属：往下滚时顶栏/音乐条自动收起，停住或往上滚时回来；
+         只在 /film/ 生效（本脚本只在放映页加载），别的页不动；减少动效时不启用。
+         离开本页后 ClientRouter 换页会替换 <html> 属性，film-page 类随之清除。 */
+      function initFilmBars() {
+        var root = document.documentElement;
+        if (!document.querySelector('.film-mag')) return;
+        root.classList.add('film-page');
+        if (window.__filmBarsBound) return;
+        window.__filmBarsBound = true;
+        var reduced = root.dataset.motion === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) return;
+        var lastY = window.scrollY || 0;
+        var stopTimer = null;
+        var ticking = false;
+        function showBars() { root.classList.remove('film-bars-hidden'); }
+        function onScroll() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            ticking = false;
+            if (!document.querySelector('.film-mag')) { showBars(); return; }
+            var y = window.scrollY || 0;
+            var overlayOpen = !!document.querySelector('.overlay.open, .drawer.open');
+            if (overlayOpen) { showBars(); }
+            else if (y > lastY && y > 140) { root.classList.add('film-bars-hidden'); }
+            else if (y < lastY) { showBars(); }
+            lastY = y;
+            if (stopTimer) clearTimeout(stopTimer);
+            stopTimer = setTimeout(showBars, 180);
+          });
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
       }
       bindAll();
       document.addEventListener('astro:page-load', bindAll);
