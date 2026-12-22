@@ -393,9 +393,9 @@ function showWallPreview(id: string) {
   if (nameEl) nameEl.textContent = pick.dataset.name || id;
   if (lineEl) lineEl.textContent = pick.dataset.line || '';
   if (pick.dataset.kind === 'live') {
-    media.innerHTML = `<span class="wall-live-preview ${id}" aria-hidden="true"><img src="/loong-blog/wallpapers/${pick.dataset.base || id}.webp" alt="" decoding="async" /></span>`;
+    media.innerHTML = `<span class="wall-live-preview ${id}" aria-hidden="true"><img src="/wallpapers/${pick.dataset.base || id}.webp" alt="" decoding="async" /></span>`;
   } else {
-    media.innerHTML = `<img src="/loong-blog/wallpapers/${id}.webp" alt="" decoding="async" />`;
+    media.innerHTML = `<img src="/wallpapers/${id}.webp" alt="" decoding="async" />`;
   }
   const favBtn = document.getElementById('wallPreviewFav');
   if (favBtn) favBtn.innerHTML = wallFavs().includes(id) ? `${icon('heart', 14)} 已收藏` : `${icon('heart', 14)} 收藏`;
@@ -1114,7 +1114,7 @@ function initPage() {
     btn.addEventListener('click', async () => {
       let prof: any = null;
       try { prof = JSON.parse(localStorage.getItem('loong-profile') || 'null'); } catch {}
-      const card = `✦ ${prof?.name || siteName().replace(/ 的小站$/, '')} 的小站 · ${prof?.motto || '慢慢收集，认真生活'}\n${prof?.bio || 'AI Agent / 音乐 / 实用工具'}\nhttps://loong-zy.github.io/loong-blog/`;
+      const card = `✦ ${prof?.name || siteName().replace(/ 的小站$/, '')} 的小站 · ${prof?.motto || '慢慢收集，认真生活'}\n${prof?.bio || 'AI Agent / 音乐 / 实用工具'}\nhttps://77544.bbroot.com/`;
       try { await navigator.clipboard.writeText(card); btn.textContent = '✓ 名片已复制'; } catch { btn.textContent = '复制失败'; }
       setTimeout(() => (btn.textContent = '复制名片'), 2200);
     });
