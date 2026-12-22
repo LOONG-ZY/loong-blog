@@ -1,5 +1,7 @@
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 
+import { icon } from '../lib/icons';
+
 type Track = {
   title: string; artist: string; src: string; cover?: string;
   badge?: string; link?: string; live?: boolean; duration?: number; source?: string;
@@ -93,7 +95,7 @@ function initPlayer() {
     }));
     emitState();
     if (canSkip) setTimeout(() => { if (state.wantPlay) playAt(state.index + 1); }, 650);
-    else { state.wantPlay = false; toggle.textContent = '▶'; player.classList.remove('playing'); }
+    else { state.wantPlay = false; toggle.innerHTML = icon('play'); player.classList.remove('playing'); }
   }
 
   function playAt(i: number) {
@@ -106,7 +108,7 @@ function initPlayer() {
     title.textContent = t.title;
     artist.textContent = t.artist;
     if (badge) { badge.textContent = t.badge || ''; badge.hidden = !t.badge; }
-    disc.innerHTML = t.cover ? `<img src="${esc(t.cover)}" alt="">` : '♪';
+    disc.innerHTML = t.cover ? `<img src="${esc(t.cover)}" alt="">` : icon('music');
     seek.disabled = !!t.live;
     dur.textContent = t.live ? 'LIVE' : fmtTime(t.duration || NaN);
     cur.textContent = '0:00';
@@ -143,13 +145,13 @@ function initPlayer() {
   $('pPrev').addEventListener('click', () => { state.failures = 0; playAt(state.index - 1); });
   $('pNext').addEventListener('click', () => { state.failures = 0; playAt(state.index + 1); });
   audio.addEventListener('play', () => {
-    toggle.textContent = '⏸'; player.classList.add('playing'); emitState();
+    toggle.innerHTML = icon('pause'); player.classList.add('playing'); emitState();
   });
   audio.addEventListener('playing', () => {
     state.failures = 0; clearTimeout(stallTimer); emitState();
   });
   audio.addEventListener('pause', () => {
-    toggle.textContent = '▶'; player.classList.remove('playing'); clearTimeout(stallTimer); emitState();
+    toggle.innerHTML = icon('play'); player.classList.remove('playing'); clearTimeout(stallTimer); emitState();
   });
   audio.addEventListener('error', () => { if (state.wantPlay && audio!.src) failAndSkip('media-error'); });
   const armStall = () => {
@@ -218,12 +220,22 @@ function initPlayer() {
 }
 
 /* ---------- 天气 ---------- */
-const WX: Record<number, string> = {
-  0: '☀️ 晴', 1: '🌤 晴间多云', 2: '⛅ 多云', 3: '☁️ 阴', 45: '🌫 雾', 48: '🌫 雾凇',
-  51: '🌦 毛毛雨', 53: '🌦 小雨', 55: '🌧 雨', 61: '🌧 小雨', 63: '🌧 中雨', 65: '🌧 大雨',
-  71: '🌨 小雪', 73: '🌨 中雪', 75: '❄️ 大雪', 80: '🌦 阵雨', 81: '🌧 阵雨', 82: '⛈ 暴雨',
-  95: '⛈ 雷阵雨', 96: '⛈ 雷阵雨伴冰雹', 99: '⛈ 强雷阵雨',
+const WX: Record<number, { icon: string; label: string }> = {
+  0: { icon: 'sun', label: '晴' }, 1: { icon: 'cloudSun', label: '晴间多云' }, 2: { icon: 'cloud', label: '多云' },
+  3: { icon: 'cloud', label: '阴' }, 45: { icon: 'cloud', label: '雾' }, 48: { icon: 'cloud', label: '雾凇' },
+  51: { icon: 'rain', label: '毛毛雨' }, 53: { icon: 'rain', label: '小雨' }, 55: { icon: 'rain', label: '雨' },
+  61: { icon: 'rain', label: '小雨' }, 63: { icon: 'rain', label: '中雨' }, 65: { icon: 'rain', label: '大雨' },
+  71: { icon: 'snow', label: '小雪' }, 73: { icon: 'snow', label: '中雪' }, 75: { icon: 'snow', label: '大雪' },
+  80: { icon: 'rain', label: '阵雨' }, 81: { icon: 'rain', label: '阵雨' }, 82: { icon: 'thunder', label: '暴雨' },
+  95: { icon: 'thunder', label: '雷阵雨' }, 96: { icon: 'thunder', label: '雷阵雨伴冰雹' },
+  99: { icon: 'thunder', label: '强雷阵雨' },
 };
+/** 天气代码 -> 图标+文字（innerHTML 用）；纯文字场景用 wxLabel。 */
+const wxHtml = (code: number) => {
+  const w = WX[code];
+  return w ? `${icon(w.icon, 15)} ${w.label}` : '';
+};
+const wxLabel = (code: number) => WX[code]?.label || '';
 async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
   const el = document.getElementById('weather');
   if (!el) return;
@@ -233,7 +245,7 @@ async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
   const paint = (j: any) => {
     const c = j.current;
     el.innerHTML =
-      `<div class="weather-big">${Math.round(c.temperature_2m)}°C <small>${WX[c.weather_code] || ''}</small></div>` +
+      `<div class="weather-big">${Math.round(c.temperature_2m)}°C <small>${wxHtml(c.weather_code)}</small></div>` +
       `<div class="muted small">${esc(label)} · 体感 ${Math.round(c.apparent_temperature)}°C · 湿度 ${c.relative_humidity_2m}% · 风速 ${c.wind_speed_10m} km/h</div>`;
     const d = j.daily;
     if (fc && d?.time?.length) {
@@ -241,9 +253,9 @@ async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
         i === 0 ? '今天' : i === 1 ? '明天' : `周${'日一二三四五六'[new Date(`${iso}T12:00:00`).getDay()]}`;
       fc.innerHTML = d.time.map((iso: string, i: number) => {
         const rain = d.precipitation_probability_max?.[i];
-        return `<div class="wx-day"><span>${dayName(iso, i)}</span><span class="wx-cond">${WX[d.weather_code[i]] || ''}</span>` +
+        return `<div class="wx-day"><span>${dayName(iso, i)}</span><span class="wx-cond">${wxHtml(d.weather_code[i])}</span>` +
           `<span class="wx-temp">${Math.round(d.temperature_2m_min[i])}° ~ ${Math.round(d.temperature_2m_max[i])}°</span>` +
-          `${rain != null && rain >= 20 ? `<span class="wx-rain">💧${rain}%</span>` : '<span class="wx-rain"></span>'}</div>`;
+          `${rain != null && rain >= 20 ? `<span class="wx-rain">${icon('rain', 13)}${rain}%</span>` : '<span class="wx-rain"></span>'}</div>`;
       }).join('');
       if (moreBtn) moreBtn.hidden = false;
     } else if (moreBtn) moreBtn.hidden = true;
@@ -255,7 +267,7 @@ async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
       if (!box) return;
       box.hidden = !box.hidden;
       moreBtn.setAttribute('aria-expanded', String(!box.hidden));
-      moreBtn.textContent = box.hidden ? '未来几天 ↓' : '收起 ↑';
+      moreBtn.innerHTML = box.hidden ? `未来几天 ${icon('chevronDown', 14)}` : `收起 ${icon('chevronUp', 14)}`;
     });
   }
   try {
@@ -277,7 +289,7 @@ async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
       const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
       if (cached?.j) { paint(cached.j); return; }
     } catch {}
-    el.innerHTML = '<p class="muted" style="margin:0">🌦 天气暂时读不到，稍后再来看看。</p>';
+    el.innerHTML = `<p class="muted" style="margin:0">${icon('cloudSun', 15)} 天气暂时读不到，稍后再来看看。</p>`;
     if (moreBtn) moreBtn.hidden = true;
   }
 }
@@ -314,7 +326,7 @@ function markSegs() {
   const favs = wallFavs();
   document.querySelectorAll('[data-wall-fav]').forEach((b) => {
     const on = favs.includes((b as HTMLElement).dataset.wallFav!);
-    b.textContent = on ? '♥' : '♡';
+    b.innerHTML = icon('heart', 15);
     b.setAttribute('aria-pressed', String(on));
     b.classList.toggle('on', on);
   });
@@ -323,7 +335,7 @@ function markSegs() {
   document.querySelectorAll('[data-daily-pref]').forEach((b) =>
     b.classList.toggle('on', (b as HTMLElement).dataset.dailyPref === daily));
   const tb = document.getElementById('themeBtn');
-  if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙';
+  if (tb) tb.innerHTML = root.dataset.theme === 'dark' ? icon('sun') : icon('moon');
 }
 
 
@@ -386,7 +398,7 @@ function showWallPreview(id: string) {
     media.innerHTML = `<img src="/loong-blog/wallpapers/${id}.webp" alt="" decoding="async" />`;
   }
   const favBtn = document.getElementById('wallPreviewFav');
-  if (favBtn) favBtn.textContent = wallFavs().includes(id) ? '♥ 已收藏' : '♡ 收藏';
+  if (favBtn) favBtn.innerHTML = wallFavs().includes(id) ? `${icon('heart', 14)} 已收藏` : `${icon('heart', 14)} 收藏`;
   const applyBtn = document.getElementById('wallPreviewApply');
   if (applyBtn) applyBtn.textContent = document.documentElement.dataset.wall === id ? '✓ 正在用这张' : '用这张';
 }
@@ -572,26 +584,26 @@ function playRadioPick() {
 }
 type CmdAction = { icon: string; label: string; hint: string; keys: string; href?: string; run?: string };
 const CMD_ACTIONS: CmdAction[] = [
-  { icon: '⌂', label: '回首页星图', hint: '板块行星都在那儿', keys: 'home shouye xingtu 首页 星图', href: '/#star-stage' },
-  { icon: '▤', label: '归档', hint: '全部文章按时间排', keys: 'archive guidang 归档 文章', href: '/archive/' },
-  { icon: '♪', label: '音乐', hint: '电台、开放全曲、试听', keys: 'music yinyue 音乐 歌', href: '/music/' },
-  { icon: '📻', label: '直接听电台', hint: '不用进音乐页，点开就响', keys: 'radio diantai 电台 听歌 lofi', run: 'radio' },
-  { icon: '▦', label: '相册', hint: '72 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
-  { icon: '🎬', label: '放映', hint: '短片《风吹过世界的尽头》', keys: 'film fangying 放映 短片 电影 风吹过世界的尽头', href: '/film/' },
-  { icon: '🖼', label: '换一张壁纸', hint: '46 个里随机抽一张', keys: 'wallpaper bizhi 壁纸 主题 换一张 随机', run: 'wall' },
-  { icon: '🎲', label: '随机一篇文章', hint: '抽到哪篇看哪篇', keys: 'random suiji 随机 文章', run: 'random' },
-  { icon: '🌙', label: '切换明暗', hint: '深色 / 浅色来回切', keys: 'dark light ming an 明暗 深色 浅色 夜晚', run: 'theme' },
-  { icon: '✎', label: '写一笔', hint: '写文章或短札，直接发布', keys: 'write xie 写 文章 短札 发布', href: '/write/' },
-  { icon: '☺', label: '编辑资料', hint: '头像、网名、简介', keys: 'profile ziliao 资料 头像 网名 简介', href: '/profile/' },
-  { icon: '⚒', label: '工具箱', hint: '番茄钟、格式化、字数统计', keys: 'tools gongju 工具 番茄钟', href: '/tools/' },
-  { icon: '✎', label: '短札', hint: '碎碎念便签墙', keys: 'notes duanzha 短札 碎碎念', href: '/notes/' },
-  { icon: '▣', label: '追番书单', hint: '在看的番和书', keys: 'shelf zhuifan 追番 书单 动漫', href: '/shelf/' },
-  { icon: '✦', label: '项目', hint: '在折腾的东西', keys: 'projects xiangmu 项目', href: '/projects/' },
-  { icon: '♡', label: '友链', hint: '常去逛的站', keys: 'friends youlian 友链', href: '/friends/' },
-  { icon: '✉', label: '留言板', hint: '路过留句话', keys: 'guestbook liuyan 留言', href: '/guestbook/' },
-  { icon: '✉', label: 'RSS 订阅', hint: '新文章自动送到阅读器，不用注册', keys: 'rss dingyue subscribe 订阅 追更 阅读器', href: '/subscribe/' },
-  { icon: '⌨', label: '快捷键', hint: '按 ? 也能叫出来', keys: 'keys shortcut kuaijiejian 快捷键 键盘', run: 'keys' },
-  { icon: '☾', label: '关于', hint: '关于这个小站', keys: 'about guanyu 关于', href: '/about/' },
+  { icon: 'home', label: '回首页星图', hint: '板块行星都在那儿', keys: 'home shouye xingtu 首页 星图', href: '/#star-stage' },
+  { icon: 'archive', label: '归档', hint: '全部文章按时间排', keys: 'archive guidang 归档 文章', href: '/archive/' },
+  { icon: 'music', label: '音乐', hint: '电台、开放全曲、试听', keys: 'music yinyue 音乐 歌', href: '/music/' },
+  { icon: 'radio', label: '直接听电台', hint: '不用进音乐页，点开就响', keys: 'radio diantai 电台 听歌 lofi', run: 'radio' },
+  { icon: 'image', label: '相册', hint: '72 个主题挑一张', keys: 'gallery xiangce 相册 壁纸 主题', href: '/gallery/' },
+  { icon: 'film', label: '放映', hint: '短片《风吹过世界的尽头》', keys: 'film fangying 放映 短片 电影 风吹过世界的尽头', href: '/film/' },
+  { icon: 'image', label: '换一张壁纸', hint: '46 个里随机抽一张', keys: 'wallpaper bizhi 壁纸 主题 换一张 随机', run: 'wall' },
+  { icon: 'dice', label: '随机一篇文章', hint: '抽到哪篇看哪篇', keys: 'random suiji 随机 文章', run: 'random' },
+  { icon: 'moon', label: '切换明暗', hint: '深色 / 浅色来回切', keys: 'dark light ming an 明暗 深色 浅色 夜晚', run: 'theme' },
+  { icon: 'pen', label: '写一笔', hint: '写文章或短札，直接发布', keys: 'write xie 写 文章 短札 发布', href: '/write/' },
+  { icon: 'smile', label: '编辑资料', hint: '头像、网名、简介', keys: 'profile ziliao 资料 头像 网名 简介', href: '/profile/' },
+  { icon: 'tools', label: '工具箱', hint: '番茄钟、格式化、字数统计', keys: 'tools gongju 工具 番茄钟', href: '/tools/' },
+  { icon: 'pen', label: '短札', hint: '碎碎念便签墙', keys: 'notes duanzha 短札 碎碎念', href: '/notes/' },
+  { icon: 'book', label: '追番书单', hint: '在看的番和书', keys: 'shelf zhuifan 追番 书单 动漫', href: '/shelf/' },
+  { icon: 'star', label: '项目', hint: '在折腾的东西', keys: 'projects xiangmu 项目', href: '/projects/' },
+  { icon: 'heart', label: '友链', hint: '常去逛的站', keys: 'friends youlian 友链', href: '/friends/' },
+  { icon: 'mail', label: '留言板', hint: '路过留句话', keys: 'guestbook liuyan 留言', href: '/guestbook/' },
+  { icon: 'mail', label: 'RSS 订阅', hint: '新文章自动送到阅读器，不用注册', keys: 'rss dingyue subscribe 订阅 追更 阅读器', href: '/subscribe/' },
+  { icon: 'keyboard', label: '快捷键', hint: '按 ? 也能叫出来', keys: 'keys shortcut kuaijiejian 快捷键 键盘', run: 'keys' },
+  { icon: 'moon', label: '关于', hint: '关于这个小站', keys: 'about guanyu 关于', href: '/about/' },
 ];
 function runCmdAction(a: CmdAction) {
   document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
@@ -613,7 +625,7 @@ function runCmdAction(a: CmdAction) {
 function cmdHitsHtml(actions: CmdAction[]) {
   return actions.map((a) =>
     `<button type="button" class="search-hit cmd-hit" data-cmd="${esc(a.label)}">` +
-    `<span class="cmd-ic" aria-hidden="true">${a.icon}</span><span class="cmd-tx"><b>${esc(a.label)}</b><p>${esc(a.hint)}</p></span>` +
+    `<span class="cmd-ic" aria-hidden="true">${icon(a.icon, 16)}</span><span class="cmd-tx"><b>${esc(a.label)}</b><p>${esc(a.hint)}</p></span>` +
     `<span class="cmd-go" aria-hidden="true">↵</span></button>`,
   ).join('');
 }
@@ -667,7 +679,7 @@ async function runSearch(qRaw: string) {
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score);
     if (!scored.length && !matchedCmds.length) {
-      results.innerHTML = `<div class="empty"><span class="big">🍃</span>没有找到「${esc(qRaw.trim())}」相关的文章或操作，换个词试试。</div>`;
+      results.innerHTML = `<div class="empty"><span class="big">${icon('leaf', 30)}</span>没有找到「${esc(qRaw.trim())}」相关的文章或操作，换个词试试。</div>`;
       return;
     }
     const byCat = new Map<string, any[]>();
@@ -691,7 +703,7 @@ async function runSearch(qRaw: string) {
     results.innerHTML = (matchedCmds.length
       ? '<div class="search-group">快捷操作</div>' + cmdHitsHtml(matchedCmds.slice(0, 5))
       : '') +
-      '<div class="empty"><span class="big">🌧</span>文章索引加载失败，检查网络后重试。上面的快捷操作还能用。</div>';
+      `<div class="empty"><span class="big">${icon('rain', 30)}</span>文章索引加载失败，检查网络后重试。上面的快捷操作还能用。</div>`;
     bindCmdHits(results);
   }
 }
@@ -860,13 +872,13 @@ function initPage() {
     const el = b as HTMLElement;
     if (el.dataset.bound) return;
     el.dataset.bound = '1';
-    el.dataset.label = el.textContent || '展开更多 ↓';
+    el.dataset.label = (el.textContent || '展开更多').replace(/[↓↑]\s*$/, '').trim();
     el.addEventListener('click', () => {
       const target = document.getElementById(el.dataset.expand!);
       if (!target) return;
       const open = target.classList.toggle('open');
       el.setAttribute('aria-expanded', String(open));
-      el.textContent = open ? '收起 ↑' : el.dataset.label!;
+      el.innerHTML = open ? `收起 ${icon('chevronUp', 14)}` : `${el.dataset.label!} ${icon('chevronDown', 14)}`;
       // 展开后按钮被新内容顶到左栏可视区外：滚回按钮处，避免找不到收起
       requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
     });
@@ -1007,7 +1019,7 @@ function initPage() {
         if (!dataUrl.startsWith('data:image/webp')) dataUrl = cv.toDataURL('image/jpeg', 0.85);
         applyCustomWall(dataUrl, seed);
         uploadBtn.textContent = '✓ 已用你的图片';
-        setTimeout(() => { uploadBtn.textContent = '🖼 上传图片'; }, 2600);
+        setTimeout(() => { uploadBtn.innerHTML = `${icon('image', 15)} 上传图片`; }, 2600);
       };
       img.src = url;
       uploadInput.value = '';
@@ -1090,7 +1102,7 @@ function initPage() {
       document.querySelectorAll('[data-immersive]').forEach((b) => {
         b.setAttribute('aria-pressed', String(on));
         if (!(b as HTMLElement).dataset.immersiveIcon)
-          b.textContent = on ? '🌌 退出沉浸（Esc）' : '🌌 沉浸阅读';
+          b.innerHTML = on ? `${icon('sparkle', 15)} 退出沉浸（Esc）` : `${icon('sparkle', 15)} 沉浸阅读`;
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -1144,7 +1156,7 @@ function initPage() {
         fetch('https://api.open-meteo.com/v1/forecast?latitude=29.87&longitude=121.55&current=temperature_2m,weather_code&timezone=auto')
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad'))))
           .then((j) => {
-            const txt = `宁波 ${Math.round(j.current.temperature_2m)}°C ${WX[j.current.weather_code] || ''}`.trim();
+            const txt = `宁波 ${Math.round(j.current.temperature_2m)}°C ${wxLabel(j.current.weather_code)}`.trim();
             paintWx(txt);
             try { sessionStorage.setItem('loong-wx-mini', JSON.stringify({ t: Date.now(), txt })); } catch {}
           })
@@ -1155,7 +1167,7 @@ function initPage() {
       if (!radioBtn) return;
       const st = initPlayer()?.getState();
       const playing = st?.track?.live && !st.paused;
-      radioBtn.textContent = playing ? `⏸ ${st.track.title}` : '📻 听会儿电台';
+      radioBtn.innerHTML = playing ? `${icon('pause', 14)} ${esc(st.track.title)}` : `${icon('radio', 14)} 听会儿电台`;
       radioBtn.setAttribute('aria-pressed', String(Boolean(playing)));
     };
     radioBtn?.addEventListener('click', () => { playRadioPick(); setTimeout(paintRadio, 350); });
@@ -1257,7 +1269,7 @@ function initPage() {
     const paint = () => {
       const liked = (() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } })();
       btn.classList.toggle('liked', liked);
-      btn.textContent = liked ? '♥ 已喜欢' : '♡ 喜欢这篇';
+      btn.innerHTML = liked ? `${icon('heart', 14)} 已喜欢` : `${icon('heart', 14)} 喜欢这篇`;
     };
     paint();
     btn.addEventListener('click', () => {
@@ -1277,7 +1289,7 @@ function initPage() {
         if (navigator.share) await navigator.share({ title: document.title, url });
         else { await navigator.clipboard.writeText(url); btn.textContent = '✓ 链接已复制'; }
       } catch {}
-      setTimeout(() => (btn.textContent = '🔗 分享 / 复制链接'), 2200);
+      setTimeout(() => { btn.innerHTML = `${icon('link', 14)} 分享 / 复制链接`; }, 2200);
     });
   });
 
@@ -1377,7 +1389,7 @@ function initPage() {
     const saved = readPct(id);
     if (chip && saved >= 8 && saved < 92 && !chip.dataset.bound) {
       chip.dataset.bound = '1';
-      chip.textContent = `↩ 上次读到 ${Math.round(saved)}%，点这儿接着看`;
+      chip.innerHTML = `${icon('arrowLeft', 14)} 上次读到 ${Math.round(saved)}%，点这儿接着看`;
       chip.hidden = false;
       chip.addEventListener('click', () => {
         const top = body.offsetTop + (body.offsetHeight * saved) / 100 - 90;
@@ -1647,8 +1659,8 @@ function initExtras() {
 
   // 提示块 admonitions（Fuwari）：> [!NOTE] / [!TIP] / [!WARNING] / [!IMPORTANT] / [!CAUTION]
   const ADMON: Record<string, [string, string]> = {
-    NOTE: ['📌', '注意'], TIP: ['💡', '小贴士'], WARNING: ['⚠️', '警告'],
-    IMPORTANT: ['✦', '重要'], CAUTION: ['🛑', '小心'],
+    NOTE: ['pin', '注意'], TIP: ['bulb', '小贴士'], WARNING: ['warning', '警告'],
+    IMPORTANT: ['star', '重要'], CAUTION: ['shield', '小心'],
   };
   document.querySelectorAll<HTMLElement>('.abody blockquote').forEach((bq) => {
     if (bq.dataset.admon) return;
@@ -1661,7 +1673,7 @@ function initExtras() {
     first.innerHTML = first.innerHTML.replace(/^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]\s*/i, '');
     const head = document.createElement('div');
     head.className = 'admon-head';
-    head.textContent = `${ADMON[kind][0]} ${ADMON[kind][1]}`;
+    head.innerHTML = `${icon(ADMON[kind][0], 15)} ${ADMON[kind][1]}`;
     bq.prepend(head);
   });
 }

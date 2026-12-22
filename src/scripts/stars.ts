@@ -9,6 +9,7 @@
    新颖玩法：语义缩放、跃迁转场、鼠标引力星尘、连星成图、流星许愿、巡游旁白、小地图。 */
 
 import { navigate } from 'astro:transitions/client';
+import { icon, hasIcon } from '../lib/icons';
 
 export interface StarNode {
   id: string;
@@ -369,12 +370,12 @@ export function initStarMap(root: HTMLElement) {
   }
   function showCard(n: Placed) {
     selected = n;
-    const kindLabel = n.kind === 'post' ? `✦ 文章星 · ${n.category}` : n.kind === 'note' ? '✎ 短札小星' : '🪐 板块行星';
+    const kindLabel = n.kind === 'post' ? `${icon('star', 12)} 文章星 · ${n.category}` : n.kind === 'note' ? `${icon('pen', 12)} 短札小星` : `${icon('star', 12)} 板块行星`;
     const cta = n.kind === 'post' ? '跃迁去阅读 →' : n.kind === 'note' ? '跃迁去看短札 →' : '跃迁前往 →';
     card.innerHTML = `
-      <button class="star-card-x" data-star-close aria-label="关闭">✕</button>
+      <button class="star-card-x" data-star-close aria-label="关闭">${icon('close', 14)}</button>
       <div class="star-card-kind" style="color:${n.color}">${kindLabel}${n.date ? ` · ${n.date}` : ''}</div>
-      <h3>${n.glyph ? `<span aria-hidden="true">${n.glyph}</span> ` : ''}${escapeHtml(n.title)}</h3>
+      <h3>${n.glyph ? `<span aria-hidden="true">${hasIcon(n.glyph) ? icon(n.glyph, 16) : escapeHtml(n.glyph)}</span> ` : ''}${escapeHtml(n.title)}</h3>
       <p>${escapeHtml(n.desc)}</p>
       ${n.tags?.length ? `<div class="star-card-tags">${n.tags.map((t) => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
       <a class="btn primary star-card-cta" href="${n.href}" data-star-warp>${cta}</a>`;
@@ -425,7 +426,7 @@ export function initStarMap(root: HTMLElement) {
     root.classList.add('warping');
     document.documentElement.classList.add('warping');
     subtitle.hidden = false;
-    subtitle.textContent = `✦ 跃迁中 · 前往「${node.title}」…`;
+    subtitle.innerHTML = `${icon('star', 14)} 跃迁中 · 前往「${escapeHtml(node.title)}」…`;
     window.setTimeout(() => {
       if (warp && warp.node === node && document.body.contains(root)) location.assign(node.href);
     }, 3200);
@@ -627,11 +628,7 @@ export function initStarMap(root: HTMLElement) {
         ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.ellipse(0, 0, r * 1.9, r * 0.54, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
-        if (n.glyph && z > 0.3) {
-          ctx.font = `700 ${Math.max(11, r * 0.95)}px "Noto Sans SC",sans-serif`;
-          ctx.fillStyle = 'rgba(10,16,40,0.85)';
-          ctx.fillText(n.glyph, p.x, p.y + r * 0.36);
-        }
+        // 行星 glyph 已是图标名（见 starnodes），画布上不逐字画出；卡片里用 SVG 呈现。
       } else {
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.6, r * 0.52), 0, Math.PI * 2); ctx.fill();
@@ -761,8 +758,8 @@ export function initStarMap(root: HTMLElement) {
     const tier = z < 0.42 ? '银河层' : z < 0.9 ? '星座层' : z < 1.55 ? '文章层' : '摘要层';
     const qLabel = ['流畅', '均衡', '省电', '极简'][quality];
     hud.innerHTML =
-      `<span>🔭 ×${z.toFixed(2)} ${tier}</span><i></i>` +
-      `<span>${focus ? `✦ ${escapeHtml(focus.title)}` : near && near.d < 640 ? `${near.name}座星域` : '银河漫游中'}</span>`;
+      `<span>${icon('telescope', 14)} ×${z.toFixed(2)} ${tier}</span><i></i>` +
+      `<span>${focus ? `${icon('star', 12)} ${escapeHtml(focus.title)}` : near && near.d < 640 ? `${near.name}座星域` : '银河漫游中'}</span>`;
     hud.title = `赤经 ${ra.toFixed(2)}h · 赤纬 ${dec >= 0 ? '+' : ''}${dec.toFixed(1)}° · ${bgCount.toLocaleString()} 颗背景星 · ${Math.round(fpsEma)} fps · ${qLabel}`;
     drawMinimap();
   }
@@ -862,7 +859,7 @@ export function initStarMap(root: HTMLElement) {
       else {
         const node = tour.seq[tour.idx];
         subtitle.hidden = false;
-        subtitle.textContent = `🚀 巡游 ${tour.idx + 1}/${tour.seq.length} · ${node.title} —— ${node.desc}`;
+        subtitle.innerHTML = `${icon('rocket', 14)} 巡游 ${tour.idx + 1}/${tour.seq.length} · ${escapeHtml(node.title)} —— ${escapeHtml(node.desc)}`;
         tour.idx++;
         flyTo(node, node.kind === 'beacon' ? 1.15 : 1.45);
       }
@@ -908,7 +905,7 @@ export function initStarMap(root: HTMLElement) {
     tour = null;
     subtitle.hidden = true;
     const btn = root.querySelector<HTMLElement>('[data-star-tour]');
-    if (btn) btn.textContent = '🚀 巡游叙事';
+    if (btn) btn.innerHTML = `${icon('rocket', 15)} 巡游叙事`;
   }
   function resetView() {
     flying = null;
@@ -1062,7 +1059,7 @@ export function initStarMap(root: HTMLElement) {
     const noteLines = nodes.filter((n) => n.kind === 'note').map((n) => n.desc).filter(Boolean);
     const pool = [...WISHES, ...noteLines];
     const line = pool[Math.floor(Math.random() * pool.length)];
-    wishToast.innerHTML = `🌠 <b>流星捎来一句话</b><span>${escapeHtml(line)}</span>`;
+    wishToast.innerHTML = `${icon('star', 15)} <b>流星捎来一句话</b><span>${escapeHtml(line)}</span>`;
     wishToast.hidden = false;
     window.clearTimeout(wishTimer);
     wishTimer = window.setTimeout(() => { wishToast.hidden = true; }, 5200);
@@ -1082,7 +1079,7 @@ export function initStarMap(root: HTMLElement) {
     const saved = loadSaved();
     savedBox.innerHTML = saved.length
       ? `<span class="star-saved-label">我的星座：</span>` + saved.map((s, i) =>
-        `<span class="star-saved-item"><button type="button" data-saved-load="${i}">✧ ${escapeHtml(s.name)}（${s.ids.length} 星）</button><button type="button" data-saved-del="${i}" aria-label="删除星座 ${escapeHtml(s.name)}">✕</button></span>`,
+        `<span class="star-saved-item"><button type="button" data-saved-load="${i}">${icon('sparkle', 12)} ${escapeHtml(s.name)}（${s.ids.length} 星）</button><button type="button" data-saved-del="${i}" aria-label="删除星座 ${escapeHtml(s.name)}">${icon('close', 12)}</button></span>`,
       ).join('')
       : '';
     savedBox.querySelectorAll<HTMLElement>('[data-saved-load]').forEach((btn) => {
@@ -1115,7 +1112,7 @@ export function initStarMap(root: HTMLElement) {
     connectPanel.hidden = !onMode;
     const btn = root.querySelector<HTMLElement>('[data-star-connect]');
     btn?.setAttribute('aria-pressed', String(onMode));
-    if (btn) btn.textContent = onMode ? '✧ 连星中…（点星）' : '✧ 连星成图';
+    if (btn) btn.innerHTML = onMode ? `${icon('sparkle', 15)} 连星中…（点星）` : `${icon('sparkle', 15)} 连星成图`;
     if (onMode) { renderSaved(); updateConnectPanel(); }
   }
   root.querySelector('[data-star-connect]')?.addEventListener('click', () => setConnectMode(!connectMode), { signal });
@@ -1124,17 +1121,17 @@ export function initStarMap(root: HTMLElement) {
     userPath = []; userName = ''; connectName.value = ''; updateConnectPanel();
   }, { signal });
   root.querySelector('[data-star-connect-save]')?.addEventListener('click', () => {
-    if (userPath.length < 2) { connectCount.textContent = '至少连 2 颗星，才能成为星座 ✧'; return; }
+    if (userPath.length < 2) { connectCount.innerHTML = `至少连 2 颗星，才能成为星座 ${icon('sparkle', 13)}`; return; }
     userName = connectName.value.trim() || '无名星座';
     const saved = loadSaved().filter((s) => s.name !== userName);
     saved.unshift({ name: userName, ids: userPath.map((n) => n.id), at: Date.now() });
     try { localStorage.setItem(LS_KEY, JSON.stringify(saved.slice(0, 12))); } catch { /* 忽略 */ }
     renderSaved();
-    connectCount.textContent = `✧「${userName}」已保存到这片星空`;
+    connectCount.innerHTML = `${icon('sparkle', 13)}「${escapeHtml(userName)}」已保存到这片星空`;
     if (reduced) draw(performance.now());
   }, { signal });
   root.querySelector('[data-star-connect-share]')?.addEventListener('click', async (e) => {
-    if (userPath.length < 2) { connectCount.textContent = '先连至少 2 颗星再分享 ✧'; return; }
+    if (userPath.length < 2) { connectCount.innerHTML = `先连至少 2 颗星再分享 ${icon('sparkle', 13)}`; return; }
     userName = connectName.value.trim() || userName || '无名星座';
     const url = `${location.origin}${location.pathname}?constellation=${userPath.map((n) => encodeURIComponent(n.id)).join(',')}&cname=${encodeURIComponent(userName)}#star-stage`;
     const btn = e.currentTarget as HTMLElement;
@@ -1158,10 +1155,10 @@ export function initStarMap(root: HTMLElement) {
   on('[data-star-reset]', () => { stopTour(); resetView(); });
   const rotBtn = on('[data-star-rotate]', (el) => {
     rotating = !rotating;
-    el.textContent = rotating ? '⏸ 暂停旋转' : '▶ 继续旋转';
+    el.innerHTML = rotating ? `${icon('pause', 14)} 暂停旋转` : `${icon('play', 14)} 继续旋转`;
     el.setAttribute('aria-pressed', String(rotating));
   });
-  if (rotBtn && reduced) { rotBtn.textContent = '▶ 继续旋转'; rotBtn.setAttribute('aria-pressed', 'false'); }
+  if (rotBtn && reduced) { rotBtn.innerHTML = `${icon('play', 14)} 继续旋转`; rotBtn.setAttribute('aria-pressed', 'false'); }
   on('[data-star-tour]', (el) => {
     if (tour) { stopTour(); return; }
     const seq = [
@@ -1169,17 +1166,17 @@ export function initStarMap(root: HTMLElement) {
       ...nodes.filter((n) => n.kind === 'post'),
     ];
     tour = { idx: 0, waitUntil: 0, seq };
-    el.textContent = '⏹ 停止巡游';
+    el.innerHTML = `${icon('stop', 14)} 停止巡游`;
     card.hidden = true;
   });
   on('[data-star-wish]', () => { spawnMeteor(true); makeWish(); });
   on('[data-star-mode]', (el) => {
     dragMode = dragMode === 'pan' ? 'rotate' : 'pan';
-    el.textContent = dragMode === 'pan' ? '🧭 拖拽：平移' : '🌀 拖拽：旋转';
+    el.innerHTML = dragMode === 'pan' ? `${icon('compass', 14)} 拖拽：平移` : `${icon('rotate', 14)} 拖拽：旋转`;
   });
   on('[data-star-effects]', (el) => {
     effects = !effects;
-    el.textContent = effects ? '✨ 特效：开' : '✨ 特效：关';
+    el.innerHTML = effects ? `${icon('sparkle', 14)} 特效：开` : `${icon('sparkle', 14)} 特效：关`;
     el.setAttribute('aria-pressed', String(effects));
     if (reduced) draw(performance.now());
   });
@@ -1238,12 +1235,12 @@ export function initStarMap(root: HTMLElement) {
     const hits = searchNodes(searchInput.value);
     if (!hits.length) {
       searchList.hidden = !searchInput.value.trim();
-      searchList.innerHTML = searchInput.value.trim() ? '<div class="star-result-empty">这片星域没有找到，换个词试试 🌌</div>' : '';
+      searchList.innerHTML = searchInput.value.trim() ? `<div class="star-result-empty">这片星域没有找到，换个词试试 ${icon('sparkle', 14)}</div>` : '';
       return;
     }
     searchList.hidden = false;
     searchList.innerHTML = hits.map((n, i) =>
-      `<button type="button" class="star-result" data-idx="${i}"><span style="color:${n.color}">✦</span> ${escapeHtml(n.title)}<small>${n.kind === 'post' ? n.category : n.kind === 'note' ? '短札' : '板块'}</small></button>`,
+      `<button type="button" class="star-result" data-idx="${i}"><span style="color:${n.color}">${icon('star', 12)}</span> ${escapeHtml(n.title)}<small>${n.kind === 'post' ? n.category : n.kind === 'note' ? '短札' : '板块'}</small></button>`,
     ).join('');
     searchList.querySelectorAll<HTMLElement>('.star-result').forEach((btn) => {
       btn.addEventListener('click', () => gotoNode(hits[Number(btn.dataset.idx)]), { signal });
@@ -1284,7 +1281,7 @@ export function initStarMap(root: HTMLElement) {
     userPath = conParam.split(',').map((id) => byId.get(decodeURIComponent(id))).filter(Boolean) as Placed[];
     userName = params.get('cname') || '朋友的星座';
     if (userPath.length) {
-      wishToast.innerHTML = `✧ <b>有人分享了星座「${escapeHtml(userName)}」</b><span>金色虚线连起的，就是它。</span>`;
+      wishToast.innerHTML = `${icon('sparkle', 15)} <b>有人分享了星座「${escapeHtml(userName)}」</b><span>金色虚线连起的，就是它。</span>`;
       wishToast.hidden = false;
       setTimeout(() => { wishToast.hidden = true; }, 6000);
     }
