@@ -2159,8 +2159,24 @@ html.film-page .topbar{transition:transform .38s ease}
 html.film-page .player{transition:transform .38s ease}
 html.film-page.film-bars-hidden .topbar{transform:translateY(calc(-100% - 24px))}
 html.film-page.film-bars-hidden .player{transform:translate(-50%,calc(100% + 32px))}
-/* 每部片子与播放器的锚点/跳转落点，留出顶栏高度（写强于全局 main [id] 的 96px） */
-main .film-mag,main .film-screen{scroll-margin-top:104px}
+/* 每部片子文章的跳转落点：顶栏下沿约 90px（top:12 + 栏高约 78），留 132px 让大标题
+   （最高 84px 字、单部最多两行）完整落在导航下方。上一版 104px 且跳转滚的是播放器居中，
+   文章顶部根本没走到落点，标题才会被压住一字高；本轮跳转改滚文章顶部，此处才生效。
+   四部文章都有 id（filmWind / filmDesert / filmQingming / filmSnowfall），都走同一条规则。 */
+main .film-mag{scroll-margin-top:132px}
 @media (prefers-reduced-motion:reduce){
   html.film-page .topbar,html.film-page .player{transition:none}
 }
+
+/* v29 统一图标：内联 SVG（src/lib/icons.ts），currentColor 跟随主题/壁纸主色 */
+.ic{display:inline-block;vertical-align:-.18em;flex:none}
+button .ic, a .ic, .btn .ic{vertical-align:-.2em}
+.iconbtn .ic{width:20px;height:20px}
+.nav a .ic, .dlink .ic{width:17px;height:17px;margin-right:7px}
+.brand .ic{width:20px;height:20px;color:var(--primary)}
+h1 .ic, h2 .ic, h3 .ic{width:.95em;height:.95em}
+.empty .big .ic{width:44px;height:44px;opacity:.75}
+.music-ctl .ic, .sbtn .ic{width:18px;height:18px}
+.star-btn .ic{width:17px;height:17px;margin-right:6px}
+.cmd-item .ic{width:17px;height:17px;margin-right:9px}
+@media (max-width:640px){.iconbtn .ic{width:19px;height:19px}}
