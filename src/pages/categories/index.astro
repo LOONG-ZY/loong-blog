@@ -1,15 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { allPosts, taxonomy, url } from '../../lib/posts';
+import { icon } from '../../lib/icons';
 const posts = await allPosts();
 const { cats } = taxonomy(posts);
-const ICON: Record<string, string> = { '日常随笔': '☾', 'AI 探索': '✦', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘' };
+const ICON: Record<string, string> = { '日常随笔': 'moon', 'AI 探索': 'star', '音乐': 'music', '工具箱': 'tools', '建站笔记': 'code' };
 ---
 <BaseLayout title="分类" pageTitle="分类" pageDesc="按主题找文章，就这几个分类。" crumb="首页 / 分类">
   <div class="catgrid">
     {cats.map(([c, n]) => (
       <a class="catcard reveal" href={url(`/categories/${encodeURIComponent(c)}/`)}>
-        <span class="g">{ICON[c] || '✦'}</span><b>{c}</b><span>{n} 篇文章</span>
+        <span class="g" set:html={icon(ICON[c] || 'star')} /><b>{c}</b><span>{n} 篇文章</span>
       </a>
     ))}
   </div>
