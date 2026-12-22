@@ -13,19 +13,19 @@ export const SITE = {
 };
 
 export const NAV = [
-  { label: '首页', href: '/', icon: '⌂' },
-  { label: '归档', href: '/archive/', icon: '▤' },
-  { label: '分类', href: '/categories/', icon: '◈' },
-  { label: '音乐', href: '/music/', icon: '♪' },
-  { label: '相册', href: '/gallery/', icon: '▦' },
-  { label: '放映', href: '/film/', icon: '🎬' },
-  { label: '项目', href: '/projects/', icon: '✦' },
-  { label: '工具', href: '/tools/', icon: '⚒' },
-  { label: '友链', href: '/friends/', icon: '♡' },
-  { label: '短札', href: '/notes/', icon: '✎' },
-  { label: '追番书单', href: '/shelf/', icon: '▣' },
-  { label: '留言板', href: '/guestbook/', icon: '✉' },
-  { label: '关于', href: '/about/', icon: '☾' },
+  { label: '首页', href: '/', icon: 'home' },
+  { label: '归档', href: '/archive/', icon: 'archive' },
+  { label: '分类', href: '/categories/', icon: 'folder' },
+  { label: '音乐', href: '/music/', icon: 'music' },
+  { label: '相册', href: '/gallery/', icon: 'image' },
+  { label: '放映', href: '/film/', icon: 'film' },
+  { label: '项目', href: '/projects/', icon: 'star' },
+  { label: '工具', href: '/tools/', icon: 'tools' },
+  { label: '友链', href: '/friends/', icon: 'heart' },
+  { label: '短札', href: '/notes/', icon: 'pen' },
+  { label: '追番书单', href: '/shelf/', icon: 'book' },
+  { label: '留言板', href: '/guestbook/', icon: 'mail' },
+  { label: '关于', href: '/about/', icon: 'moon' },
 ];
 
 // 主题壁纸：风景（年轻梦幻）/动漫（真动漫人物）/卡通（Q版可爱人物）/动态。照片与插画来源见 credit，相册页有署名区。
