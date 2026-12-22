@@ -1,19 +1,20 @@
 ---
+import { icon } from '../lib/icons';
 ---
 <div class="player" id="player" transition:persist="player" aria-label="音乐播放器">
-  <div class="disc" id="pDisc">♪</div>
-  <button class="pbtn" id="pToggle" aria-label="播放或暂停">▶</button>
+  <div class="disc" id="pDisc" set:html={icon('music')} />
+  <button class="pbtn" id="pToggle" aria-label="播放或暂停" set:html={icon('play')} />
   <div style="min-width:0">
     <div class="t"><span id="pTitle">夜晚电台 · 还没有播放</span><span class="pbadge" id="pBadge" hidden></span></div>
     <div class="a" id="pArtist">去音乐页挑一首歌吧</div>
   </div>
-  <button class="sbtn" id="pPrev" aria-label="上一首">⏮</button>
+  <button class="sbtn" id="pPrev" aria-label="上一首" set:html={icon('prev')} />
   <div class="seekwrap">
     <span class="time" id="pCur">0:00</span>
     <input type="range" id="pSeek" min="0" max="100" value="0" aria-label="播放进度" />
     <span class="time" id="pDur">0:00</span>
   </div>
-  <button class="sbtn" id="pNext" aria-label="下一首">⏭</button>
+  <button class="sbtn" id="pNext" aria-label="下一首" set:html={icon('next')} />
   <input class="vol" type="range" id="pVol" min="0" max="100" value="80" aria-label="音量" />
   <audio id="pAudio" preload="none"></audio>
 </div>

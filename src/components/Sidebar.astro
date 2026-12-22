@@ -1,6 +1,7 @@
 ---
 import { allPosts, taxonomy, url } from '../lib/posts';
 import { SITE, PROFILE } from '../data/site';
+import { icon } from '../lib/icons';
 const posts = await allPosts();
 const { cats, tags } = taxonomy(posts);
 const TAG_LIMIT = 12;
@@ -10,7 +11,7 @@ const TAG_LIMIT = 12;
     <div class="banner"></div>
     <img class="avatar" data-profile-avatar src={PROFILE.avatar.startsWith('/') ? url(PROFILE.avatar) : PROFILE.avatar} width="160" height="160" alt={`${PROFILE.name} 的头像`} />
     <div class="name" data-profile="name">{PROFILE.name}</div>
-    <p class="bio"><span data-profile="bio">{PROFILE.bio}</span><br /><span class="small" data-profile-location-wrap hidden={!PROFILE.location}>📍 <span data-profile="location">{PROFILE.location}</span> · </span><span class="small">开站于 {SITE.startDate} · 已运行 <b id="runDays">—</b> 天</span></p>
+    <p class="bio"><span data-profile="bio">{PROFILE.bio}</span><br /><span class="small" data-profile-location-wrap hidden={!PROFILE.location}><span set:html={icon('pin', 13)} /> <span data-profile="location">{PROFILE.location}</span> · </span><span class="small">开站于 {SITE.startDate} · 已运行 <b id="runDays">—</b> 天</span></p>
     <div class="stats">
       <a href={url('/archive/')}><b>{posts.length}</b><span>文章</span></a>
       <a href={url('/categories/')}><b>{cats.length}</b><span>分类</span></a>
@@ -27,20 +28,20 @@ const TAG_LIMIT = 12;
 
 
   <div class="panel reveal quote-panel">
-    <h3>✦ 每日一言</h3>
+    <h3><span set:html={icon('star', 15)} /> 每日一言</h3>
     <blockquote class="daily-quote" id="dailyQuote">慢慢来，急也没用。</blockquote>
     <p class="muted small" id="dailyQuoteFrom">日常随笔</p>
     <p class="row" style="margin:12px 0 0">
       <button class="ghost" id="quoteNext">换一句</button>
-      <button class="ghost" id="randomPostSide">🎲 随机文章</button>
+      <button class="ghost" id="randomPostSide"><span set:html={icon('dice', 15)} /> 随机文章</button>
     </p>
   </div>
 
   <div class="panel reveal panel-optional">
-    <h3>🌦 天气</h3>
+    <h3><span set:html={icon('cloudSun', 16)} /> 天气</h3>
     <div id="weather"><div class="skeleton" style="height:38px;width:60%"></div><p class="muted small">正在读取天气…</p></div>
     <div id="weatherForecast" hidden></div>
-    <p class="weather-btns"><button class="ghost" id="weatherMore" type="button" aria-expanded="false" hidden>未来几天 ↓</button><button class="ghost" id="weatherLoc" type="button">📍 用我的位置</button></p>
+    <p class="weather-btns"><button class="ghost" id="weatherMore" type="button" aria-expanded="false" hidden>未来几天 <span set:html={icon('chevronDown', 14)} /></button><button class="ghost" id="weatherLoc" type="button"><span set:html={icon('pin', 14)} /> 用我的位置</button></p>
   </div>
 
 
@@ -55,7 +56,7 @@ const TAG_LIMIT = 12;
     </div>
     {tags.length > TAG_LIMIT && (
       <button class="more-btn" type="button" data-expand="tagChips" aria-expanded="false">
-        展开全部 {tags.length} 个标签 ↓
+        展开全部 {tags.length} 个标签 <span set:html={icon('chevronDown', 14)} />
       </button>
     )}
   </div>
