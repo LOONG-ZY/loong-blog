@@ -1,12 +1,12 @@
 /* 个人小站 Service Worker：静态资源缓存优先，页面网络优先离线兜底 */
-const CACHE = 'loong-blog-v12';
+const CACHE = 'loong-blog-v13';
 const CORE = [
-  '/loong-blog/',
-  '/loong-blog/favicon.svg',
-  '/loong-blog/icon-192.png',
-  '/loong-blog/icon-512.png',
-  '/loong-blog/manifest.webmanifest',
-  '/loong-blog/wallpapers/thumb/pink-clouds.webp',
+  '/',
+  '/favicon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/manifest.webmanifest',
+  '/wallpapers/thumb/pink-clouds.webp',
 ];
 
 self.addEventListener('install', (e) => {
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(request, copy));
           return res;
         })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match('/loong-blog/'))),
+        .catch(() => caches.match(request).then((hit) => hit || caches.match('/'))),
     );
   }
 });
