@@ -2152,3 +2152,15 @@ html[data-wall^="live-anime-"] #dynWall{opacity:.95}
   .tool-row{flex-wrap:wrap}
   .swatch{flex:1 1 44%}
 }
+
+/* ===== v28 放映页：滚动时上下固定栏自动让位（仅 /film/，别的页不动） ===== */
+/* 顶栏是 sticky、音乐条是 fixed：收起只做视觉位移，不改布局、不去掉任何一栏 */
+html.film-page .topbar{transition:transform .38s ease}
+html.film-page .player{transition:transform .38s ease}
+html.film-page.film-bars-hidden .topbar{transform:translateY(calc(-100% - 24px))}
+html.film-page.film-bars-hidden .player{transform:translate(-50%,calc(100% + 32px))}
+/* 每部片子与播放器的锚点/跳转落点，留出顶栏高度（写强于全局 main [id] 的 96px） */
+main .film-mag,main .film-screen{scroll-margin-top:104px}
+@media (prefers-reduced-motion:reduce){
+  html.film-page .topbar,html.film-page .player{transition:none}
+}
