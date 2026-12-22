@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 
-// GitHub Pages 项目站：https://loong-zy.github.io/loong-blog/
+// 自定义根域名：https://77544.bbroot.com/
 export default defineConfig({
-  site: 'https://loong-zy.github.io',
-  base: '/loong-blog',
+  site: 'https://77544.bbroot.com',
+  base: '/',
   trailingSlash: 'always',
 });
