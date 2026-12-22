@@ -43,7 +43,7 @@ const snowfallStills = [
   type="video.other"
   reading
 >
-  <article class="film-mag reveal">
+  <article class="film-mag reveal" id="filmWind">
     <header class="film-masthead">
       <p class="film-kicker">🎬 SCREENING · 第 001 期 · 2026 年 12 月</p>
       <h1 class="film-bigtitle">风吹过<br />世界的尽头</h1>
@@ -522,7 +522,10 @@ const snowfallStills = [
           try { v.currentTime = t; } catch (e) {}
           var p = v.play();
           if (p && p.catch) p.catch(function () {});
-          if (screen && screen.scrollIntoView) screen.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          /* 跳转落点改到本部片子的文章顶部（不是播放器居中）：标题完整落在导航下方。
+             跳转期间先收起两栏，免得底部音乐条盖住播放器下沿；落点留白见 CSS 的 .film-mag scroll-margin。 */
+          if (window.__filmBarsJump) window.__filmBarsJump();
+          if (root && root.scrollIntoView) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         if (overlay) overlay.addEventListener('click', toggle);
         if (btn) btn.addEventListener('click', toggle);
@@ -557,8 +560,10 @@ const snowfallStills = [
         bindFilm({ video: 'filmVideo3', overlay: 'filmPlay3', btn: 'filmPlayBtn3', replay: 'filmReplayBtn3', hint: 'filmHint3', screen: 'filmScreen3', endText: '播完了。画卷合上了。再看一遍？点播放就行。' });
         bindFilm({ video: 'filmVideo4', overlay: 'filmPlay4', btn: 'filmPlayBtn4', replay: 'filmReplayBtn4', hint: 'filmHint4', screen: 'filmScreen4', endText: '播完了。雪还在下，灯火还亮着。再看一遍？点播放就行。' });
       }
-      /* 放映页专属：往下滚时顶栏/音乐条自动收起，停住或往上滚时回来；
-         只在 /film/ 生效（本脚本只在放映页加载），别的页不动；减少动效时不启用。
+      /* 放映页专属：往下滚时顶栏/音乐条收起并保持收起，只有往上滚才滑回来；
+         停住不恢复（上一版停住 180ms 就恢复，等于没收起，实测失败）。
+         滚到顶部或页底附近时两栏出现，别盖页脚；弹窗/抽屉打开时不收起；减少动效时不启用。
+         只在 /film/ 生效（本脚本只在放映页加载），别的页不动。
          离开本页后 ClientRouter 换页会替换 <html> 属性，film-page 类随之清除。 */
       function initFilmBars() {
         var root = document.documentElement;
@@ -569,9 +574,16 @@ const snowfallStills = [
         var reduced = root.dataset.motion === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduced) return;
         var lastY = window.scrollY || 0;
-        var stopTimer = null;
         var ticking = false;
+        var suppressUntil = 0;
         function showBars() { root.classList.remove('film-bars-hidden'); }
+        function hideBars() { root.classList.add('film-bars-hidden'); }
+        /* 章节/剧照跳转时调用：收起两栏，并压住本次平滑滚动期间的方向判断，
+           免得向上滚动的跳转刚一动就把两栏又叫回来盖住播放器下沿。 */
+        window.__filmBarsJump = function () {
+          hideBars();
+          suppressUntil = Date.now() + 900;
+        };
         function onScroll() {
           if (ticking) return;
           ticking = true;
@@ -579,13 +591,15 @@ const snowfallStills = [
             ticking = false;
             if (!document.querySelector('.film-mag')) { showBars(); return; }
             var y = window.scrollY || 0;
-            var overlayOpen = !!document.querySelector('.overlay.open, .drawer.open');
-            if (overlayOpen) { showBars(); }
-            else if (y > lastY && y > 140) { root.classList.add('film-bars-hidden'); }
-            else if (y < lastY) { showBars(); }
+            var goingUp = lastY - y;
+            var goingDown = y - lastY;
             lastY = y;
-            if (stopTimer) clearTimeout(stopTimer);
-            stopTimer = setTimeout(showBars, 180);
+            if (Date.now() < suppressUntil) return;
+            var overlayOpen = !!document.querySelector('.overlay.open, .drawer.open');
+            var nearBottom = (document.documentElement.scrollHeight - (y + window.innerHeight)) < 200;
+            if (overlayOpen || y <= 140 || nearBottom) { showBars(); }
+            else if (goingDown > 3) { hideBars(); }
+            else if (goingUp > 3) { showBars(); }
           });
         }
         window.addEventListener('scroll', onScroll, { passive: true });
