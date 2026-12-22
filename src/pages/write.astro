@@ -23,7 +23,7 @@ const MOODS = [
     <div class="wd-head">
       <div class="wd-head-text">
         <h1><span set:html={icon('pen')} /> 写一笔</h1>
-        <p>这是我自己的小写作台，草稿只存在这台设备的浏览器里，刷新也不会丢。写完点「直接发布」就自己上线了，不用再绕我一圈；想偷懒也可以复制全文发给芙莉莲。改头像网名去 <a href="/loong-blog/profile/">编辑资料</a>。</p>
+        <p>这是我自己的小写作台，草稿只存在这台设备的浏览器里，刷新也不会丢。写完点「直接发布」就自己上线了，不用再绕我一圈；想偷懒也可以复制全文发给芙莉莲。改头像网名去 <a href="/profile/">编辑资料</a>。</p>
       </div>
       <div class="seg wd-seg" role="tablist" aria-label="写作模式">
         <button type="button" id="wdModePost" class="on" aria-pressed="true">写文章</button>
@@ -636,7 +636,7 @@ const MOODS = [
       // ---------- 直接发布（GitHub Contents API） ----------
       const TOKEN_KEY = 'loong-gh-token';
       const REPO = 'LOONG-ZY/loong-blog';
-      const SITE = 'https://loong-zy.github.io/loong-blog';
+      const SITE = 'https://77544.bbroot.com';
       const publishBtn = $('wdPublish') as unknown as HTMLButtonElement;
       const tokenInput = $('wdTokenInput');
       const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
@@ -821,7 +821,7 @@ const MOODS = [
             if (!res.ok) { sayErr(`图没存进去：${errText(res.status)}`); return; }
             const alt = file.name.replace(/\.[^.]+$/, '').replace(/[\[\]]/g, '') || '图片';
             const ta = activeBody();
-            const md = `\n![${alt}](/loong-blog/${rel})\n`;
+            const md = `\n![${alt}](/${rel})\n`;
             ta.setRangeText(md, ta.selectionStart, ta.selectionEnd, 'end');
             ta.focus();
             onInput();

@@ -2,7 +2,7 @@ import { allPosts, taxonomy } from '../lib/posts';
 
 export async function GET(context: any) {
   const site = String(context.site).replace(/\/$/, '');
-  const base = `${site}/loong-blog`;
+  const base = site;
   const posts = await allPosts();
   const { cats, tags } = taxonomy(posts);
   const urls = [
