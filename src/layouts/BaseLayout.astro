@@ -35,7 +35,7 @@ const { cats, tags } = taxonomy(posts);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => {
   const h = url(href).replace(/\/$/, '') || '/';
-  return href === '/' ? path === h || path.endsWith('/loong-blog') : path === h || path.startsWith(`${h}/`);
+  return href === '/' ? path === h : path === h || path.startsWith(`${h}/`);
 };
 // 每页页眉有自己的版式性格：编号 + 英文大字 + 竖排字，不再同一个横幅模板
 const HEAD_STYLE: Record<string, { no: string; en: string; vert: string }> = {
@@ -119,7 +119,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
         var pre = document.createElement('link');
         pre.rel = 'preload'; pre.as = 'image';
         var LIVE_BASE = {'live-anime-frieren':'anime-frieren','live-anime-furina':'anime-furina','live-anime-hutao':'anime-hutao','live-anime-nahida':'anime-nahida','live-anime-kafka':'anime-kafka-silver','live-anime-nezha':'anime-nezha','live-anime-gojo':'anime-gojo','live-anime-kimono':'anime-kimono','live-anime-crossing':'anime-sea-crossing','live-anime-glowsea':'anime-glow-sea','live-anime-skygirl':'anime-sky-girl','live-anime-ferris':'anime-ferris'};
-        pre.href = '/loong-blog/wallpapers/' + (LIVE_BASE[root.dataset.wall] || root.dataset.wall) + '.webp';
+        pre.href = '/wallpapers/' + (LIVE_BASE[root.dataset.wall] || root.dataset.wall) + '.webp';
         document.head.appendChild(pre);
       }
       var theme = localStorage.getItem('loong-theme') || 'auto';
