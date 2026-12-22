@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url } from '../lib/posts';
+import { icon } from '../lib/icons';
 
 const videoUrl = url('/film/wind-at-worlds-end.mp4');
 const posterUrl = url('/film/poster.png');
@@ -45,7 +46,7 @@ const snowfallStills = [
 >
   <article class="film-mag reveal" id="filmWind">
     <header class="film-masthead">
-      <p class="film-kicker">🎬 SCREENING · 第 001 期 · 2026 年 12 月</p>
+      <p class="film-kicker"><span set:html={icon('film', 16)} /> SCREENING · 第 001 期 · 2026 年 12 月</p>
       <h1 class="film-bigtitle">风吹过<br />世界的尽头</h1>
       <p class="film-en">WIND AT THE END OF THE WORLD</p>
       <p class="film-dek">
@@ -73,7 +74,7 @@ const snowfallStills = [
         你的浏览器放不了这段视频，可以点下面的「下载视频」离线看。
       </video>
       <button class="film-play" id="filmPlay" type="button" aria-label="播放短片">
-        <span aria-hidden="true">▶</span>
+        <span aria-hidden="true" set:html={icon('play', 30)} />
       </button>
       <p class="film-badge" aria-hidden="true">21:9 · 宽银幕</p>
     </div>
@@ -129,11 +130,11 @@ const snowfallStills = [
           </ul>
         </div>
         <div class="row film-actions">
-          <button class="btn primary" type="button" id="filmPlayBtn">▶ 播放</button>
-          <button class="btn" type="button" id="filmReplayBtn">↺ 再看一遍</button>
+          <button class="btn primary" type="button" id="filmPlayBtn" data-icon-play={icon('play')} data-icon-pause={icon('pause')}><span set:html={icon('play')} /> 播放</button>
+          <button class="btn" type="button" id="filmReplayBtn"><span set:html={icon('replay')} /> 再看一遍</button>
         </div>
         <div class="row film-actions">
-          <a class="btn" href={videoUrl} download="wind-at-worlds-end.mp4">↓ 下载视频（7.5 MB）</a>
+          <a class="btn" href={videoUrl} download="wind-at-worlds-end.mp4"><span set:html={icon('download')} /> 下载视频（7.5 MB）</a>
         </div>
         <p class="muted small">视频播不了的话，先刷新一次；还不行就点「下载视频」离线看，7.5 MB。</p>
       </aside>
@@ -157,7 +158,7 @@ const snowfallStills = [
 
   <article class="film-mag reveal" id="filmDesert">
     <header class="film-masthead">
-      <p class="film-kicker">🎬 SCREENING · 第 002 期 · 2026 年 12 月</p>
+      <p class="film-kicker"><span set:html={icon('film', 16)} /> SCREENING · 第 002 期 · 2026 年 12 月</p>
       <h1 class="film-bigtitle">风蚀之城</h1>
       <p class="film-en">THE WIND-WORN CITY</p>
       <p class="film-dek">
@@ -185,7 +186,7 @@ const snowfallStills = [
         你的浏览器放不了这段视频，可以点下面的「下载视频」离线看。
       </video>
       <button class="film-play" id="filmPlay2" type="button" aria-label="播放短片">
-        <span aria-hidden="true">▶</span>
+        <span aria-hidden="true" set:html={icon('play', 30)} />
       </button>
       <p class="film-badge" aria-hidden="true">16:9 · 黄昏沙漠</p>
     </div>
@@ -242,11 +243,11 @@ const snowfallStills = [
           </ul>
         </div>
         <div class="row film-actions">
-          <button class="btn primary" type="button" id="filmPlayBtn2">▶ 播放</button>
-          <button class="btn" type="button" id="filmReplayBtn2">↺ 再看一遍</button>
+          <button class="btn primary" type="button" id="filmPlayBtn2" data-icon-play={icon('play')} data-icon-pause={icon('pause')}><span set:html={icon('play')} /> 播放</button>
+          <button class="btn" type="button" id="filmReplayBtn2"><span set:html={icon('replay')} /> 再看一遍</button>
         </div>
         <div class="row film-actions">
-          <a class="btn" href={desertVideoUrl} download="desert-ruins.mp4">↓ 下载视频（14 MB）</a>
+          <a class="btn" href={desertVideoUrl} download="desert-ruins.mp4"><span set:html={icon('download')} /> 下载视频（14 MB）</a>
         </div>
         <p class="muted small">视频播不了的话，先刷新一次；还不行就点「下载视频」离线看，14 MB。</p>
       </aside>
@@ -271,7 +272,7 @@ const snowfallStills = [
 
   <article class="film-mag reveal" id="filmQingming">
     <header class="film-masthead">
-      <p class="film-kicker">🎬 SCREENING · 第 003 期 · 2026 年 12 月</p>
+      <p class="film-kicker"><span set:html={icon('film', 16)} /> SCREENING · 第 003 期 · 2026 年 12 月</p>
       <h1 class="film-bigtitle">清明上河图</h1>
       <p class="film-en">RIVERSIDE SCENE AT QINGMING FESTIVAL</p>
       <p class="film-dek">
@@ -300,7 +301,7 @@ const snowfallStills = [
         你的浏览器放不了这段视频，可以点下面的「下载视频」离线看。
       </video>
       <button class="film-play" id="filmPlay3" type="button" aria-label="播放短片">
-        <span aria-hidden="true">▶</span>
+        <span aria-hidden="true" set:html={icon('play', 30)} />
       </button>
       <p class="film-badge" aria-hidden="true">16:9 · 古代水乡</p>
     </div>
@@ -357,11 +358,11 @@ const snowfallStills = [
           </ul>
         </div>
         <div class="row film-actions">
-          <button class="btn primary" type="button" id="filmPlayBtn3">▶ 播放</button>
-          <button class="btn" type="button" id="filmReplayBtn3">↺ 再看一遍</button>
+          <button class="btn primary" type="button" id="filmPlayBtn3" data-icon-play={icon('play')} data-icon-pause={icon('pause')}><span set:html={icon('play')} /> 播放</button>
+          <button class="btn" type="button" id="filmReplayBtn3"><span set:html={icon('replay')} /> 再看一遍</button>
         </div>
         <div class="row film-actions">
-          <a class="btn" href={qingmingVideoUrl} download="qingming-riverside.mp4">↓ 下载视频（20 MB）</a>
+          <a class="btn" href={qingmingVideoUrl} download="qingming-riverside.mp4"><span set:html={icon('download')} /> 下载视频（20 MB）</a>
         </div>
         <p class="muted small">视频播不了的话，先刷新一次；还不行就点「下载视频」离线看，20 MB。</p>
       </aside>
@@ -385,7 +386,7 @@ const snowfallStills = [
 
   <article class="film-mag reveal" id="filmSnowfall">
     <header class="film-masthead">
-      <p class="film-kicker">🎬 SCREENING · 第 004 期 · 2026 年 12 月</p>
+      <p class="film-kicker"><span set:html={icon('film', 16)} /> SCREENING · 第 004 期 · 2026 年 12 月</p>
       <h1 class="film-bigtitle">雪落</h1>
       <p class="film-en">SNOWFALL</p>
       <p class="film-dek">
@@ -413,7 +414,7 @@ const snowfallStills = [
         你的浏览器放不了这段视频，可以点下面的「下载视频」离线看。
       </video>
       <button class="film-play" id="filmPlay4" type="button" aria-label="播放短片">
-        <span aria-hidden="true">▶</span>
+        <span aria-hidden="true" set:html={icon('play', 30)} />
       </button>
       <p class="film-badge" aria-hidden="true">21:9 · 宽银幕</p>
     </div>
@@ -470,11 +471,11 @@ const snowfallStills = [
           </ul>
         </div>
         <div class="row film-actions">
-          <button class="btn primary" type="button" id="filmPlayBtn4">▶ 播放</button>
-          <button class="btn" type="button" id="filmReplayBtn4">↺ 再看一遍</button>
+          <button class="btn primary" type="button" id="filmPlayBtn4" data-icon-play={icon('play')} data-icon-pause={icon('pause')}><span set:html={icon('play')} /> 播放</button>
+          <button class="btn" type="button" id="filmReplayBtn4"><span set:html={icon('replay')} /> 再看一遍</button>
         </div>
         <div class="row film-actions">
-          <a class="btn" href={snowfallVideoUrl} download="snowfall.mp4">↓ 下载视频（14 MB）</a>
+          <a class="btn" href={snowfallVideoUrl} download="snowfall.mp4"><span set:html={icon('download')} /> 下载视频（14 MB）</a>
         </div>
         <p class="muted small">视频播不了的话，先刷新一次；还不行就点「下载视频」离线看，14 MB。</p>
       </aside>
@@ -508,7 +509,7 @@ const snowfallStills = [
         var retried = false;
         function showOverlay(show) {
           if (overlay) overlay.style.display = show ? '' : 'none';
-          if (btn) btn.textContent = show ? '▶ 播放' : '⏸ 暂停';
+          if (btn) btn.innerHTML = show ? (btn.dataset.iconPlay || '') + ' 播放' : (btn.dataset.iconPause || '') + ' 暂停';
         }
         function toggle() {
           if (v.paused) {

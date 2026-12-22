@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { icon } from '../lib/icons';
 import { GISCUS, PROFILE, SITE } from '../data/site';
 // 留言板（借鉴 Butterfly 信封留言墙）：Giscus 已接好，留言走 GitHub Discussions
 const enabled = Boolean(GISCUS.repoId && GISCUS.categoryId);
@@ -8,11 +9,11 @@ const letters = [
   { from: `站长 ${PROFILE.name}`, text: '留言要登一下 GitHub 账号，写完就存在仓库的「留言板」里，我能看到。不想写也没关系，看看别人留了什么也行。', tone: 3 },
 ];
 ---
-<BaseLayout title="留言板" pageTitle="✉ 留言板" pageDesc="路过留句话。留言走 GitHub 账号，不用再注册别的。" crumb="首页 / 留言板">
+<BaseLayout title="留言板" pageTitle="留言板" pageDesc="路过留句话。留言走 GitHub 账号，不用再注册别的。" crumb="首页 / 留言板">
   <div class="envelope-wall">
     {letters.map((l) => (
       <article class={`envelope reveal tone-${l.tone}`}>
-        <div class="stamp">✦</div>
+        <div class="stamp" set:html={icon('star')} />
         <p>{l.text}</p>
         <footer>—— {l.from}</footer>
       </article>
@@ -20,7 +21,7 @@ const letters = [
   </div>
 
   <div class="card reveal" style="margin-top:26px">
-    <h2>✍️ 写一封信</h2>
+    <h2><span set:html={icon('pen')} /> 写一封信</h2>
     {enabled ? (
       <>
         <p class="muted">留言要登录 GitHub 账号，写完会存到仓库 Discussions 的「留言板」分类里，站长能看到、也能回。不登录也能看别人已经留了什么。</p>

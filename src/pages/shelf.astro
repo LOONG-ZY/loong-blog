@@ -2,10 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SHELF } from '../data/site';
 import { url } from '../lib/posts';
+import { icon } from '../lib/icons';
 // 追番与书单（借鉴 Butterfly/安知鱼追番页）：数据文件驱动 + Bangumi 公开 API 搜索预览
 const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - r);
 ---
-<BaseLayout title="追番与书单" pageTitle="▣ 追番与书单" pageDesc="在看的番和书。看得慢，记在这儿免得忘。" crumb="首页 / 追番书单">
+<BaseLayout title="追番与书单" pageTitle="追番与书单" pageDesc="在看的番和书。看得慢，记在这儿免得忘。" crumb="首页 / 追番书单">
   <div class="seg reveal" role="group" aria-label="筛选状态" id="shelfFilter">
     <button class="on" data-filter="全部">全部</button>
     <button data-filter="在看">在看</button>
@@ -38,10 +39,10 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
       </article>
     ))}
   </div>
-  <div class="empty" id="shelfEmpty" hidden><span class="big">🍃</span>这儿还空着，看完新的再往里加。</div>
+  <div class="empty" id="shelfEmpty" hidden><span class="big" set:html={icon('leaf', 32)} />这儿还空着，看完新的再往里加。</div>
 
   <div class="card reveal" style="margin-top:26px">
-    <h2>🔎 Bangumi 搜索预览</h2>
+    <h2><span set:html={icon('search')} /> Bangumi 搜索预览</h2>
     <p class="muted">在 <a href="https://bangumi.tv" target="_blank" rel="noopener" style="color:var(--primary)">Bangumi</a> 上搜番和书，看个封面评分。搜到的不会自动存进书架，放心搜。</p>
     <p class="row">
       <span class="grow"><input id="bgmQuery" placeholder="搜索，如 葬送的芙莉莲" /></span>
@@ -52,6 +53,7 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
   </div>
 
   <script>
+    import { icon } from '../lib/icons';
     function initShelf() {
       const grid = document.getElementById('shelfGrid');
       if (!grid || (grid as HTMLElement).dataset.bound) return;
@@ -89,7 +91,7 @@ const stars = (r: number) => '★★★★★☆☆☆☆☆'.slice(5 - r, 10 - 
           status.textContent = items.length ? `找到 ${items.length} 条，点开可去 Bangumi 看详情。` : '没有找到，换个关键词试试。';
           results.innerHTML = items.map((x: any) => `
             <a class="shelf-card" href="https://bangumi.tv/subject/${x.id}" target="_blank" rel="noopener" style="color:inherit">
-              <div class="shelf-cover">${x.images?.common ? `<img src="${esc(x.images.common)}" alt="" loading="lazy" decoding="async">` : '<span class="noimg big">▣</span>'}
+              <div class="shelf-cover">${x.images?.common ? `<img src="${esc(x.images.common)}" alt="" loading="lazy" decoding="async">` : `<span class="noimg big">${icon('image', 28)}</span>`}
               <span class="shelf-kind">${x.type === 2 ? '番剧' : '书籍'}</span></div>
               <div class="shelf-body"><h2>${esc(x.name_cn || x.name || '未命名')}</h2>
               <p class="muted small" style="margin:0">${esc(x.date || '')} ${x.rating?.score ? `· Bangumi 评分 ${x.rating.score}` : ''}</p>

@@ -2,18 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROJECTS } from '../data/site';
 import { url } from '../lib/posts';
+import { icon } from '../lib/icons';
 ---
 <BaseLayout title="项目" pageTitle="项目" pageDesc="我在折腾的几个东西，有的还在更新，有的已经收起来了。" crumb="首页 / 项目">
   <div class="card reveal gh-card" id="ghCard">
     <div class="row" style="justify-content:space-between">
       <div>
-        <h2 style="margin:0">⌘ LOONG-ZY/loong-blog</h2>
+        <h2 style="margin:0"><span set:html={icon('code')} /> LOONG-ZY/loong-blog</h2>
         <p class="muted" style="margin:6px 0 0" id="ghDesc">本站的源码仓库，Star 数这些是实时从 GitHub 读的。</p>
       </div>
       <a class="btn primary" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">去仓库看看</a>
     </div>
     <div class="gh-stats" id="ghStats">
-      <span>★ <b data-gh="stars">—</b> Star</span>
+      <span><span set:html={icon('star', 14)} /> <b data-gh="stars">—</b> Star</span>
       <span>⑂ <b data-gh="forks">—</b> Fork</span>
       <span>● <b data-gh="lang">Astro</b></span>
       <span>◷ 更新 <b data-gh="updated">—</b></span>

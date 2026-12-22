@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url } from '../lib/posts';
+import { icon } from '../lib/icons';
 ---
 <BaseLayout title="页面走丢了" pageTitle="404 · 没这页" pageDesc="链接可能过期了，或者这页被我删了。" crumb="首页 / 404">
   <div class="card empty reveal">
-    <span class="big">🪄</span>
+    <span class="big" set:html={icon('wand', 32)} />
     <p>回首页吧，或者搜一下你想找的东西。</p>
     <p class="row" style="justify-content:center;margin-top:18px">
       <a class="btn primary" href={url('/')}>回首页</a>

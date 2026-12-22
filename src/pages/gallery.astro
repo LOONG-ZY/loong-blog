@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { GALLERY, WALL_CATS } from '../data/site';
 import { url } from '../lib/posts';
+import { icon } from '../lib/icons';
 ---
 <BaseLayout title="相册" pageTitle="相册" pageDesc="站里这 60 张精选主题，风景、动漫、卡通各 20 张。点开看大图，喜欢哪张可以直接设成整站壁纸，也能下载。作者和来源都标在下面。" crumb="首页 / 相册">
   <div class="wall-tabs gallery-tabs" role="tablist" aria-label="相册分类">
@@ -27,7 +28,7 @@ import { url } from '../lib/posts';
     <p>这 60 张是精选的：风景是 Pexels 的真实照片，动漫和卡通从 Wallhaven 挑的，中日热门人物都有，没用 AI 生成图。站内放的是 2560px 宽的优化版，想看原图点来源链接。谢谢这些作者和摄影师把图放出来。</p>
     <ul>
       {GALLERY.map((g) => (
-        <li><b>{g.title}</b> — 摄影 {g.credit} · {g.license} · <a href={g.source} target="_blank" rel="noopener">来源 ↗</a></li>
+        <li><b>{g.title}</b> — 摄影 {g.credit} · {g.license} · <a href={g.source} target="_blank" rel="noopener">来源 <span set:html={icon('external', 14)} /></a></li>
       ))}
     </ul>
   </section>
@@ -36,11 +37,11 @@ import { url } from '../lib/posts';
     <img id="lbImg" alt="" />
     <div class="cap"><b id="lbTitle"></b><span id="lbCap"></span><span id="lbCount" class="lb-count"></span></div>
     <div class="navbtns">
-      <button id="lbPrev">← 上一张</button>
+      <button id="lbPrev"><span set:html={icon('arrowLeft')} /> 上一张</button>
       <button id="lbWall">设为整站壁纸</button>
       <a id="lbDown" class="lb-down" href="#" download>下载原图</a>
-      <button id="lbNext">下一张 →</button>
-      <button id="lbClose">关闭 ✕</button>
+      <button id="lbNext">下一张 <span set:html={icon('arrowRight')} /></button>
+      <button id="lbClose">关闭 <span set:html={icon('close')} /></button>
     </div>
   </div>
 

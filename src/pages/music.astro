@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { icon } from '../lib/icons';
 ---
-<BaseLayout title="音乐" pageTitle="♪ 音乐" pageDesc="电台打开即听，全是能听整首的歌。主流歌只有 30 秒试听，放最后面了。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
+<BaseLayout title="音乐" pageTitle="音乐" pageDesc="电台打开即听，全是能听整首的歌。主流歌只有 30 秒试听，放最后面了。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
 <!-- 正在播放：大唱片 + 氛围光 -->
 <section class="music-hero" id="musicHero">
 <div class="music-hero-glow" aria-hidden="true"></div>
 <div class="music-disc-wrap">
-<div class="music-disc" id="heroDisc"><span class="music-disc-note">♪</span></div>
+<div class="music-disc" id="heroDisc"><span class="music-disc-note" set:html={icon('music', 24)} /></div>
 <div class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="music-hero-main">
@@ -14,10 +15,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <h2 id="heroTitle">挑一首，或者直接开电台</h2>
 <p class="music-hero-artist" id="heroArtist">这里全是能听整首的歌，不用等歌单加载。</p>
 <div class="music-hero-controls">
-<button class="music-ctl" id="heroPrev" aria-label="上一首">⏮</button>
-<button class="music-ctl main" id="heroToggle" aria-label="播放或暂停">▶</button>
-<button class="music-ctl" id="heroNext" aria-label="下一首">⏭</button>
-<a class="music-ext" id="heroExt" href="#" target="_blank" rel="noopener" hidden>去原平台听全曲 ↗</a>
+<button class="music-ctl" id="heroPrev" aria-label="上一首"><span set:html={icon('prev')} /></button>
+<button class="music-ctl main" id="heroToggle" aria-label="播放或暂停"><span set:html={icon('play')} /></button>
+<button class="music-ctl" id="heroNext" aria-label="下一首"><span set:html={icon('next')} /></button>
+<a class="music-ext" id="heroExt" href="#" target="_blank" rel="noopener" hidden>去原平台听全曲 <span set:html={icon('external', 14)} /></a>
 </div>
 <p class="music-boundary">这里的歌都能听整首：<b>电台、开放全曲、Audius、典藏和本地文件，随便听完整首。</b>主流版权歌只有官方 30 秒试听，放最后面了，想听完整版点「去原平台」。</p>
 </div>
@@ -25,12 +26,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <div class="card music-card">
 <div class="seg music-seg" role="group" aria-label="选择音源">
-<button class="on" data-source="radio">📻 电台 · 打开即听</button>
-<button data-source="openverse">🌿 开放全曲</button>
-<button data-source="audius">🎛 Audius</button>
-<button data-source="archive">📚 典藏全曲</button>
-<button data-source="local">📁 本地文件</button>
-<button data-source="itunes">🎧 主流试听 · 30 秒</button>
+<button class="on" data-source="radio"><span set:html={icon('radio')} /> 电台 · 打开即听</button>
+<button data-source="openverse"><span set:html={icon('leaf')} /> 开放全曲</button>
+<button data-source="audius"><span set:html={icon('sliders')} /> Audius</button>
+<button data-source="archive"><span set:html={icon('book')} /> 典藏全曲</button>
+<button data-source="local"><span set:html={icon('folder')} /> 本地文件</button>
+<button data-source="itunes"><span set:html={icon('headphones')} /> 主流试听 · 30 秒</button>
 </div>
 <p class="music-source-note" id="sourceNote"></p>
 <p class="row music-search-row">
@@ -41,7 +42,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </p>
 <div class="music-chips" id="musicChips"></div>
 <div class="music-drop" id="musicDrop" hidden>
-<span class="big">🎵</span>
+<span class="big" set:html={icon('music', 32)} />
 <p>把音频文件拖到这里，或者点下面按钮选择。可以多选，文件只在本机播放，不会上传。</p>
 <label class="primary music-file-btn">选择本地音频<input id="localFiles" type="file" accept="audio/*" multiple hidden /></label>
 </div>
@@ -51,7 +52,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <div class="card lyrics-card" id="lyricsCard">
 <div class="row" style="justify-content:space-between">
-<h2 style="margin:0">🎤 歌词</h2>
+<h2 style="margin:0"><span set:html={icon('mic')} /> 歌词</h2>
 <span class="muted small">开放歌词库 LRCLIB · 同步滚动高亮 · 点歌词可跳转</span>
 </div>
 <p class="muted" id="lyricsHint">播放一首歌，这里会自动查同步歌词；也可以手动搜。</p>
@@ -60,11 +61,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <button class="primary" id="lyricsSearch">查歌词</button>
 </p>
 <div class="lyrics-box" id="lyricsBox">
-<div class="empty"><span class="big">🎵</span>还没有歌词。先播放一首歌，或者在上面搜一搜。</div>
+<div class="empty"><span class="big" set:html={icon('music', 32)} />还没有歌词。先播放一首歌，或者在上面搜一搜。</div>
 </div>
 </div>
 
 <script>
+import { icon } from '../lib/icons';
 /* ============ 音乐页 v3 ============
 音源（全部合法公开来源，不抓取版权歌曲）：
 - 电台：16 台精选公开电台流（lofi/爵士/古典/电子/摇滚…）+ Radio Browser 目录搜索，打开即听
@@ -378,18 +380,18 @@ const playing = currentSrc();
 results.innerHTML = tracks.map((t, i) => `
 <div class="music-track${t.src === playing? ' is-playing': ''}" data-row="${i}">
 <button class="music-track-main" data-play="${i}" aria-label="播放 ${esc(t.title)}">
-${t.cover? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=\\'music-noimg\\'>♪</span>'">`: '<span class="music-noimg">♪</span>'}
+${t.cover? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=\\'music-noimg\\'>${icon('music').replace(/"/g, "'")}</span>'">`: `<span class="music-noimg">${icon('music')}</span>`}
 <span class="music-track-info">
 <b>${esc(t.title)}</b>
 <span>${esc(t.artist)}</span>
 </span>
 ${t.badge? `<span class="music-badge">${esc(t.badge)}</span>`: ''}
 ${t.live? '<span class="music-dur live">LIVE</span>': t.duration? `<span class="music-dur">${fmtDur(t.duration)}</span>`: ''}
-<span class="music-play-ic">${t.src === playing? '♪': '▶'}</span>
+<span class="music-play-ic">${t.src === playing? icon('music'): icon('play')}</span>
 </button>
-${t.link? `<a class="music-track-ext" href="${esc(t.link)}" target="_blank" rel="noopener" title="去原平台" aria-label="去原平台听 ${esc(t.title)}">↗</a>`: ''}
+${t.link? `<a class="music-track-ext" href="${esc(t.link)}" target="_blank" rel="noopener" title="去原平台" aria-label="去原平台听 ${esc(t.title)}">${icon('external', 14)}</a>`: ''}
 </div>`).join('')
-|| '<div class="empty"><span class="big">🍃</span>没有找到。换个关键词，或者切到电台直接听。</div>';
+|| `<div class="empty"><span class="big">${icon('leaf', 32)}</span>没有找到。换个关键词，或者切到电台直接听。</div>`;
 results.querySelectorAll('[data-play]').forEach((b) => b.addEventListener('click', () => {
 player()?.setList(tracks, Number((b as HTMLElement).dataset.play));
 }));
@@ -457,12 +459,12 @@ $('heroTitle').textContent = t.title;
 $('heroArtist').textContent = t.artist;
 $('heroBadge').textContent = t.badge || '正在播放';
 const disc = $('heroDisc');
-disc.innerHTML = t.cover? `<img src="${esc(t.cover)}" alt="">`: '<span class="music-disc-note">♪</span>';
+disc.innerHTML = t.cover? `<img src="${esc(t.cover)}" alt="">`: `<span class="music-disc-note">${icon('music', 24)}</span>`;
 hero.style.setProperty('--cover', t.cover? `url("${t.cover.replace(/"/g, '%22')}")`: 'none');
 const ext = $('heroExt') as HTMLAnchorElement;
 if (t.link) { ext.href = t.link; ext.hidden = false;} else ext.hidden = true;
 }
-($('heroToggle') as HTMLButtonElement).textContent = st &&!st.paused && t? '⏸': '▶';
+($('heroToggle') as HTMLButtonElement).innerHTML = st &&!st.paused && t? icon('pause'): icon('play');
 }
 
 /* ---------- 歌词（LRCLIB） ---------- */
@@ -522,7 +524,7 @@ if (qInput && document.activeElement !== qInput) qInput.value = a && a !== '本�
 if (opts.live || opts.source === 'radio') {
 lyricLines = []; lastLyricIdx = -2;
 hint.textContent = `正在听电台《${title}》。电台不告诉我们现在放的是哪首歌，所以没法自动配歌词。`;
-box.innerHTML = '<div class="empty"><span class="big">📻</span>电台没有歌名信息，歌词配不上。切到主流试听或开放全曲，歌词会自动出来；也可以在上面手动搜。</div>';
+box.innerHTML = `<div class="empty"><span class="big">${icon('radio', 32)}</span>电台没有歌名信息，歌词配不上。切到主流试听或开放全曲，歌词会自动出来；也可以在上面手动搜。</div>`;
 return;
 }
 const cacheKey = `loong-lyrics:${t}|${a}`.toLowerCase();
@@ -548,11 +550,11 @@ box.scrollTop = 0;
 } else if (d?.instrumental) {
 lyricLines = [];
 hint.textContent = '这首是纯音乐，没有歌词。';
-box.innerHTML = '<div class="empty"><span class="big">🎻</span>纯音乐，安心听旋律就好。</div>';
+box.innerHTML = `<div class="empty"><span class="big">${icon('disc', 32)}</span>纯音乐，安心听旋律就好。</div>`;
 } else {
 lyricLines = [];
 hint.textContent = `《${t}》没查到歌词。开放曲目经常没有，主流歌一般有，可以改一下上面的关键词再搜。`;
-box.innerHTML = '<div class="empty"><span class="big">🍃</span>这首暂时没有歌词。可以手动搜「歌名 + 歌手」再试一次。</div>';
+box.innerHTML = `<div class="empty"><span class="big">${icon('leaf', 32)}</span>这首暂时没有歌词。可以手动搜「歌名 + 歌手」再试一次。</div>`;
 }
 };
 if (cached) { show(cached); return;}
@@ -599,7 +601,7 @@ show(best);
 if (seq!== lyricSeq) return;
 lyricLines = [];
 hint.textContent = '歌词接口暂时读不到，音乐本身不受影响。';
-box.innerHTML = '<div class="empty"><span class="big">🌧</span>歌词没加载出来，稍后再点一次「查歌词」试试。</div>';
+box.innerHTML = `<div class="empty"><span class="big">${icon('rain', 32)}</span>歌词没加载出来，稍后再点一次「查歌词」试试。</div>`;
 }
 }
 

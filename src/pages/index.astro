@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import StarStage from '../components/StarStage.astro';
 import { allPosts, taxonomy, url } from '../lib/posts';
+import { icon, moodIcon, moodLabel } from '../lib/icons';
 const posts = await allPosts();
 const pinned = posts.filter((p) => p.data.pinned);
 const latest = posts.filter((p) => !p.data.pinned);
@@ -14,7 +15,7 @@ const daySeed = Math.floor(Date.now() / 86400000);
 const dailyPost = posts[daySeed % posts.length];
 const noteTexts = notes.map((n) => (n.body || '').trim().replace(/[#>*`]/g, '').slice(0, 36));
 const CAT_ICON: Record<string, string> = {
-  '日常随笔': '☾', 'AI 探索': '✦', '音乐': '♪', '工具箱': '⚒', '建站笔记': '⌘',
+  '日常随笔': 'moon', 'AI 探索': 'star', '音乐': 'music', '工具箱': 'tools', '建站笔记': 'code',
 };
 ---
 <BaseLayout>
@@ -27,26 +28,26 @@ const CAT_ICON: Record<string, string> = {
       <span class="now-wx" id="nowWx" hidden></span>
     </div>
     <div class="now-actions">
-      <button class="btn tonal" type="button" id="nowRadio" aria-pressed="false">📻 听会儿电台</button>
-      <a class="btn tonal" href={url('/write/')}>✎ 记一笔</a>
+      <button class="btn tonal" type="button" id="nowRadio" aria-pressed="false"><span set:html={icon('radio')} /> 听会儿电台</button>
+      <a class="btn tonal" href={url('/write/')}><span set:html={icon('pen')} /> 记一笔</a>
     </div>
   </section>
   <section class="bento" aria-label="今日星签与小站拼贴">
     <div class="bento-tile bento-daily reveal">
-      <span class="eyebrow-lite">✦ 今天先看这篇</span>
+      <span class="eyebrow-lite"><span set:html={icon('star', 14)} /> 今天先看这篇</span>
       <a class="daily-pick-title" href={url(`/posts/${dailyPost.id}/`)}>{dailyPost.data.title}</a>
       <p>{dailyPost.data.description}</p>
       <p class="daily-pick-meta">{dailyPost.data.category} · {dailyPost.data.date.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} · 每天换一篇，错过也没事</p>
       <div class="row"><a class="btn primary" href={url(`/posts/${dailyPost.id}/`)}>读这篇 →</a><a class="btn tonal" href={url('/notes/')}>翻短札</a></div>
     </div>
     <div class="bento-tile bento-notes reveal">
-      <b>✎ 最新短札</b>
+      <b><span set:html={icon('pen')} /> 最新短札</b>
       {notes.map((n, i) => (
-        <a href={url('/notes/')}><span class="dn-mood">{n.data.mood || '短札'}</span><span class="dn-text">{noteTexts[i]}…</span></a>
+        <a href={url('/notes/')}><span class="dn-mood"><span set:html={icon(moodIcon(n.data.mood || ''), 13)} /> {moodLabel(n.data.mood || '短札')}</span><span class="dn-text">{noteTexts[i]}…</span></a>
       ))}
     </div>
     <a class="bento-tile bento-music reveal" href={url('/music/')}>
-      <span class="bento-ic" aria-hidden="true">📻</span>
+      <span class="bento-ic" aria-hidden="true" set:html={icon('radio', 28)} />
       <b>夜晚电台</b>
       <span>打开就能听，歌词自动跟</span>
       <em>去听 →</em>
@@ -60,19 +61,19 @@ const CAT_ICON: Record<string, string> = {
       <a href={url('/archive/')}><b>{posts.length}</b><span>篇文章</span></a>
       <a href={url('/categories/')}><b>{cats.length}</b><span>个分类</span></a>
       <a href={url('/tags/')}><b>{tags.length}</b><span>个标签</span></a>
-      <a href={url('/notes/')}><b>✎</b><span>短札墙</span></a>
+      <a href={url('/notes/')}><b set:html={icon('pen')} /></b><span>短札墙</span></a>
     </div>
   </section>
 
   {pinned.length > 0 && (
     <>
-      <div class="section-head reveal"><h2>📌 置顶</h2><span class="line"></span></div>
+      <div class="section-head reveal"><h2><span set:html={icon('pin')} /> 置顶</h2><span class="line"></span></div>
       <div class="postgrid pinned-grid">{pinned.map((post) => <PostCard post={post} variant="feature" />)}</div>
     </>
   )}
 
   <div class="section-head reveal" id="latest">
-    <h2>✎ 最新文章</h2><span class="line"></span>
+    <h2><span set:html={icon('pen')} /> 最新文章</h2><span class="line"></span>
     <div class="layout-toggle" role="group" aria-label="布局切换">
       <button data-layout-toggle="list" aria-pressed="true">列表</button>
       <button data-layout-toggle="grid" aria-pressed="false">网格</button>
@@ -87,7 +88,7 @@ const CAT_ICON: Record<string, string> = {
     ))}
   </div>
   {latest.length > 6 && (
-    <p style="text-align:center;margin-top:22px"><button class="btn tonal" id="loadMore">加载更多文章 ↓</button></p>
+    <p style="text-align:center;margin-top:22px"><button class="btn tonal" id="loadMore">加载更多文章 <span set:html={icon('chevronDown')} /></button></p>
   )}
   <script>
     function initLoadMore() {
@@ -109,7 +110,7 @@ const CAT_ICON: Record<string, string> = {
   <div class="catgrid">
     {cats.map(([c, n]) => (
       <a class="catcard wall reveal" href={url(`/categories/${encodeURIComponent(c)}/`)} style={`--catwall:url('/loong-blog/wallpapers/thumb/${['pink-clouds','anime-sky-girl','maldives-sea','aurora-violet','sakura-blue','galaxy-dream','anime-ferris','cartoon-cake-girl'][cats.findIndex(([x]) => x === c) % 8]}.webp')`}>
-        <span class="g">{CAT_ICON[c] || '✦'}</span>
+        <span class="g" set:html={icon(CAT_ICON[c] || 'star')} />
         <b>{c}</b>
         <span>{n} 篇文章</span>
       </a>
@@ -117,7 +118,7 @@ const CAT_ICON: Record<string, string> = {
   </div>
 
   <section class="subscribe-band reveal" aria-label="订阅">
-    <div><b>✉ 想追更的话</b><p>点开看看 RSS 怎么订，或者去 GitHub 看源码。更新不勤，别抱太高期待。</p></div>
+    <div><b><span set:html={icon('mail')} /> 想追更的话</b><p>点开看看 RSS 怎么订，或者去 GitHub 看源码。更新不勤，别抱太高期待。</p></div>
     <div class="row"><a class="btn primary" href={url('/subscribe/')}>RSS 订阅</a><a class="btn tonal" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">GitHub 源码</a></div>
   </section>
 </BaseLayout>

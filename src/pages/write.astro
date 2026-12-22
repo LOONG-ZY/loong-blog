@@ -1,9 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { icon } from '../lib/icons';
 // 隐藏写作台：只给自己用。草稿存浏览器 localStorage，写完复制全文发给芙莉莲上线。
 // 不进导航主入口（页脚有一个低调入口）、不进 sitemap、noindex。
 const CATEGORIES = ['日常随笔', 'AI 探索', '音乐', '工具箱', '建站笔记'];
-const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想', '📌 记一下', '😌 还不错'];
+const MOODS = [
+  { icon: 'sparkle', label: '折腾中' },
+  { icon: 'music', label: '听歌' },
+  { icon: 'coffee', label: '发呆' },
+  { icon: 'moon', label: '夜里想想' },
+  { icon: 'pin', label: '记一下' },
+  { icon: 'smile', label: '还不错' },
+];
 ---
 <BaseLayout
   title="写一笔"
@@ -14,7 +22,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
   <section class="wd" id="writeDesk">
     <div class="wd-head">
       <div class="wd-head-text">
-        <h1>✎ 写一笔</h1>
+        <h1><span set:html={icon('pen')} /> 写一笔</h1>
         <p>这是我自己的小写作台，草稿只存在这台设备的浏览器里，刷新也不会丢。写完点「直接发布」就自己上线了，不用再绕我一圈；想偷懒也可以复制全文发给芙莉莲。改头像网名去 <a href="/loong-blog/profile/">编辑资料</a>。</p>
       </div>
       <div class="seg wd-seg" role="tablist" aria-label="写作模式">
@@ -56,7 +64,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           <label class="wd-pin">
             <input id="wdPinned" type="checkbox" />
             <span class="wd-pin-track" aria-hidden="true"><span class="wd-pin-thumb"></span></span>
-            <span class="wd-pin-text"><b>📌 顶置这篇文章</b><em>开了就排在首页最前面的「置顶」区，不用管它是哪天发的。想让哪篇先被看到，就顶哪篇。</em></span>
+            <span class="wd-pin-text"><b><span set:html={icon('pin')} /> 顶置这篇文章</b><em>开了就排在首页最前面的「置顶」区，不用管它是哪天发的。想让哪篇先被看到，就顶哪篇。</em></span>
           </label>
           <label class="wd-field">
             <span>正文 <em>Markdown：## 小标题、**粗体**、- 列表、&gt; 引用</em></span>
@@ -71,7 +79,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
               <span>心情 <em>可空</em></span>
               <input id="wdMood" type="text" list="wdMoods" placeholder="选一个，或者自己填" autocomplete="off" />
               <datalist id="wdMoods">
-                {MOODS.map((m) => <option value={m} />)}
+                {MOODS.map((m) => <option value={m.label} />)}
               </datalist>
             </label>
             <label class="wd-field">
@@ -86,7 +94,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         </div>
 
         <div class="wd-imgrow">
-          <button type="button" class="ghost" id="wdInsertImg">🖼 插入图片</button>
+          <button type="button" class="ghost" id="wdInsertImg"><span set:html={icon('image')} /> 插入图片</button>
           <span class="muted small">选图、把图拖进正文、或者直接粘贴都行。会自动压缩，用你的令牌存到站里，再插进正文。</span>
           <input type="file" id="wdImgFile" accept="image/*" multiple hidden />
         </div>
@@ -149,7 +157,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           <p class="muted small">令牌只存这台设备的浏览器 localStorage，只在发布时发给 api.github.com。共用电脑的话，用完记得清除。</p>
         </div>
         <div id="wdTokenSaved" hidden>
-          <span>🔑 令牌已保存（<span id="wdTokenHint"></span>），点「直接发布」就行。</span>
+          <span><span set:html={icon('key')} /> 令牌已保存（<span id="wdTokenHint"></span>），点「直接发布」就行。</span>
           <button type="button" class="wd-clear" id="wdTokenClear">清除令牌</button>
         </div>
       </div>
@@ -275,6 +283,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
   </style>
 
   <script>
+    import { icon } from '../lib/icons';
     function initWriteDesk() {
       const root = document.getElementById('writeDesk');
       if (!root || root.dataset.ready) return;
@@ -307,6 +316,10 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
 
       const esc = (s: string) => s.replace(/[&<>"']/g, (c) =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+      // 心情 → 图标：datalist 只存纯文字，心情值渲染时再配图标（旧数据带 emoji 前缀的也先去掉再匹配）
+      const MOOD_ICONS: Record<string, string> = { '折腾中': 'sparkle', '听歌': 'music', '发呆': 'coffee', '夜里想想': 'moon', '记一下': 'pin', '还不错': 'smile' };
+      const moodKey = (m: string) => m.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+      const metaSpan = (m: string) => { const k = moodKey(m); const pinned = m === '已顶置'; return `<span class="${pinned ? 'wd-badge' : ''}">${pinned ? icon('pin', 14) + ' ' : MOOD_ICONS[k] ? icon(MOOD_ICONS[k], 14) + ' ' : ''}${esc(MOOD_ICONS[k] ? k : m)}</span>`; };
       const pad = (n: number) => String(n).padStart(2, '0');
       const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
       const clock = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
@@ -457,12 +470,12 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           const tags = parseTags(els.postTags.value);
           if (title) head += `<div class="wd-pv-title">${esc(title)}</div>`;
           const meta = [dateStr, els.category.value.trim() || '日常随笔', ...tags.map((t) => `#${t}`)];
-          head += `<div class="wd-pv-meta">${els.pinned.checked ? '<span class="wd-pv-pin">📌 置顶</span>' : ''}${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
+          head += `<div class="wd-pv-meta">${els.pinned.checked ? `<span class="wd-pv-pin">${icon('pin', 14)} 置顶</span>` : ''}${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
           if (desc) head += `<p class="wd-pv-lead">${esc(desc)}</p>`;
         } else {
           const tags = parseTags(els.noteTags.value);
           const meta = [dateStr, els.mood.value.trim(), ...tags.map((t) => `#${t}`)].filter(Boolean);
-          head += `<div class="wd-pv-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`;
+          head += `<div class="wd-pv-meta">${meta.map((m) => metaSpan(m)).join('')}</div>`;
         }
         const body = kind === 'post' ? els.postBody.value : els.noteBody.value;
         const html = renderMd(body);
@@ -818,7 +831,7 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
           sayErr('图没存进去，可能是网络或图片格式的问题。换一张再试，正文没受影响。');
         } finally {
           imgBtn.disabled = false;
-          imgBtn.textContent = '🖼 插入图片';
+          imgBtn.innerHTML = icon('image') + ' 插入图片';
         }
       }
       imgBtn.addEventListener('click', () => imgFile.click());
@@ -956,11 +969,11 @@ const MOODS = ['✨ 折腾中', '♪ 听歌', '☕ 发呆', '🌙 夜里想想',
         const row = (it: any) => {
           const busy = manageBusy === it.path;
           const meta = [it.date, it.kind === 'post' ? it.category : it.mood,
-            it.pinned ? '📌 已顶置' : '', it.draft ? '草稿（站上看不到）' : ''].filter(Boolean);
+            it.pinned ? '已顶置' : '', it.draft ? '草稿（站上看不到）' : ''].filter(Boolean);
           return `<div class="wd-row">
             <div class="wd-row-main">
               <div class="wd-row-title">${esc(it.title)}</div>
-              <div class="wd-row-meta">${meta.map((m) => `<span class="${String(m).includes('📌') ? 'wd-badge' : ''}">${esc(String(m))}</span>`).join('')}</div>
+              <div class="wd-row-meta">${meta.map((m) => metaSpan(String(m))).join('')}</div>
             </div>
             <div class="wd-row-btns">
               <button type="button" data-act="edit" data-kind="${it.kind}" data-path="${esc(it.path)}" ${busy ? 'disabled' : ''}>编辑</button>

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROFILE, PHOTO_WALLS } from '../data/site';
 import { url } from '../lib/posts';
+import { icon } from '../lib/icons';
 // 编辑个人资料：本地保存立即生效（只这台设备）；用 GitHub 令牌发布到仓库后全站生效。
 ---
 <BaseLayout
@@ -12,9 +13,9 @@ import { url } from '../lib/posts';
 >
   <section class="pf" id="profileDesk">
     <div class="pf-head">
-      <h1>☺ 编辑资料</h1>
+      <h1><span set:html={icon('user')} /> 编辑资料</h1>
       <p>头像、网名、简介都在这儿改。左边改，右边马上能看到个人卡长什么样。<b>存到本机</b>是立刻生效、只有这台设备看得到；<b>发布到全站</b>要用你的 GitHub 令牌提交一次，约一分钟后所有访客看到的都是新资料。</p>
-      <p class="muted small"><a href={url('/write/')}>✎ 去写作台写一笔 →</a></p>
+      <p class="muted small"><a href={url('/write/')}><span set:html={icon('pen')} /> 去写作台写一笔 →</a></p>
     </div>
 
     <div class="pf-grid">
@@ -67,7 +68,7 @@ import { url } from '../lib/posts';
             </div>
           </div>
           <div id="pfTokenSaved" hidden>
-            <span>🔑 令牌已保存（<span id="pfTokenHint"></span>），点「发布到全站」就行。</span>
+            <span><span set:html={icon('key')} /> 令牌已保存（<span id="pfTokenHint"></span>），点「发布到全站」就行。</span>
             <button type="button" class="pf-clear" id="pfTokenClear">清除令牌</button>
           </div>
         </div>
@@ -80,7 +81,7 @@ import { url } from '../lib/posts';
           <div class="pf-card-banner"></div>
           <img id="pfCardAvatar" class="pf-card-avatar" width="160" height="160" alt="" />
           <div class="pf-card-name" id="pfCardName"></div>
-          <p class="pf-card-bio"><span id="pfCardBio"></span><br /><span class="small" id="pfCardLocWrap" hidden>📍 <span id="pfCardLoc"></span></span></p>
+          <p class="pf-card-bio"><span id="pfCardBio"></span><br /><span class="small" id="pfCardLocWrap" hidden><span set:html={icon('pin', 14)} /> <span id="pfCardLoc"></span></span></p>
           <p class="pf-card-motto" id="pfCardMotto"></p>
           <div class="pf-card-links" id="pfCardLinks"></div>
         </div>
