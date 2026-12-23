@@ -76,7 +76,16 @@ function initPlayer() {
   const seek = $('pSeek') as HTMLInputElement, vol = $('pVol') as HTMLInputElement;
   const cur = $('pCur'), dur = $('pDur'), player = $('player');
   const badge = document.getElementById('pBadge');
+  const fab = document.getElementById('pFab');
   let stallTimer: ReturnType<typeof setTimeout> | undefined;
+  // 小圆钮（非音乐页唯一可见的播放控制）和大播放条保持同一状态
+  const syncFab = () => {
+    if (!fab) return;
+    const playing = !audio!.paused && !!audio!.src;
+    fab.innerHTML = playing ? icon('pause') : icon('play');
+    fab.classList.toggle('playing', playing);
+    fab.setAttribute('aria-label', playing ? '暂停音乐' : (audio!.src ? '继续播放' : '去音乐页挑一首歌'));
+  };
 
   const current = () => state.list[state.index] as Track | undefined;
   const emitState = () => document.dispatchEvent(new CustomEvent('loong:state', {
@@ -95,7 +104,7 @@ function initPlayer() {
     }));
     emitState();
     if (canSkip) setTimeout(() => { if (state.wantPlay) playAt(state.index + 1); }, 650);
-    else { state.wantPlay = false; toggle.innerHTML = icon('play'); player.classList.remove('playing'); }
+    else { state.wantPlay = false; toggle.innerHTML = icon('play'); player.classList.remove('playing'); syncFab(); }
   }
 
   function playAt(i: number) {
@@ -142,16 +151,17 @@ function initPlayer() {
     }
   }
   toggle.addEventListener('click', togglePlay);
+  fab?.addEventListener('click', togglePlay);
   $('pPrev').addEventListener('click', () => { state.failures = 0; playAt(state.index - 1); });
   $('pNext').addEventListener('click', () => { state.failures = 0; playAt(state.index + 1); });
   audio.addEventListener('play', () => {
-    toggle.innerHTML = icon('pause'); player.classList.add('playing'); emitState();
+    toggle.innerHTML = icon('pause'); player.classList.add('playing'); syncFab(); emitState();
   });
   audio.addEventListener('playing', () => {
-    state.failures = 0; clearTimeout(stallTimer); emitState();
+    state.failures = 0; clearTimeout(stallTimer); syncFab(); emitState();
   });
   audio.addEventListener('pause', () => {
-    toggle.innerHTML = icon('play'); player.classList.remove('playing'); clearTimeout(stallTimer); emitState();
+    toggle.innerHTML = icon('play'); player.classList.remove('playing'); clearTimeout(stallTimer); syncFab(); emitState();
   });
   audio.addEventListener('error', () => { if (state.wantPlay && audio!.src) failAndSkip('media-error'); });
   const armStall = () => {
@@ -197,6 +207,7 @@ function initPlayer() {
       navigator.mediaSession.setActionHandler('nexttrack', () => playAt(state.index + 1));
     }
   } catch {}
+  syncFab();
   window.__loongPlayer = {
     setList(list: Track[], index = 0) { state.list = list; state.failures = 0; playAt(index); },
     playAt,
