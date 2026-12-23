@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Player from '../components/Player.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { NAV, SITE, WALLS, WALL_CATS, PROFILE } from '../data/site';
+import { NAV, NAV_GROUPS, SITE, WALLS, WALL_CATS, PROFILE } from '../data/site';
 import { allPosts, taxonomy, url } from '../lib/posts';
 import { icon, hasIcon } from '../lib/icons';
 import '../styles/global.css';
@@ -137,7 +137,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     } catch (e) {}
   </script>
 </head>
-<body>
+<body data-page={headKey}>
   <a class="skip-link" href="#main">跳到正文</a>
   <div class="aurora" aria-hidden="true"></div>
   <canvas id="dynWall" aria-hidden="true"></canvas>
@@ -149,19 +149,24 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       <button class="iconbtn square" id="menuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer" set:html={icon('menu')} />
       <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
       <nav class="main" aria-label="主导航">
-        {NAV.slice(0, 8).map((n) => (
+        {NAV.filter((n) => n.group === 'core').map((n) => (
           <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}>{n.label}</a>
         ))}
         <details class="more-nav">
-          <summary class={NAV.slice(8).some((n) => isActive(n.href)) ? 'active' : ''}>更多 ▾</summary>
+          <summary class={NAV.filter((n) => n.group !== 'core').some((n) => isActive(n.href)) ? 'active' : ''}>更多 ▾</summary>
           <div class="more-menu">
-            {NAV.slice(8).map((n) => (
-              <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}><span set:html={icon(n.icon, 15)} />{n.label}</a>
+            {NAV_GROUPS.map((g) => (
+              <>
+                <p class="more-group">{g.label}</p>
+                {NAV.filter((n) => n.group === g.id).map((n) => (
+                  <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}><span set:html={icon(n.icon, 15)} />{n.label}</a>
+                ))}
+              </>
             ))}
           </div>
         </details>
       </nav>
-      <button class="iconbtn hide-m" id="searchBtn"><span set:html={icon('search', 15)} /> 搜索 <kbd>Ctrl K</kbd></button>
+      <button class="iconbtn search-btn hide-m" id="searchBtn"><span set:html={icon('search', 15)} /> 搜索 <kbd>Ctrl K</kbd></button>
       <button class="iconbtn square search-m" id="searchBtnM" aria-label="搜索" set:html={icon('search')} />
       <button class="iconbtn square" id="wallBtn" aria-label="外观设置" title="外观设置" set:html={icon('image')} />
       <button class="iconbtn square" id="themeBtn" aria-label="切换明暗" title="切换明暗" set:html={icon('moon')} />
@@ -177,8 +182,16 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
       </div>
       <p class="muted small" data-profile="bio">{PROFILE.bio}</p>
       <nav aria-label="移动导航">
-        {NAV.map((n) => (
+        {NAV.filter((n) => n.group === 'core').map((n) => (
           <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span set:html={icon(n.icon, 15)} />{n.label}</a>
+        ))}
+        {NAV_GROUPS.map((g) => (
+          <>
+            <p class="drawer-group">{g.label}</p>
+            {NAV.filter((n) => n.group === g.id).map((n) => (
+              <a class={`dlink ${isActive(n.href) ? 'active' : ''}`} href={url(n.href)}><span set:html={icon(n.icon, 15)} />{n.label}</a>
+            ))}
+          </>
         ))}
       </nav>
     </div>
@@ -208,29 +221,30 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     </div>
 
     <footer class="site">
-      <div class="foot-big" aria-hidden="true"><span data-profile="name">{PROFILE.name}</span><em>的小站</em> <span class="mark" set:html={icon('star', 20)} /> 慢慢收集，认真生活</div>
       <div class="foot-grid">
         <div>
           <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
           <p class="muted" style="max-width:340px" data-profile="bio">{PROFILE.bio}</p>
-          <p class="muted small" id="wallLine">天文台头顶就是银河，站里最耐看的一张。</p>
+          <p class="muted small">慢慢收集，认真生活。</p>
         </div>
-        <div>
-          <h4>导航</h4>
-          {NAV.slice(0, 5).map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
-        </div>
-        <div>
-          <h4>探索</h4>
-          {NAV.slice(5).map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
-        </div>
-        <div>
-          <h4>订阅与源码</h4>
-          <a class="flink" href={url('/subscribe/')}>RSS 订阅</a>
-          <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
-          <a class="flink" data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener">GitHub</a>
-          <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
-          <a class="flink" href={url('/write/')}><span set:html={icon('pen', 14)} /> 写一笔</a>
-          <a class="flink" href={url('/profile/')}><span set:html={icon('smile', 14)} /> 编辑资料</a>
+        <div class="foot-links">
+          <div>
+            <h4>导航</h4>
+            {NAV.filter((n) => n.group === 'core').map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
+          </div>
+          <div>
+            <h4>更多</h4>
+            {NAV.filter((n) => n.group !== 'core').map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
+          </div>
+          <div>
+            <h4>订阅与源码</h4>
+            <a class="flink" href={url('/subscribe/')}>RSS 订阅</a>
+            <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
+            <a class="flink" data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener">GitHub</a>
+            <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
+            <a class="flink" href={url('/write/')}><span set:html={icon('pen', 14)} /> 写一笔</a>
+            <a class="flink" href={url('/profile/')}><span set:html={icon('smile', 14)} /> 编辑资料</a>
+          </div>
         </div>
       </div>
       <div class="foot-bottom">
