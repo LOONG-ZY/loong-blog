@@ -2180,3 +2180,99 @@ h1 .ic, h2 .ic, h3 .ic{width:.95em;height:.95em}
 .star-btn .ic{width:17px;height:17px;margin-right:6px}
 .cmd-item .ic{width:17px;height:17px;margin-right:9px}
 @media (max-width:640px){.iconbtn .ic{width:19px;height:19px}}
+
+/* ===== v14：导航层级 / 迷你播放钮 / 双列页脚 / 工具分组 / 紧凑项目卡 / 音乐音源分组 / 留言板收窄 ===== */
+
+/* --- 顶栏：当前项改成淡色底，不再是实心大药丸；搜索按钮加粗边框，更醒目但不抢 --- */
+nav.main a.active{background:var(--primary-container);color:var(--on-primary-container);font-weight:800}
+.more-nav summary.active{background:var(--primary-container);color:var(--on-primary-container);font-weight:800}
+.search-btn{border-width:1.5px;min-width:132px;justify-content:center}
+.more-group{margin:8px 14px 2px;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+.more-group:first-child{margin-top:4px}
+.more-menu{min-width:196px}
+.drawer-group{margin:18px 16px 4px;font-size:12.5px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+
+/* --- 播放器：完整条只在音乐页；其他页只留右下角一个小圆钮 --- */
+.player-fab{position:fixed;right:20px;bottom:20px;z-index:100;width:56px;height:56px;border-radius:50%;
+  border:0;background:var(--primary);color:var(--on-primary);font-size:19px;cursor:pointer;
+  box-shadow:var(--shadow-lg);display:none;place-items:center;transition:transform .2s}
+.player-fab:hover{transform:scale(1.07)}
+.player-fab.playing{box-shadow:var(--shadow-lg),0 0 26px color-mix(in srgb,var(--seed) 45%,transparent)}
+body:not([data-page="music"]) .player{display:none}
+body:not([data-page="music"]) .player-fab{display:grid}
+body{padding-bottom:48px}
+body[data-page="music"]{padding-bottom:152px}
+@media(max-width:520px){.player-fab{width:52px;height:52px;right:16px;bottom:16px}}
+
+/* --- 页脚：去掉通栏大字，改成双列（简介 + 三组链接并排），不再占一屏 --- */
+.foot-big{display:none}
+footer.site{padding:30px 40px 20px;margin-top:44px}
+.foot-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px}
+.foot-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.foot-bottom{margin-top:20px;padding-top:14px}
+@media(max-width:920px){.foot-grid{grid-template-columns:1fr}.foot-links{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){footer.site{padding:26px 22px 18px}.foot-links{grid-template-columns:1fr 1fr}}
+
+/* --- 边栏：GitHub / RSS / 关于我三个按钮收紧 --- */
+.social a{padding:6px 12px;font-size:12.5px}
+
+/* --- 首页 Bento：今日星签卡收紧，不再留大片空白 --- */
+.bento{gap:14px}
+.bento-daily{padding:20px 22px;overflow:hidden}
+.bento-daily .daily-pick-title{font-size:clamp(20px,2.4vw,26px);line-height:1.35;margin:8px 0 6px}
+.bento-daily p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px}
+.bento-daily .row{margin-top:auto}
+
+/* --- 工具页：按用途分组，每组一个小标题；卡片加高加字号，不再全堆一屏 --- */
+.tool-group{margin-bottom:6px}
+.tool-group-title{font-family:var(--font-serif);font-size:21px;margin:28px 4px 4px;display:flex;align-items:center;gap:12px}
+.tool-group-title::after{content:"";flex:1;height:1px;background:var(--outline-soft)}
+.tool-group-sub{color:var(--muted);font-size:14px;margin:0 4px 16px}
+.tools-grid .card{padding:28px}
+.tools-grid .card h2{font-size:19px}
+.tools-grid textarea{font-size:15px;min-height:110px}
+.gh-strip{display:flex;gap:16px;align-items:center;padding:22px 24px}
+.gh-strip img{width:60px;height:60px;border-radius:50%;flex:none;object-fit:cover;background:var(--surface3)}
+.gh-strip .gh-who{min-width:0;flex:1}
+.gh-strip .gh-who b{font-size:17px}
+.gh-strip .gh-who p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gh-strip .gh-nums{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gh-strip .gh-nums span{background:var(--surface2);border:1px solid var(--outline-soft);border-radius:999px;padding:5px 12px;font-size:13px}
+.gh-strip .gh-nums b{color:var(--primary)}
+
+/* --- 项目页：GitHub 卡片带头像与详情；项目卡改成横向紧凑行 --- */
+.gh-card-head{display:flex;gap:16px;align-items:flex-start}
+.gh-avatar{width:64px;height:64px;border-radius:50%;flex:none;object-fit:cover;background:var(--surface3);border:2px solid var(--surface)}
+.gh-card-head .gh-who{min-width:0;flex:1}
+.gh-card-head .gh-who h2{margin:0}
+.gh-card-head .gh-who p{margin:6px 0 0}
+.projgrid{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+.proj{flex-direction:row;align-items:stretch}
+.proj .cover{width:132px;flex:none;height:auto;min-height:132px}
+.proj .cover img{height:100%}
+.proj .status{top:8px;right:8px;padding:3px 10px;font-size:11px}
+.proj .body{padding:16px 18px}
+.proj h2{font-size:17px;margin-bottom:6px}
+.proj p{font-size:14px;line-height:1.65;margin-bottom:10px}
+.proj .chips{margin-bottom:12px !important}
+.proj .btn{padding:8px 16px;min-height:38px;font-size:13.5px}
+@media(max-width:520px){.proj .cover{width:96px;min-height:96px}}
+
+/* --- 音乐页：音源按“能听整首 / 补充”分组，按钮加大；歌行加高加字号 --- */
+.music-source-groups{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.music-source-group{border:1px solid var(--outline-soft);border-radius:20px;padding:12px;background:color-mix(in srgb,var(--surface2) 60%,transparent)}
+.music-group-label{margin:0 6px 8px;font-size:12.5px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.music-source-group .music-seg{width:100%;flex-wrap:wrap}
+.music-seg button{flex:1 1 auto;padding:12px 16px;font-size:15px}
+.music-track-main{padding:13px 16px}
+.music-track-main img,.music-noimg{width:64px;height:64px}
+.music-track-info b{font-size:16px}
+.music-track-info span{font-size:13.5px}
+.music-plays{flex:none;font-family:var(--font-mono);font-size:12px;color:var(--faint);white-space:nowrap}
+@media(max-width:820px){.music-source-groups{grid-template-columns:1fr}.music-seg{overflow-x:visible}}
+
+/* --- 留言板：Giscus 卡片收窄居中，不再满屏松散 --- */
+.gb-card{max-width:700px;margin-inline:auto}
+.envelope-wall{max-width:700px;margin-inline:auto}
+.envelope{padding:22px 20px 16px}
+.envelope p{margin:20px 0 10px}
