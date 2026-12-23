@@ -12,21 +12,26 @@ export const SITE = {
   startDate: '2026-12-14',
 };
 
+// 导航分组：core 只留 6 个常去的放顶栏；content（内容）和 site（站点）收进“更多”层级菜单。
 export const NAV = [
-  { label: '首页', href: '/', icon: 'home' },
-  { label: '归档', href: '/archive/', icon: 'archive' },
-  { label: '分类', href: '/categories/', icon: 'folder' },
-  { label: '音乐', href: '/music/', icon: 'music' },
-  { label: '相册', href: '/gallery/', icon: 'image' },
-  { label: '放映', href: '/film/', icon: 'film' },
-  { label: '项目', href: '/projects/', icon: 'star' },
-  { label: '工具', href: '/tools/', icon: 'tools' },
-  { label: '友链', href: '/friends/', icon: 'heart' },
-  { label: '短札', href: '/notes/', icon: 'pen' },
-  { label: '追番书单', href: '/shelf/', icon: 'book' },
-  { label: '留言板', href: '/guestbook/', icon: 'mail' },
-  { label: '关于', href: '/about/', icon: 'moon' },
-];
+  { label: '首页', href: '/', icon: 'home', group: 'core' },
+  { label: '归档', href: '/archive/', icon: 'archive', group: 'core' },
+  { label: '分类', href: '/categories/', icon: 'folder', group: 'core' },
+  { label: '音乐', href: '/music/', icon: 'music', group: 'core' },
+  { label: '相册', href: '/gallery/', icon: 'image', group: 'core' },
+  { label: '放映', href: '/film/', icon: 'film', group: 'core' },
+  { label: '短札', href: '/notes/', icon: 'pen', group: 'content' },
+  { label: '追番书单', href: '/shelf/', icon: 'book', group: 'content' },
+  { label: '留言板', href: '/guestbook/', icon: 'mail', group: 'content' },
+  { label: '友链', href: '/friends/', icon: 'heart', group: 'content' },
+  { label: '项目', href: '/projects/', icon: 'star', group: 'site' },
+  { label: '工具', href: '/tools/', icon: 'tools', group: 'site' },
+  { label: '关于', href: '/about/', icon: 'moon', group: 'site' },
+] as const;
+export const NAV_GROUPS = [
+  { id: 'content', label: '内容' },
+  { id: 'site', label: '站点' },
+] as const;
 
 // 主题壁纸：风景（年轻梦幻）/动漫（真动漫人物）/卡通（Q版可爱人物）/动态。照片与插画来源见 credit，相册页有署名区。
 export const WALL_CATS = [
@@ -138,8 +143,8 @@ export const PROJECTS = [
 export const FRIENDS = [
   { name: '松坂日记', desc: '本站的样子参考了它，质感确实好。', url: 'https://blog.mysqil.com', glyph: '松' },
   { name: 'RyuChan', desc: '我 Star 的博客模板，这个站的起点就是它。', url: 'https://github.com/kobaridev/RyuChan', glyph: 'R' },
-  { name: 'KoBariDev', desc: '欲买桂花同载酒~', url: 'https://blog.131714.xyz', glyph: 'K' },
   { name: 'Astro', desc: '本站用的框架，官网在这儿。', url: 'https://astro.build', glyph: 'A' },
+  { name: 'Xiaozhang', desc: '没有后端没有数据库，文字和图片都老实躺在 GitHub 仓库里。', url: 'https://blog.131714.xyz/', glyph: 'X' },
 ];
 
 // 时间线 / 动态：真实节点；新动态往最前面加。
