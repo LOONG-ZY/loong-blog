@@ -3,22 +3,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { icon } from '../lib/icons';
 ---
 <BaseLayout title="工具" pageTitle="工具箱" pageDesc="几个能直接用的小工具：番茄钟、格式化、字数统计、密码、配色、正则、文本整理、随机抽取。全在浏览器本地跑，不上传、不联网。" crumb="首页 / 工具">
-  <div class="card reveal">
-    <h2><span set:html={icon('github')} /> GitHub</h2>
-    <div id="ghCard" class="muted">正在读取 LOONG-ZY 的公开数据…</div>
+  <div class="card reveal gh-strip" id="ghCard">
+    <img id="ghAvatar" src="/avatar.webp" alt="LOONG-ZY 的头像" width="60" height="60" />
+    <div class="gh-who">
+      <b id="ghName">LOONG-ZY</b>
+      <p id="ghBio">正在读取 GitHub 公开数据…</p>
+      <div class="gh-nums" id="ghNums"></div>
+    </div>
+    <a class="btn tonal" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">去仓库看看</a>
   </div>
 
-
-  <div class="grid2 tools-grid">
-    <div class="card reveal">
-      <h2><span set:html={icon('tomato')} /> 番茄钟</h2>
-      <div id="pomoTime" class="pomo">25:00</div>
-      <div class="row">
-        <button class="primary" id="pomoStart">开始</button>
-        <button class="ghost" id="pomoReset">重置</button>
-        <button class="ghost" data-pomo="5">休息 5 分钟</button>
-      </div>
-    </div>
+  <section class="tool-group" aria-label="写东西">
+    <h2 class="tool-group-title"><span set:html={icon('pen')} /> 写东西</h2>
+    <p class="tool-group-sub">数数、排版、理一理文字，写完直接复制走。</p>
+    <div class="grid2 tools-grid">
     <div class="card reveal">
       <h2><span set:html={icon('pen')} /> 字数统计</h2>
       <textarea id="wcText" rows="4" placeholder="把文字粘贴到这里"></textarea>
@@ -29,6 +27,27 @@ import { icon } from '../lib/icons';
       <textarea id="mdText" rows="4"># 标题&#10;&#10;这是 **粗体** 和 *斜体*。</textarea>
       <div id="mdOut" class="result"></div>
     </div>
+    <div class="card reveal tool-wide">
+      <h2><span set:html={icon('text')} /> 文本整理</h2>
+      <p class="muted">名单、关键词、链接，一行一个，粘进来就能去重、排序、去空行，整理完点复制直接用。</p>
+      <textarea id="txText" rows="4" placeholder="一行一个，粘贴要整理的文本">香蕉&#10;苹果&#10;香蕉&#10;&#10;橙子&#10;苹果</textarea>
+      <p class="row">
+        <button class="primary" id="txDedupe">去重</button>
+        <button class="ghost" id="txSort">排序</button>
+        <button class="ghost" id="txTrim">去空行</button>
+        <button class="ghost" id="txRev">倒序</button>
+        <button class="ghost" id="txCopy">复制结果</button>
+      </p>
+      <div id="txOut" class="result"></div>
+      <div id="txCount" class="muted"></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="tool-group" aria-label="格式转换">
+    <h2 class="tool-group-title"><span set:html={icon('code')} /> 格式转换</h2>
+    <p class="tool-group-sub">JSON、Base64、时间戳、正则，贴进来就出结果。</p>
+    <div class="grid2 tools-grid">
     <div class="card reveal">
       <h2><span set:html={icon('code')} /> JSON 格式化</h2>
       <textarea id="jsonText" rows="4" placeholder='{"hello":"world"}'></textarea>
@@ -46,6 +65,52 @@ import { icon } from '../lib/icons';
       <div id="tsNow" class="muted"></div>
       <p class="row"><span class="grow"><input id="tsInput" placeholder="输入秒级时间戳" /></span><button class="primary" id="tsBtn">转换</button></p>
       <div id="tsOut" class="result"></div>
+    </div>
+    <div class="card reveal tool-wide">
+      <h2><span set:html={icon('code')} /> 正则测试器</h2>
+      <p class="muted">写个正则、贴段文字，匹配到的地方会实时标出来。常用的几个点一下就能填进去。</p>
+      <div class="row"><span class="grow"><input id="rePat" placeholder="正则，如 \d{4}-\d{2}-\d{2}" value="\d+" /></span>
+        <label><input type="checkbox" id="reG" checked /> 全局</label>
+        <label><input type="checkbox" id="reI" /> 忽略大小写</label>
+        <label><input type="checkbox" id="reM" /> 多行</label>
+      </div>
+      <div class="re-chips row">
+        <button class="ghost" data-re="\w+@[\w.-]+\.[a-z]{2,}">邮箱</button>
+        <button class="ghost" data-re="1[3-9]\d{9}">手机号</button>
+        <button class="ghost" data-re="https?://[^\s]+">网址</button>
+        <button class="ghost" data-re="[\u4e00-\u9fa5]+">中文</button>
+        <button class="ghost" data-re="\d{4}-\d{2}-\d{2}">日期</button>
+      </div>
+      <textarea id="reText" rows="3" placeholder="要测试的文字">今天 2026-12-20，电话 13812345678，邮箱 hi@example.com，订单号 8848。</textarea>
+      <div id="reOut" class="result"></div>
+      <div id="reCount" class="muted"></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="tool-group" aria-label="随手用">
+    <h2 class="tool-group-title"><span set:html={icon('tools')} /> 随手用</h2>
+    <p class="tool-group-sub">计时、密码、配色、抽一个，点开就能用。</p>
+    <div class="grid2 tools-grid">
+    <div class="card reveal">
+      <h2><span set:html={icon('tomato')} /> 番茄钟</h2>
+      <div id="pomoTime" class="pomo">25:00</div>
+      <div class="row">
+        <button class="primary" id="pomoStart">开始</button>
+        <button class="ghost" id="pomoReset">重置</button>
+        <button class="ghost" data-pomo="5">休息 5 分钟</button>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h2><span set:html={icon('dice')} /> 随机抽取</h2>
+      <p class="muted">吃饭不知道吃什么、抽签不知道抽谁，写进来抽一个。骰子和硬币不用写，直接摇。</p>
+      <textarea id="rkText" rows="3" placeholder="一行一个候选项">拉面&#10;饺子&#10;盖饭&#10;麻辣烫&#10;沙拉</textarea>
+      <p class="row">
+        <button class="primary" id="rkPick">抽一个</button>
+        <button class="ghost" id="rkDice">摇骰子</button>
+        <button class="ghost" id="rkCoin">抛硬币</button>
+      </p>
+      <div id="rkOut" class="result rk-out">还没抽，等你点一下</div>
     </div>
 
     <div class="card reveal tool-wide">
@@ -77,53 +142,8 @@ import { icon } from '../lib/icons';
       <p class="row"><button class="primary" id="colCopyHex">复制 HEX</button><button class="ghost" id="colCopyRgb">复制 RGB</button></p>
     </div>
 
-    <div class="card reveal tool-wide">
-      <h2><span set:html={icon('code')} /> 正则测试器</h2>
-      <p class="muted">写个正则、贴段文字，匹配到的地方会实时标出来。常用的几个点一下就能填进去。</p>
-      <div class="row"><span class="grow"><input id="rePat" placeholder="正则，如 \d{4}-\d{2}-\d{2}" value="\d+" /></span>
-        <label><input type="checkbox" id="reG" checked /> 全局</label>
-        <label><input type="checkbox" id="reI" /> 忽略大小写</label>
-        <label><input type="checkbox" id="reM" /> 多行</label>
-      </div>
-      <div class="re-chips row">
-        <button class="ghost" data-re="\w+@[\w.-]+\.[a-z]{2,}">邮箱</button>
-        <button class="ghost" data-re="1[3-9]\d{9}">手机号</button>
-        <button class="ghost" data-re="https?://[^\s]+">网址</button>
-        <button class="ghost" data-re="[\u4e00-\u9fa5]+">中文</button>
-        <button class="ghost" data-re="\d{4}-\d{2}-\d{2}">日期</button>
-      </div>
-      <textarea id="reText" rows="3" placeholder="要测试的文字">今天 2026-12-20，电话 13812345678，邮箱 hi@example.com，订单号 8848。</textarea>
-      <div id="reOut" class="result"></div>
-      <div id="reCount" class="muted"></div>
     </div>
-
-    <div class="card reveal tool-wide">
-      <h2><span set:html={icon('text')} /> 文本整理</h2>
-      <p class="muted">名单、关键词、链接，一行一个，粘进来就能去重、排序、去空行，整理完点复制直接用。</p>
-      <textarea id="txText" rows="4" placeholder="一行一个，粘贴要整理的文本">香蕉&#10;苹果&#10;香蕉&#10;&#10;橙子&#10;苹果</textarea>
-      <p class="row">
-        <button class="primary" id="txDedupe">去重</button>
-        <button class="ghost" id="txSort">排序</button>
-        <button class="ghost" id="txTrim">去空行</button>
-        <button class="ghost" id="txRev">倒序</button>
-        <button class="ghost" id="txCopy">复制结果</button>
-      </p>
-      <div id="txOut" class="result"></div>
-      <div id="txCount" class="muted"></div>
-    </div>
-
-    <div class="card reveal tool-wide">
-      <h2><span set:html={icon('dice')} /> 随机抽取</h2>
-      <p class="muted">吃饭不知道吃什么、抽签不知道抽谁，写进来抽一个。骰子和硬币不用写，直接摇。</p>
-      <textarea id="rkText" rows="3" placeholder="一行一个候选项">拉面&#10;饺子&#10;盖饭&#10;麻辣烫&#10;沙拉</textarea>
-      <p class="row">
-        <button class="primary" id="rkPick">抽一个</button>
-        <button class="ghost" id="rkDice">摇骰子</button>
-        <button class="ghost" id="rkCoin">抛硬币</button>
-      </p>
-      <div id="rkOut" class="result rk-out">还没抽，等你点一下</div>
-    </div>
-  </div>
+  </section>
 
   <script>
     import { icon } from '../lib/icons';
@@ -144,19 +164,29 @@ import { icon } from '../lib/icons';
     };
     const randInt = (n: number) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 
-    // GitHub 数据
+    // GitHub 数据：官方 API（users + repos），带头像与详细数字
     (async () => {
       try {
         const [u, r] = await Promise.all([
           fetch('https://api.github.com/users/LOONG-ZY').then(x => { if (!x.ok) throw 0; return x.json(); }),
           fetch('https://api.github.com/repos/LOONG-ZY/loong-blog').then(x => { if (!x.ok) throw 0; return x.json(); }),
         ]);
-        $('ghCard').innerHTML =
-          `<b>${esc(u.login)}</b> · 公开仓库 ${u.public_repos} · 关注者 ${u.followers}<br>` +
-          `博客仓库 <a href="${esc(r.html_url)}" target="_blank" rel="noopener">${esc(r.full_name)}</a> · ${r.private ? 'Private' : 'Public'} · ${icon('star', 14)} ${r.stargazers_count} · ${esc(r.language || '')}<br>` +
-          `<span class="muted">${esc(r.description || '')}</span>`;
+        const av = document.getElementById('ghAvatar') as HTMLImageElement | null;
+        if (av && u.avatar_url) av.src = u.avatar_url;
+        const name = document.getElementById('ghName');
+        if (name) name.textContent = u.name || u.login;
+        const bio = document.getElementById('ghBio');
+        if (bio) bio.textContent = r.description || u.bio || '本站的源码仓库，实时从 GitHub 读的。';
+        const nums = document.getElementById('ghNums');
+        if (nums) nums.innerHTML =
+          `<span><b>${u.public_repos ?? '—'}</b> 公开仓库</span>` +
+          `<span><b>${u.followers ?? '—'}</b> 关注者</span>` +
+          `<span>${icon('star', 13)} <b>${r.stargazers_count ?? '—'}</b> Star</span>` +
+          `<span>⑂ <b>${r.forks_count ?? '—'}</b> Fork</span>` +
+          `<span>${esc(r.language || 'Astro')}</span>`;
       } catch {
-        $('ghCard').innerHTML = 'GitHub 数据暂时读不到，可直接打开 <a href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">github.com/LOONG-ZY/loong-blog</a> 查看。';
+        const bio = document.getElementById('ghBio');
+        if (bio) bio.textContent = 'GitHub 数据这次没读到（api.github.com 没连上），点右边直接去仓库看也一样。';
       }
     })();
 

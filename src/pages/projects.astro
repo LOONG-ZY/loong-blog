@@ -6,19 +6,23 @@ import { icon } from '../lib/icons';
 ---
 <BaseLayout title="项目" pageTitle="项目" pageDesc="我在折腾的几个东西，有的还在更新，有的已经收起来了。" crumb="首页 / 项目">
   <div class="card reveal gh-card" id="ghCard">
-    <div class="row" style="justify-content:space-between">
-      <div>
+    <div class="gh-card-head">
+      <img class="gh-avatar" id="ghAvatar" src="/avatar.webp" alt="LOONG-ZY 的头像" width="64" height="64" />
+      <div class="gh-who">
         <h2 style="margin:0"><span set:html={icon('code')} /> LOONG-ZY/loong-blog</h2>
-        <p class="muted" style="margin:6px 0 0" id="ghDesc">本站的源码仓库，Star 数这些是实时从 GitHub 读的。</p>
+        <p class="muted" style="margin:6px 0 0" id="ghDesc">本站的源码仓库，数字是实时从 GitHub 官方 API 读的。</p>
+        <p class="muted small" style="margin:4px 0 0"><span id="ghOwner">LOONG-ZY</span> · <span id="ghCreated">建于 2026-12-14</span></p>
       </div>
       <a class="btn primary" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">去仓库看看</a>
     </div>
     <div class="gh-stats" id="ghStats">
       <span><span set:html={icon('star', 14)} /> <b data-gh="stars">—</b> Star</span>
       <span>⑂ <b data-gh="forks">—</b> Fork</span>
+      <span>👁 <b data-gh="watchers">—</b> 关注</span>
       <span>● <b data-gh="lang">Astro</b></span>
       <span>◷ 更新 <b data-gh="updated">—</b></span>
       <span>◎ <b data-gh="issues">—</b> Issues</span>
+      <span><b data-gh="license">—</b></span>
     </div>
     <p class="muted small" id="ghNote">正在读取 GitHub 实时数据…</p>
   </div>
@@ -31,22 +35,44 @@ import { icon } from '../lib/icons';
         const el = card.querySelector(`[data-gh="${k}"]`);
         if (el) el.textContent = v;
       };
-      try {
-        const r = await fetch('https://api.github.com/repos/LOONG-ZY/loong-blog', { headers: { Accept: 'application/vnd.github+json' } });
-        if (!r.ok) throw new Error('bad');
-        const d = await r.json();
+      const fill = (u: any, d: any) => {
+        const av = document.getElementById('ghAvatar') as HTMLImageElement | null;
+        if (av && u?.avatar_url) av.src = u.avatar_url;
+        const owner = document.getElementById('ghOwner');
+        if (owner && u) owner.textContent = `${u.name || u.login} · ${u.public_repos ?? '—'} 个公开仓库 · ${u.followers ?? '—'} 个关注者`;
         set('stars', String(d.stargazers_count ?? 0));
         set('forks', String(d.forks_count ?? 0));
+        set('watchers', String(d.subscribers_count ?? d.watchers_count ?? 0));
         set('lang', d.language || 'Astro');
         set('issues', String(d.open_issues_count ?? 0));
+        set('license', d.license?.spdx_id || d.license?.name || '未声明 License');
         set('updated', d.pushed_at ? new Date(d.pushed_at).toLocaleDateString('zh-CN') : '—');
+        const created = document.getElementById('ghCreated');
+        if (created && d.created_at) created.textContent = `建于 ${new Date(d.created_at).toLocaleDateString('zh-CN')}`;
         if (d.description) document.getElementById('ghDesc')!.textContent = d.description;
-        document.getElementById('ghNote')!.textContent = '刚从 GitHub 读的，新鲜的。';
+      };
+      // 先用上次读到的缓存顶上，API 读不到时也不留一排“—”
+      try {
+        const cached = JSON.parse(localStorage.getItem('loong-gh-cache') || 'null');
+        if (cached?.repo) { fill(cached.user, cached.repo); }
+      } catch {}
+      try {
+        const [u, d] = await Promise.all([
+          fetch('https://api.github.com/users/LOONG-ZY', { headers: { Accept: 'application/vnd.github+json' } }).then((x) => { if (!x.ok) throw new Error('bad'); return x.json(); }),
+          fetch('https://api.github.com/repos/LOONG-ZY/loong-blog', { headers: { Accept: 'application/vnd.github+json' } }).then((x) => { if (!x.ok) throw new Error('bad'); return x.json(); }),
+        ]);
+        fill(u, d);
+        try { localStorage.setItem('loong-gh-cache', JSON.stringify({ user: u, repo: d, at: Date.now() })); } catch {}
+        document.getElementById('ghNote')!.textContent = '刚从 GitHub 官方 API 读的，新鲜的。';
       } catch {
-        document.getElementById('ghNote')!.textContent = 'GitHub 那边暂时读不到，先看下面几张卡片吧。';
+        const note = document.getElementById('ghNote')!;
+        note.textContent = localStorage.getItem('loong-gh-cache')
+          ? '这次没连上 api.github.com，上面是上次读到的数字，点右上角去仓库看实时的也一样。'
+          : '这次没连上 api.github.com，点右上角去仓库看实时的也一样。';
       }
     }
     document.addEventListener('astro:page-load', initGh);
+    initGh();
   </script>
   <div class="projgrid">
     {PROJECTS.map((p) => (

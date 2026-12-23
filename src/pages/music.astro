@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { icon } from '../lib/icons';
 ---
-<BaseLayout title="音乐" pageTitle="音乐" pageDesc="电台打开即听，全是能听整首的歌。主流歌只有 30 秒试听，放最后面了。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
+<BaseLayout title="音乐" pageTitle="音乐" pageDesc="Audius 精选全是能听整首的好歌，点一首就开始；电台打开即听。主流歌只有 30 秒试听，放最后面了。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
 <!-- 正在播放：大唱片 + 氛围光 -->
 <section class="music-hero" id="musicHero">
 <div class="music-hero-glow" aria-hidden="true"></div>
@@ -20,18 +20,27 @@ import { icon } from '../lib/icons';
 <button class="music-ctl" id="heroNext" aria-label="下一首"><span set:html={icon('next')} /></button>
 <a class="music-ext" id="heroExt" href="#" target="_blank" rel="noopener" hidden>去原平台听全曲 <span set:html={icon('external', 14)} /></a>
 </div>
-<p class="music-boundary">这里的歌都能听整首：<b>电台、开放全曲、Audius、典藏和本地文件，随便听完整首。</b>主流版权歌只有官方 30 秒试听，放最后面了，想听完整版点「去原平台」。</p>
+<p class="music-boundary">这里的歌都能听整首：<b>电台、Audius 精选、典藏和本地文件，随便听完整首。</b>主流版权歌只有官方 30 秒试听，放最后面了，想听完整版点「去原平台」。</p>
 </div>
 </section>
 
 <div class="card music-card">
-<div class="seg music-seg" role="group" aria-label="选择音源">
-<button class="on" data-source="radio"><span set:html={icon('radio')} /> 电台 · 打开即听</button>
-<button data-source="openverse"><span set:html={icon('leaf')} /> 开放全曲</button>
-<button data-source="audius"><span set:html={icon('sliders')} /> Audius</button>
+<div class="music-source-groups">
+<div class="music-source-group">
+<p class="music-group-label">能听整首</p>
+<div class="seg music-seg" role="group" aria-label="能听整首的音源">
+<button data-source="radio"><span set:html={icon('radio')} /> 电台 · 打开即听</button>
+<button class="on" data-source="audius"><span set:html={icon('sliders')} /> Audius 精选</button>
 <button data-source="archive"><span set:html={icon('book')} /> 典藏全曲</button>
+</div>
+</div>
+<div class="music-source-group">
+<p class="music-group-label">补充</p>
+<div class="seg music-seg" role="group" aria-label="补充音源">
 <button data-source="local"><span set:html={icon('folder')} /> 本地文件</button>
 <button data-source="itunes"><span set:html={icon('headphones')} /> 主流试听 · 30 秒</button>
+</div>
+</div>
 </div>
 <p class="music-source-note" id="sourceNote"></p>
 <p class="row music-search-row">
@@ -67,23 +76,28 @@ import { icon } from '../lib/icons';
 
 <script>
 import { icon } from '../lib/icons';
-/* ============ 音乐页 v3 ============
-音源（全部合法公开来源，不抓取版权歌曲）：
-- 电台：16 台精选公开电台流（lofi/爵士/古典/电子/摇滚…）+ Radio Browser 目录搜索，打开即听
-- 开放全曲：Openverse（CC 授权，含 Jamendo 等）完整曲目；Openverse 匿名接口极不稳定（429 限流数小时、403 Cloudflare、超时都常见），且中文流行歌名在 CC 库里根本没有——所以任何失败或 0 结果都自动用 Audius 同类全曲顶上，Audius 再不行用典藏顶上，绝不留空
-- Audius：开放平台完整曲目，热门榜单支持风格分类 + 换一批（offset 分页）
-- 典藏全曲：Internet Archive Free Music Archive 收藏，完整曲目，metadata 取音频文件
+/* ============ 音乐页 v4 ============
+音源（全部是带官方文档的公开 API，不抓取版权歌曲，不用匿名接口）：
+- 电台：16 台精选公开电台流（lofi/爵士/古典/电子/摇滚…）+ Radio Browser 官方目录 API 搜索，打开即听
+- Audius 精选：Audius 官方 API（api.audius.co/v1）。默认“精选推荐”不直接拿全站热榜（全是重型电子/Dubstep），
+  而是按 lofi / chill piano / lofi hip hop / ambient 四个方向搜官方 API，按播放量排序取最好听的 24 首；
+  只留能直接播的（is_streamable 且未上锁），上锁/付费的曲目直接过滤掉，不放进列表。风格 chips 切官方热榜（genre 参数）
+- 典藏全曲：Internet Archive 官方 API（advancedsearch + metadata），Free Music Archive 收藏，完整曲目
 - 本地文件：拖放/选择，本机播放
-- 主流试听：iTunes 官方 30 秒试听，放最后一位，仅作补充
-歌词：LRCLIB，标题清洗 + 模糊搜索 + 缓存（旧版 esc 作用域 bug 已修） */
+- 主流试听：iTunes Search API 官方 30 秒试听，放最后一位，仅作补充
+每个音源失败或 0 结果都有兜底文案和下一个音源可切，绝不留空转圈。
+歌词：LRCLIB，标题清洗 + 模糊搜索 + 缓存 */
 const esc = (s: string) =>
 String(s?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]!));
 const fmtDur = (sec?: number) =>
 sec && Number.isFinite(sec)? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`: '';
+const fmtPlays = (n?: number) =>
+!n ? '' : n >= 10000 ? `▶ ${(n / 10000).toFixed(1)}万` : n >= 1000 ? `▶ ${(n / 1000).toFixed(1)}k` : `▶ ${n}`;
 
 type Track = {
 title: string; artist: string; src: string; cover?: string;
 badge?: string; link?: string; live?: boolean; duration?: number; source?: string;
+plays?: number;
 };
 
 const CURATED_RADIO: Track[] = [
@@ -112,17 +126,11 @@ placeholder: '搜电台，如 lofi / jazz / chill / classical',
 chips: ['lofi', 'jazz', 'chillout', 'classical', 'ambient', 'electronic', 'rock'],
 hotLabel: '精选电台',
 },
-openverse: {
-note: '开放授权的完整曲目，随便听整首。开放曲库不太稳，打不开或搜不到时会自动给你找 Audius / 典藏的同类全曲顶上。',
-placeholder: '搜开放全曲，如 lofi / piano / jazz / ambient',
-chips: ['lofi', 'piano', 'jazz', 'ambient', 'acoustic'],
-hotLabel: '随便来点',
-},
 audius: {
-note: 'Audius 上的完整曲目，电子和 lofi 居多。点下面风格可以换榜单，主流歌手这儿基本搜不到。',
-placeholder: '搜 Audius，如 lofi / house / piano',
+note: 'Audius 官方 API 上的完整曲目。精选推荐是按 lofi / 轻钢琴 / 氛围四个方向挑的、播放量最高的 24 首，点一首就开始，不用等。点下面风格可以换官方热榜，主流歌手这儿基本搜不到。',
+placeholder: '搜 Audius，如 lofi / piano / jazz / chill',
 chips: ['全部', '电子', '嘻哈', '流行', '摇滚', '爵士'],
-hotLabel: '今日热门',
+hotLabel: '精选推荐',
 },
 archive: {
 note: 'Internet Archive 典藏里的免费音乐，全是整首，独立、民谣、古典居多，搜歌名或歌手名。',
@@ -195,27 +203,6 @@ lastErr = new Error('empty');
 throw lastErr || new Error('radio failed');
 }
 
-async function searchOpenverse(q: string): Promise<Track[]> {
-const term = q || ['lofi', 'piano', 'jazz', 'ambient'][Math.floor(Math.random() * 4)];
-const page = q ? 1 : hotPage + 1;
-const d = await fetchJSON(
-`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(term)}&categories=music&page=${page}&page_size=24&filter_dead=false`,
-);
-if ((d as any)?.detail) { const e: any = new Error('throttled'); e.status = 429; throw e; }
-return (d.results || [])
-.filter((x: any) => x.url && (x.duration || 0) >= 60000)
-.map((x: any) => ({
-title: String(x.title || '未命名').replace(/\s+/g, ' ').trim(),
-artist: x.creator || 'Openverse',
-src: x.url,
-cover: x.thumbnail || undefined,
-badge: `全曲 · CC ${String(x.license || '').toUpperCase()}`.trim(),
-link: x.foreign_landing_url || undefined,
-duration: x.duration? Math.round(x.duration / 1000): undefined,
-source: 'openverse',
-}));
-}
-
 /* Internet Archive 典藏：Free Music Archive 收藏，全曲免费。
 搜歌名/歌手名；热门按下载量排序。每个条目再读一次 metadata 拿音频文件。 */
 async function searchArchive(q: string): Promise<Track[]> {
@@ -283,40 +270,41 @@ catch (e) { lastErr = e;}
 }
 throw lastErr || new Error('audius failed');
 }
-const mapAudius = (arr: any[]): Track[] => (arr || []).map((x: any) => ({
-title: x.title, artist: x.user?.name || 'Audius',
-src: `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=LOONG_BLOG`,
+/* Audius 官方 API 映射：只留能直接播的曲目。
+is_streamable 为 false 或 is_stream_gated（上锁/付费）的一律过滤，不放进列表；
+优先用 API 返回的签名流地址，没有才拼官方 stream 端点。 */
+const mapAudius = (arr: any[]): Track[] => (arr || [])
+.filter((x: any) => x && x.is_streamable !== false && !x.is_stream_gated && (x.duration || 0) >= 30)
+.map((x: any) => ({
+title: String(x.title || '未命名').replace(/\s+/g, ' ').trim(),
+artist: x.user?.name || 'Audius',
+src: x.stream?.url || `https://api.audius.co/v1/tracks/${x.id}/stream?app_name=LOONG_BLOG`,
 cover: x.artwork?.['480x480'] || x.artwork?.['150x150'],
 badge: '全曲', duration: x.duration || undefined, source: 'audius',
 link: x.permalink? `https://audius.co${x.permalink}`: undefined,
+plays: Number(x.play_count) || undefined,
 }));
 
-/* 开放全曲兜底链：Openverse 失败（429/403/超时）或 0 结果时，
-先用 Audius 同类全曲顶上，再不行用典藏顶上，绝不留空列表。
-中文流行歌名在 CC 库里根本没有，Audius/典藏也大概率没有，
-这时如实告诉用户去试听源或原平台，而不是假装搜不到是 bug。 */
-async function fallbackFullTracks(term: string, reason: string): Promise<{ list: Track[]; note: string }> {
+/* 精选推荐：不直接拿全站热榜（重型电子居多），按四个耐听方向搜官方 API，
+各取播放量最高的几首，去重后按播放量排，凑满 24 首。 */
+async function searchAudiusCurated(): Promise<Track[]> {
+const queries = ['lofi beats', 'chill piano', 'lofi hip hop', 'ambient piano'];
+// 四个方向并行搜，哪个方向失败也不拖垮整张精选
+const results = await Promise.all(queries.map(async (q) => {
 try {
-const d = await audiusFetch(`tracks/search?query=${encodeURIComponent(term)}&app_name=LOONG_BLOG`);
-const list = mapAudius((d.data || []).slice(0, 24));
-if (list.length) return { list, note: `${reason}，先给你找了 Audius 的同类全曲，照样能听整首。` };
-} catch { /* Audius 也不行，试典藏 */ }
-try {
-const list = await searchArchive(term);
-if (list.length) return { list, note: `${reason}，Audius 也没找到，先给你找了典藏里的同类全曲，照样能听整首。` };
-} catch { /* 掉到底 */ }
-return { list: [], note: `${reason}，Audius 和典藏里也没找到「${term}」。主流歌的完整版不在这些免费库里，可以去「主流试听」听 30 秒，或点 ↗ 去原平台听全曲。` };
+const d = await audiusFetch(`tracks/search?query=${encodeURIComponent(q)}&app_name=LOONG_BLOG`);
+return mapAudius((d.data || []).sort((a: any, b: any) => (b.play_count || 0) - (a.play_count || 0))).slice(0, 8);
+} catch { return [] as Track[]; }
+}));
+const seen = new Set<string>();
+const out: Track[] = [];
+for (const list of results) for (const t of list) {
+if (seen.has(t.src)) continue;
+seen.add(t.src);
+out.push(t);
 }
-
-async function searchOpenverseFull(q: string): Promise<{ list: Track[]; note: string }> {
-const term = q || 'lofi';
-try {
-const list = await searchOpenverse(q);
-if (list.length) return { list, note: '' };
-return await fallbackFullTracks(term, `开放曲库里没有「${q || term}」`);
-} catch {
-return await fallbackFullTracks(term, '开放曲库这会儿打不开');
-}
+out.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+return out.slice(0, 24);
 }
 
 async function loadTracks(kind: 'search' | 'hot' | 'more') {
@@ -325,7 +313,7 @@ const status = $('musicStatus');
 const q = ($('musicQuery') as HTMLInputElement).value.trim();
 if (kind === 'more') hotPage++;
 else hotPage = 0;
-if (kind === 'search' &&!q && source!== 'radio' && source!== 'openverse' && source!== 'archive') {
+if (kind === 'search' &&!q && source!== 'radio' && source!== 'archive') {
 status.textContent = '先输入关键词，或者点「精选推荐」直接听。';
 return;
 }
@@ -334,21 +322,18 @@ let note = '';
 try {
 let list: Track[] = [];
 if (source === 'radio') list = await searchRadio(kind === 'hot' || kind === 'more' ? '': q);
-else if (source === 'openverse') {
-const r = await searchOpenverseFull(kind === 'hot' || kind === 'more' ? '': q);
-list = r.list;
-note = r.note;
-}
 else if (source === 'itunes') list = await searchItunes(kind === 'hot' || kind === 'more' ? '周杰伦': q);
 else if (source === 'archive') list = await searchArchive(kind === 'hot' || kind === 'more' ? '': q);
 else if (source === 'audius') {
 if (kind === 'search') {
 const d = await audiusFetch(`tracks/search?query=${encodeURIComponent(q)}&app_name=LOONG_BLOG`);
+list = mapAudius((d.data || []).sort((a: any, b: any) => (b.play_count || 0) - (a.play_count || 0)).slice(0, 24));
+if (!list.length) note = `Audius 里没有「${q}」。主流歌的完整版不在这个免费库里，可以去「主流试听」听 30 秒，或点 ↗ 去原平台听全曲。`;
+} else if (audiusGenre) {
+const d = await audiusFetch(`tracks/trending?app_name=LOONG_BLOG&limit=24&offset=${hotPage * 24}&genre=${encodeURIComponent(audiusGenre)}`);
 list = mapAudius((d.data || []).slice(0, 24));
 } else {
-const genre = audiusGenre ? `&genre=${encodeURIComponent(audiusGenre)}` : '';
-const d = await audiusFetch(`tracks/trending?app_name=LOONG_BLOG&limit=24&offset=${hotPage * 24}${genre}`);
-list = mapAudius((d.data || []).slice(0, 24));
+list = await searchAudiusCurated();
 }
 }
 if (seq!== searchSeq) return;
@@ -386,6 +371,7 @@ ${t.cover? `<img src="${esc(t.cover)}" alt="" loading="lazy" decoding="async" on
 <span>${esc(t.artist)}</span>
 </span>
 ${t.badge? `<span class="music-badge">${esc(t.badge)}</span>`: ''}
+${t.plays? `<span class="music-plays">${fmtPlays(t.plays)}</span>`: ''}
 ${t.live? '<span class="music-dur live">LIVE</span>': t.duration? `<span class="music-dur">${fmtDur(t.duration)}</span>`: ''}
 <span class="music-play-ic">${t.src === playing? icon('music'): icon('play')}</span>
 </button>
@@ -420,7 +406,7 @@ return;
 input.value = chip;
 loadTracks('search');
 }));
-$('musicMore').hidden = !['openverse', 'audius', 'archive'].includes(next);
+$('musicMore').hidden = !['audius', 'archive'].includes(next);
 const isLocal = next === 'local';
 $('musicDrop').hidden =!isLocal;
 document.querySelector('.music-search-row')?.toggleAttribute('hidden', isLocal);
@@ -670,7 +656,7 @@ $('lyricsBox').addEventListener('click', (e) => {
 const line = (e.target as HTMLElement).closest('.lyric-line[data-t]') as HTMLElement | null;
 if (line) player()?.seekTo?.(Number(line.dataset.t));
 });
-setSource('radio');
+setSource('audius');
 syncHero();
 autoLyrics(player()?.getState?.().track);
 }
