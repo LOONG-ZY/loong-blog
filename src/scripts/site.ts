@@ -1114,7 +1114,7 @@ function initPage() {
     btn.addEventListener('click', async () => {
       let prof: any = null;
       try { prof = JSON.parse(localStorage.getItem('loong-profile') || 'null'); } catch {}
-      const card = `✦ ${prof?.name || siteName().replace(/ 的小站$/, '')} 的小站 · ${prof?.motto || '慢慢收集，认真生活'}\n${prof?.bio || 'AI Agent / 音乐 / 实用工具'}\nhttps://77544.bbroot.com/`;
+      const card = `✦ ${prof?.name || siteName().replace(/ 的小站$/, '')} 的小站 · ${prof?.motto || '慢慢收集，认真生活'}\n${prof?.bio || 'AI Agent / 音乐 / 实用工具'}\nhttps://lo-ong.us.ci/`;
       try { await navigator.clipboard.writeText(card); btn.textContent = '✓ 名片已复制'; } catch { btn.textContent = '复制失败'; }
       setTimeout(() => (btn.textContent = '复制名片'), 2200);
     });
