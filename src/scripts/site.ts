@@ -66,7 +66,19 @@ function applyLocalProfile() {
 
 /* ---------- 播放器（跨页持久，失败自动跳下一首） ---------- */
 function initPlayer() {
-  if (window.__loongPlayer) return window.__loongPlayer;
+  if (window.__loongPlayer) {
+    // 换页后持久化节点可能被重建：闭包绑的是旧节点就认不到了，
+    // 小圆钮会变成没监听的摆设。节点换了就停掉旧音频、丢掉旧单例、
+    // 按新节点重建，曲目由下面的 sessionStorage 恢复补回来。
+    const liveAudio = document.getElementById('pAudio');
+    const liveFab = document.getElementById('pFab');
+    if (liveAudio && liveFab && (liveAudio !== (window.__loongPlayer as any)._audio || liveFab !== (window.__loongPlayer as any)._fab)) {
+      try { (window.__loongPlayer as any)._audio?.pause(); } catch {}
+      window.__loongPlayer = undefined;
+    } else {
+      return window.__loongPlayer;
+    }
+  }
   const audio = document.getElementById('pAudio') as HTMLAudioElement | null;
   if (!audio) return null;
   const state: { list: Track[]; index: number; failures: number; wantPlay: boolean } =
@@ -85,6 +97,48 @@ function initPlayer() {
     fab.innerHTML = playing ? icon('pause') : icon('play');
     fab.classList.toggle('playing', playing);
     fab.setAttribute('aria-label', playing ? '暂停音乐' : (audio!.src ? '继续播放' : '去音乐页挑一首歌'));
+  };
+
+  /* 小圆钮“就地播/停”失效的根因：曲目只活在内存闭包和 <audio> 上，
+     换页一旦走整页加载（刷新、地址栏输入、从外部链接进来），或持久化
+     节点被重建，audio.src 就是空的，小圆钮只能按“无曲目”跳去音乐页。
+     把当前曲目 + 列表 + 进度存到 sessionStorage（只活一个标签页会话，
+     关掉就忘），换页时恢复成“已暂停、有曲目”状态，小圆钮点一下就
+     在原地继续播，不再跳转。本地文件是 blob: 地址，换页就失效，不存。 */
+  const PLAYER_STORE_KEY = 'loong-player-state';
+  let pendingSeek: number | null = null;
+  let lastSavedAt = 0;
+  const savePlayerState = () => {
+    try {
+      const t = current();
+      if (!t?.src || t.src.startsWith('blob:')) { sessionStorage.removeItem(PLAYER_STORE_KEY); return; }
+      const clean = (x: Track) => ({ title: x.title, artist: x.artist, src: x.src, cover: x.cover, badge: x.badge, link: x.link, live: x.live, duration: x.duration, source: x.source });
+      sessionStorage.setItem(PLAYER_STORE_KEY, JSON.stringify({
+        list: state.list.filter((x) => x.src && !x.src.startsWith('blob:')).slice(0, 100).map(clean),
+        index: state.index, time: current()?.live ? 0 : audio!.currentTime || 0,
+      }));
+    } catch {}
+  };
+  const restorePlayerState = () => {
+    if (audio!.src) return;
+    let saved: any = null;
+    try { saved = JSON.parse(sessionStorage.getItem(PLAYER_STORE_KEY) || 'null'); } catch {}
+    const list = (saved?.list || []).filter((x: any) => x?.src && !String(x.src).startsWith('blob:'));
+    const t = list[saved?.index] as Track | undefined;
+    if (!t) { try { sessionStorage.removeItem(PLAYER_STORE_KEY); } catch {} return; }
+    state.list = list; state.index = saved.index;
+    state.wantPlay = false;
+    audio!.src = t.src;
+    title.textContent = t.title;
+    artist.textContent = t.artist;
+    if (badge) { badge.textContent = t.badge || ''; badge.hidden = !t.badge; }
+    disc.innerHTML = t.cover ? `<img src="${esc(t.cover)}" alt="">` : icon('music');
+    seek.disabled = !!t.live;
+    dur.textContent = t.live ? 'LIVE' : fmtTime(t.duration || NaN);
+    cur.textContent = fmtTime(saved.time || 0);
+    seek.value = t.duration ? String(Math.min(100, ((saved.time || 0) / t.duration) * 100)) : '0';
+    if (!t.live && Number(saved.time) > 0) pendingSeek = Number(saved.time);
+    emitState();
   };
 
   const current = () => state.list[state.index] as Track | undefined;
@@ -137,6 +191,7 @@ function initPlayer() {
       if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') return;
       failAndSkip(String(err?.name || err));
     });
+    savePlayerState();
   }
   function togglePlay() {
     if (!audio!.src) { location.href = `${BASE}/music/`; return; }
@@ -162,6 +217,7 @@ function initPlayer() {
   });
   audio.addEventListener('pause', () => {
     toggle.innerHTML = icon('play'); player.classList.remove('playing'); clearTimeout(stallTimer); syncFab(); emitState();
+    savePlayerState();
   });
   audio.addEventListener('error', () => { if (state.wantPlay && audio!.src) failAndSkip('media-error'); });
   const armStall = () => {
@@ -177,6 +233,10 @@ function initPlayer() {
   audio.addEventListener('loadedmetadata', () => {
     dur.textContent = current()?.live || !Number.isFinite(audio!.duration) ? 'LIVE' : fmtTime(audio!.duration);
     seek.disabled = !!current()?.live || !Number.isFinite(audio!.duration);
+    if (pendingSeek != null && Number.isFinite(audio!.duration)) {
+      audio!.currentTime = Math.max(0, Math.min(pendingSeek, audio!.duration - 0.5));
+      pendingSeek = null;
+    }
   });
   audio.addEventListener('timeupdate', () => {
     document.dispatchEvent(new CustomEvent('loong:time', {
@@ -185,6 +245,7 @@ function initPlayer() {
     cur.textContent = fmtTime(audio!.currentTime);
     if (Number.isFinite(audio!.duration) && audio!.duration > 0 && document.activeElement !== seek)
       seek.value = String((audio!.currentTime / audio!.duration) * 100);
+    if (!current()?.live && Date.now() - lastSavedAt > 5000) { lastSavedAt = Date.now(); savePlayerState(); }
   });
   seek.addEventListener('input', () => {
     if (Number.isFinite(audio!.duration) && audio!.duration > 0)
@@ -207,8 +268,10 @@ function initPlayer() {
       navigator.mediaSession.setActionHandler('nexttrack', () => playAt(state.index + 1));
     }
   } catch {}
+  restorePlayerState();
   syncFab();
   window.__loongPlayer = {
+    _audio: audio, _fab: fab,
     setList(list: Track[], index = 0) { state.list = list; state.failures = 0; playAt(index); },
     playAt,
     toggle: togglePlay,
