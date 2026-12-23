@@ -138,6 +138,7 @@ export const PROJECTS = [
 export const FRIENDS = [
   { name: '松坂日记', desc: '本站的样子参考了它，质感确实好。', url: 'https://blog.mysqil.com', glyph: '松' },
   { name: 'RyuChan', desc: '我 Star 的博客模板，这个站的起点就是它。', url: 'https://github.com/kobaridev/RyuChan', glyph: 'R' },
+  { name: 'KoBariDev', desc: '欲买桂花同载酒~', url: 'https://blog.131714.xyz', glyph: 'K' },
   { name: 'Astro', desc: '本站用的框架，官网在这儿。', url: 'https://astro.build', glyph: 'A' },
 ];
 
