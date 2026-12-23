@@ -18,3 +18,5 @@ import { icon } from '../lib/icons';
   <input class="vol" type="range" id="pVol" min="0" max="100" value="80" aria-label="音量" />
   <audio id="pAudio" preload="none"></audio>
 </div>
+<!-- 非音乐页只留这个小圆钮：点一下播放/暂停，没在播歌时点它去音乐页挑。完整播放条只在音乐页出现。 -->
+<button class="player-fab" id="pFab" transition:persist="player-fab" aria-label="播放或暂停音乐" set:html={icon('play')} />
