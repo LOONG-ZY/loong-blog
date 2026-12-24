@@ -147,7 +147,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
   <header class="topbar">
     <div class="topbar-in">
       <button class="iconbtn square" id="menuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer" set:html={icon('menu')} />
-      <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
+      <a class="brand" href={url('/')}><span class="mark" set:html={icon('logo', 22)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
       <nav class="main" aria-label="主导航">
         {NAV.filter((n) => n.group === 'core').map((n) => (
           <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}>{n.label}</a>
@@ -156,17 +156,17 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
           <summary class={NAV.filter((n) => n.group !== 'core').some((n) => isActive(n.href)) ? 'active' : ''}>更多 ▾</summary>
           <div class="more-menu">
             {NAV_GROUPS.map((g) => (
-              <>
+              <div class="more-col">
                 <p class="more-group">{g.label}</p>
                 {NAV.filter((n) => n.group === g.id).map((n) => (
                   <a href={url(n.href)} class={isActive(n.href) ? 'active' : ''}><span set:html={icon(n.icon, 15)} />{n.label}</a>
                 ))}
-              </>
+              </div>
             ))}
           </div>
         </details>
       </nav>
-      <button class="iconbtn search-btn hide-m" id="searchBtn"><span set:html={icon('search', 15)} /> 搜索 <kbd>Ctrl K</kbd></button>
+      <button class="iconbtn search-btn hide-m" id="searchBtn"><span set:html={icon('search', 15)} /> 搜文章 / 板块 <kbd>Ctrl K</kbd></button>
       <button class="iconbtn square search-m" id="searchBtnM" aria-label="搜索" set:html={icon('search')} />
       <button class="iconbtn square" id="wallBtn" aria-label="外观设置" title="外观设置" set:html={icon('image')} />
       <button class="iconbtn square" id="themeBtn" aria-label="切换明暗" title="切换明暗" set:html={icon('moon')} />
@@ -177,7 +177,7 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     <div class="scrim" data-drawer-close></div>
     <div class="panel-in">
       <div class="row" style="justify-content:space-between">
-        <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
+        <a class="brand" href={url('/')}><span class="mark" set:html={icon('logo', 20)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
         <button class="iconbtn square" data-drawer-close aria-label="关闭菜单" set:html={icon('close')} />
       </div>
       <p class="muted small" data-profile="bio">{PROFILE.bio}</p>
@@ -223,27 +223,28 @@ const ogAbs = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site
     <footer class="site">
       <div class="foot-grid">
         <div>
-          <a class="brand" href={url('/')}><span class="mark" set:html={icon('star', 16)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
+          <a class="brand" href={url('/')}><span class="mark" set:html={icon('logo', 20)} /><span data-profile="name">{PROFILE.name}</span> <em>的小站</em></a>
           <p class="muted" style="max-width:340px" data-profile="bio">{PROFILE.bio}</p>
           <p class="muted small">慢慢收集，认真生活。</p>
         </div>
         <div class="foot-links">
           <div>
             <h4>导航</h4>
-            {NAV.filter((n) => n.group === 'core').map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
+            <div class="flinks-2col">
+              {NAV.filter((n) => n.group === 'core').map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
+            </div>
           </div>
           <div>
-            <h4>更多</h4>
-            {NAV.filter((n) => n.group !== 'core').map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
-          </div>
-          <div>
-            <h4>订阅与源码</h4>
-            <a class="flink" href={url('/subscribe/')}>RSS 订阅</a>
-            <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
-            <a class="flink" data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener">GitHub</a>
-            <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
-            <a class="flink" href={url('/write/')}><span set:html={icon('pen', 14)} /> 写一笔</a>
-            <a class="flink" href={url('/profile/')}><span set:html={icon('smile', 14)} /> 编辑资料</a>
+            <h4>更多与订阅</h4>
+            <div class="flinks-2col">
+              {NAV.filter((n) => n.group !== 'core').map((n) => <a class="flink" href={url(n.href)}>{n.label}</a>)}
+              <a class="flink" href={url('/subscribe/')}>RSS 订阅</a>
+              <a class="flink" href={url('/sitemap.xml')}>站点地图</a>
+              <a class="flink" data-profile-link="github" href={PROFILE.links.github} target="_blank" rel="noopener">GitHub</a>
+              <a class="flink" href={SITE.repo} target="_blank" rel="noopener">本站源码</a>
+              <a class="flink" href={url('/write/')}><span set:html={icon('pen', 14)} /> 写一笔</a>
+              <a class="flink" href={url('/profile/')}><span set:html={icon('smile', 14)} /> 编辑资料</a>
+            </div>
           </div>
         </div>
       </div>
