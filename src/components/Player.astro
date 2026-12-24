@@ -15,7 +15,7 @@ import { icon } from '../lib/icons';
     <span class="time" id="pDur">0:00</span>
   </div>
   <button class="sbtn" id="pNext" aria-label="下一首" set:html={icon('next')} />
-  <input class="vol" type="range" id="pVol" min="0" max="100" value="80" aria-label="音量" />
+  <button class="sbtn vol-btn" id="pVolBtn" aria-label="静音" title="静音 / 恢复音量" set:html={icon('volume')} />
   <audio id="pAudio" preload="none"></audio>
 </div>
 <!-- 非音乐页只留这个小圆钮：点一下播放/暂停，没在播歌时点它去音乐页挑。完整播放条只在音乐页出现。 -->
