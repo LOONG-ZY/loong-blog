@@ -85,7 +85,8 @@ function initPlayer() {
     { list: [], index: -1, failures: 0, wantPlay: false };
   const $ = (id: string) => document.getElementById(id)!;
   const title = $('pTitle'), artist = $('pArtist'), toggle = $('pToggle'), disc = $('pDisc');
-  const seek = $('pSeek') as HTMLInputElement, vol = $('pVol') as HTMLInputElement;
+  const seek = $('pSeek') as HTMLInputElement;
+  const volBtn = document.getElementById('pVolBtn') as HTMLButtonElement | null;
   const cur = $('pCur'), dur = $('pDur'), player = $('player');
   const badge = document.getElementById('pBadge');
   const fab = document.getElementById('pFab');
@@ -251,15 +252,30 @@ function initPlayer() {
     if (Number.isFinite(audio!.duration) && audio!.duration > 0)
       audio!.currentTime = (Number(seek.value) / 100) * audio!.duration;
   });
-  vol.addEventListener('input', () => {
-    audio!.volume = Number(vol.value) / 100;
-    try { localStorage.setItem('loong-volume', vol.value); } catch {}
+  // 音量只留一个小按钮：点一下静音，再点恢复到上次的音量；进度条是唯一横条
+  const syncVolBtn = () => {
+    if (!volBtn) return;
+    const muted = audio!.muted || audio!.volume === 0;
+    volBtn.innerHTML = icon(muted ? 'mute' : 'volume');
+    volBtn.setAttribute('aria-label', muted ? '恢复音量' : '静音');
+    volBtn.setAttribute('title', muted ? '恢复音量' : '静音');
+  };
+  volBtn?.addEventListener('click', () => {
+    if (audio!.muted || audio!.volume === 0) {
+      audio!.muted = false;
+      const saved = Number(localStorage.getItem('loong-volume') || 80);
+      audio!.volume = saved > 0 ? Math.min(100, saved) / 100 : 0.8;
+    } else {
+      try { localStorage.setItem('loong-volume', String(Math.round(audio!.volume * 100))); } catch {}
+      audio!.muted = true;
+    }
+    syncVolBtn();
   });
   try {
     const savedVol = Number(localStorage.getItem('loong-volume'));
-    if (savedVol > 0) vol.value = String(Math.min(100, savedVol));
-  } catch {}
-  audio.volume = Number(vol.value) / 100;
+    audio.volume = savedVol > 0 ? Math.min(100, savedVol) / 100 : 0.8;
+  } catch { audio.volume = 0.8; }
+  syncVolBtn();
   try {
     if ('mediaSession' in navigator) {
       navigator.mediaSession.setActionHandler('play', togglePlay);
@@ -363,7 +379,7 @@ async function loadWeather(lat = 29.87, lon = 121.55, label = '宁波') {
       const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
       if (cached?.j) { paint(cached.j); return; }
     } catch {}
-    el.innerHTML = `<p class="muted" style="margin:0">${icon('cloudSun', 15)} 天气暂时读不到，稍后再来看看。</p>`;
+    el.innerHTML = `<p class="muted" style="margin:0">${icon('cloudSun', 15)} 今天的天气还没加载出来，点开看看也行。</p>`;
     if (moreBtn) moreBtn.hidden = true;
   }
 }
