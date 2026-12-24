@@ -25,7 +25,7 @@ const letters = [
     {enabled ? (
       <>
         <p class="muted">留言要登录 GitHub 账号，写完会存到仓库 Discussions 的「留言板」分类里，站长能看到、也能回。不登录也能看别人已经留了什么。</p>
-        <div id="giscusBox"></div>
+        <div id="giscusBox" class="giscus-wrap"></div>
       </>
     ) : (
       <>
@@ -39,8 +39,11 @@ const letters = [
   </div>
   {enabled && (
     <script define:vars={{ GISCUS }}>
+      // 主题跟着站内走：浅色用本站粉紫自定义主题，深色用 giscus 自带的 purple_dark，
+      // 白 iframe 不再和整站脱节
+      const GISCUS_LIGHT_THEME = 'https://lo-ong.us.ci/giscus-theme.css';
       function giscusTheme() {
-        return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        return document.documentElement.dataset.theme === 'dark' ? 'purple_dark' : GISCUS_LIGHT_THEME;
       }
       function syncGiscusTheme() {
         const frame = document.querySelector('iframe.giscus-frame');
