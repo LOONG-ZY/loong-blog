@@ -126,7 +126,7 @@ export const PROJECTS = [
     site: 'https://lo-ong.us.ci/',
     tags: ['Astro', 'TypeScript', 'GitHub Pages'],
     status: '持续更新',
-    cover: 'pink-clouds',
+    icon: 'logo',
   },
   {
     name: '桌面工具箱收藏',
@@ -135,7 +135,7 @@ export const PROJECTS = [
     site: '',
     tags: ['工具', '效率', '搞机'],
     status: '持续整理',
-    cover: 'anime-glow-sea',
+    icon: 'tools',
   },
 ];
 
