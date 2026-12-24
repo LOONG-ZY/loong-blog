@@ -3,24 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { icon } from '../lib/icons';
 ---
 <BaseLayout title="音乐" pageTitle="音乐" pageDesc="Audius 精选全是能听整首的好歌，点一首就开始；电台打开即听。主流歌只有 30 秒试听，放最后面了。翻到别的页面歌也不会停。" crumb="首页 / 音乐">
-<!-- 正在播放：大唱片 + 氛围光 -->
+<!-- 正在播放：紧凑一条，直接给歌名、封面和控制，不再先摆空装饰卡 -->
 <section class="music-hero" id="musicHero">
-<div class="music-hero-glow" aria-hidden="true"></div>
 <div class="music-disc-wrap">
 <div class="music-disc" id="heroDisc"><span class="music-disc-note" set:html={icon('music', 24)} /></div>
 <div class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="music-hero-main">
-<p class="music-hero-eyebrow"><span class="music-live-dot"></span><span id="heroBadge">夜晚电台</span></p>
-<h2 id="heroTitle">挑一首，或者直接开电台</h2>
-<p class="music-hero-artist" id="heroArtist">这里全是能听整首的歌，不用等歌单加载。</p>
+<p class="music-hero-eyebrow"><span class="music-live-dot"></span><span id="heroBadge">正在播放</span></p>
+<h2 id="heroTitle">还没播放，来挑一首</h2>
+<p class="music-hero-artist" id="heroArtist">下面就是 Audius 精选，点一首就开始，全是能听整首的。</p>
 <div class="music-hero-controls">
 <button class="music-ctl" id="heroPrev" aria-label="上一首"><span set:html={icon('prev')} /></button>
 <button class="music-ctl main" id="heroToggle" aria-label="播放或暂停"><span set:html={icon('play')} /></button>
 <button class="music-ctl" id="heroNext" aria-label="下一首"><span set:html={icon('next')} /></button>
 <a class="music-ext" id="heroExt" href="#" target="_blank" rel="noopener" hidden>去原平台听全曲 <span set:html={icon('external', 14)} /></a>
 </div>
-<p class="music-boundary">这里的歌都能听整首：<b>电台、Audius 精选、典藏和本地文件，随便听完整首。</b>主流版权歌只有官方 30 秒试听，放最后面了，想听完整版点「去原平台」。</p>
 </div>
 </section>
 
@@ -348,10 +346,10 @@ render();
 if (seq!== searchSeq) return;
 tracks = source === 'radio'? CURATED_RADIO: [];
 status.textContent = tracks.length
-? '目录暂时读不到，先听精选电台吧。'
+? '下面是精选电台，点一首就开始。'
 : source === 'archive'
-? '典藏这会儿连不上，换个音源或稍后再试——电台一般最稳。'
-: '这个音源暂时连不上，换个音源或稍后再试——电台一般最稳。';
+? '典藏这会儿没东西，先听电台吧，点一首就开始。'
+: '先听电台吧，点一首就开始。';
 render();
 }
 }
@@ -586,7 +584,7 @@ show(best);
 } catch {
 if (seq!== lyricSeq) return;
 lyricLines = [];
-hint.textContent = '歌词接口暂时读不到，音乐本身不受影响。';
+hint.textContent = '这首歌没有现成歌词，先听歌吧。';
 box.innerHTML = `<div class="empty"><span class="big">${icon('rain', 32)}</span>歌词没加载出来，稍后再点一次「查歌词」试试。</div>`;
 }
 }
