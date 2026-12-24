@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROJECTS } from '../data/site';
-import { url } from '../lib/posts';
 import { icon } from '../lib/icons';
 ---
 <BaseLayout title="项目" pageTitle="项目" pageDesc="我在折腾的几个东西，有的还在更新，有的已经收起来了。" crumb="首页 / 项目">
@@ -10,21 +9,21 @@ import { icon } from '../lib/icons';
       <img class="gh-avatar" id="ghAvatar" src="/avatar.webp" alt="LOONG-ZY 的头像" width="64" height="64" />
       <div class="gh-who">
         <h2 style="margin:0"><span set:html={icon('code')} /> LOONG-ZY/loong-blog</h2>
-        <p class="muted" style="margin:6px 0 0" id="ghDesc">本站的源码仓库，数字是实时从 GitHub 官方 API 读的。</p>
+        <p class="muted" style="margin:6px 0 0" id="ghDesc">本站的源码仓库，开源在 GitHub 上。</p>
         <p class="muted small" style="margin:4px 0 0"><span id="ghOwner">LOONG-ZY</span> · <span id="ghCreated">建于 2026-12-14</span></p>
       </div>
       <a class="btn primary" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">去仓库看看</a>
     </div>
-    <div class="gh-stats" id="ghStats">
-      <span><span set:html={icon('star', 14)} /> <b data-gh="stars">—</b> Star</span>
-      <span>⑂ <b data-gh="forks">—</b> Fork</span>
-      <span>👁 <b data-gh="watchers">—</b> 关注</span>
+    <!-- 数字行只有读到真实数据才出现：没读到就不摆一排破折号，卡片本身照样完整 -->
+    <div class="gh-stats" id="ghStats" hidden>
+      <span><span set:html={icon('star', 14)} /> <b data-gh="stars"></b> Star</span>
+      <span>⑂ <b data-gh="forks"></b> Fork</span>
+      <span>👁 <b data-gh="watchers"></b> 关注</span>
       <span>● <b data-gh="lang">Astro</b></span>
-      <span>◷ 更新 <b data-gh="updated">—</b></span>
-      <span>◎ <b data-gh="issues">—</b> Issues</span>
-      <span><b data-gh="license">—</b></span>
+      <span>◷ 更新 <b data-gh="updated"></b></span>
+      <span>◎ <b data-gh="issues"></b> Issues</span>
+      <span><b data-gh="license"></b></span>
     </div>
-    <p class="muted small" id="ghNote">正在读取 GitHub 实时数据…</p>
   </div>
   <script>
     async function initGh() {
@@ -39,17 +38,23 @@ import { icon } from '../lib/icons';
         const av = document.getElementById('ghAvatar') as HTMLImageElement | null;
         if (av && u?.avatar_url) av.src = u.avatar_url;
         const owner = document.getElementById('ghOwner');
-        if (owner && u) owner.textContent = `${u.name || u.login} · ${u.public_repos ?? '—'} 个公开仓库 · ${u.followers ?? '—'} 个关注者`;
+        if (owner && u) {
+          const bits = [u.name || u.login];
+          if (u.public_repos != null) bits.push(`${u.public_repos} 个公开仓库`);
+          if (u.followers != null) bits.push(`${u.followers} 个关注者`);
+          owner.textContent = bits.join(' · ');
+        }
         set('stars', String(d.stargazers_count ?? 0));
         set('forks', String(d.forks_count ?? 0));
         set('watchers', String(d.subscribers_count ?? d.watchers_count ?? 0));
         set('lang', d.language || 'Astro');
         set('issues', String(d.open_issues_count ?? 0));
         set('license', d.license?.spdx_id || d.license?.name || '未声明 License');
-        set('updated', d.pushed_at ? new Date(d.pushed_at).toLocaleDateString('zh-CN') : '—');
+        set('updated', d.pushed_at ? new Date(d.pushed_at).toLocaleDateString('zh-CN') : '');
         const created = document.getElementById('ghCreated');
         if (created && d.created_at) created.textContent = `建于 ${new Date(d.created_at).toLocaleDateString('zh-CN')}`;
         if (d.description) document.getElementById('ghDesc')!.textContent = d.description;
+        document.getElementById('ghStats')!.hidden = false;
       };
       // 先用上次读到的缓存顶上，API 读不到时也不留一排“—”
       try {
@@ -63,12 +68,8 @@ import { icon } from '../lib/icons';
         ]);
         fill(u, d);
         try { localStorage.setItem('loong-gh-cache', JSON.stringify({ user: u, repo: d, at: Date.now() })); } catch {}
-        document.getElementById('ghNote')!.textContent = '刚从 GitHub 官方 API 读的，新鲜的。';
       } catch {
-        const note = document.getElementById('ghNote')!;
-        note.textContent = localStorage.getItem('loong-gh-cache')
-          ? '这次没连上 api.github.com，上面是上次读到的数字，点右上角去仓库看实时的也一样。'
-          : '这次没连上 api.github.com，点右上角去仓库看实时的也一样。';
+        // 没连上也不留报错文案：有缓存就显示上次读到的数字，没有就只留头像+简介+去仓库的按钮
       }
     }
     document.addEventListener('astro:page-load', initGh);
@@ -77,14 +78,14 @@ import { icon } from '../lib/icons';
   <div class="projgrid">
     {PROJECTS.map((p) => (
       <article class="proj reveal">
-        <div class="cover">
-          <img src={url(`/wallpapers/thumb/${p.cover}.webp`)} alt="" loading="lazy" decoding="async" />
-          <span class="status">{p.status}</span>
-        </div>
+        <span class="proj-ic" aria-hidden="true" set:html={icon(p.icon, 26)} />
         <div class="body">
-          <h2>{p.name}</h2>
+          <div class="proj-head">
+            <h2>{p.name}</h2>
+            <span class="status">{p.status}</span>
+          </div>
           <p>{p.desc}</p>
-          <div class="chips" style="margin-bottom:18px">{p.tags.map((t) => <span class="chip">{t}</span>)}</div>
+          <div class="chips" style="margin-bottom:12px">{p.tags.map((t) => <span class="chip">{t}</span>)}</div>
           <div class="row">
             {p.site && <a class="btn primary" href={p.site} target="_blank" rel="noopener">打开站点</a>}
             <a class="btn tonal" href={p.url} target="_blank" rel="noopener">GitHub</a>
