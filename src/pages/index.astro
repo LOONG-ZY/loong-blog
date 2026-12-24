@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import StarStage from '../components/StarStage.astro';
-import { allPosts, taxonomy, url } from '../lib/posts';
+import { allPosts, taxonomy, url, coverThumbUrl } from '../lib/posts';
 import { icon, moodIcon, moodLabel } from '../lib/icons';
 const posts = await allPosts();
 const pinned = posts.filter((p) => p.data.pinned);
@@ -34,11 +34,16 @@ const CAT_ICON: Record<string, string> = {
   </section>
   <section class="bento" aria-label="今日星签与小站拼贴">
     <div class="bento-tile bento-daily reveal">
-      <span class="eyebrow-lite"><span set:html={icon('star', 14)} /> 今天先看这篇</span>
-      <a class="daily-pick-title" href={url(`/posts/${dailyPost.id}/`)}>{dailyPost.data.title}</a>
-      <p>{dailyPost.data.description}</p>
-      <p class="daily-pick-meta">{dailyPost.data.category} · {dailyPost.data.date.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} · 每天换一篇，错过也没事</p>
-      <div class="row"><a class="btn primary" href={url(`/posts/${dailyPost.id}/`)}>读这篇 →</a><a class="btn tonal" href={url('/notes/')}>翻短札</a></div>
+      <div class="daily-pick-text">
+        <span class="eyebrow-lite"><span set:html={icon('star', 14)} /> 今天先看这篇</span>
+        <a class="daily-pick-title" href={url(`/posts/${dailyPost.id}/`)}>{dailyPost.data.title}</a>
+        <p>{dailyPost.data.description}</p>
+        <p class="daily-pick-meta">{dailyPost.data.category} · {dailyPost.data.date.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} · 每天换一篇，错过也没事</p>
+        <div class="row"><a class="btn primary" href={url(`/posts/${dailyPost.id}/`)}>读这篇 →</a><a class="btn tonal" href={url('/notes/')}>翻短札</a></div>
+      </div>
+      <a class="daily-pick-cover" href={url(`/posts/${dailyPost.id}/`)} aria-label={dailyPost.data.title}>
+        <img src={coverThumbUrl(dailyPost)} alt="" loading="lazy" decoding="async" />
+      </a>
     </div>
     <div class="bento-tile bento-notes reveal">
       <b><span set:html={icon('pen')} /> 最新短札</b>
