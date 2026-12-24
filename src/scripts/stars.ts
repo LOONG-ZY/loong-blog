@@ -138,7 +138,7 @@ export function initStarMap(root: HTMLElement) {
   const catCenter = new Map<string, { x: number; y: number; color: string }>();
   cats.forEach((c, i) => {
     const a = (i / Math.max(1, cats.length)) * Math.PI * 2 - Math.PI / 2;
-    const R = 520 + (i % 2) * 120;
+    const R = 470 + (i % 2) * 100;
     catCenter.set(c, { x: Math.cos(a) * R, y: Math.sin(a) * R * 0.76, color: CAT_COLORS[i % CAT_COLORS.length] });
   });
   const perCat = new Map<string, number>();
@@ -171,7 +171,7 @@ export function initStarMap(root: HTMLElement) {
       x = Math.cos(a) * R; y = Math.sin(a) * R * 0.76; r = 3.1; color = '#cfe8ff';
     } else {
       const a = (beaconI++ / Math.max(1, beaconTotal)) * Math.PI * 2 + 0.18;
-      x = Math.cos(a) * 980; y = Math.sin(a) * 980 * 0.72; r = 11; color = CAT_COLORS[(beaconI + 2) % CAT_COLORS.length];
+      x = Math.cos(a) * 880; y = Math.sin(a) * 880 * 0.72; r = 11; color = CAT_COLORS[(beaconI + 2) % CAT_COLORS.length];
     }
     const label = n.title.length > 16 ? `${n.title.slice(0, 16)}…` : n.title;
     return { ...n, x, y, r, color, label, labelW: 0, descLines: wrapDesc(n.desc) };
@@ -288,7 +288,7 @@ export function initStarMap(root: HTMLElement) {
 
   /* ---------- 相机：target/current 阻尼滑行 ---------- */
   let W = 0, H = 0, dpr = 1;
-  const fitZoom = () => clamp(Math.min(W / 2250, H / 1680), 0.17, 0.74);
+  const fitZoom = () => clamp(Math.min(W / 2050, H / 1500), 0.17, 0.74);
   const cam: Cam = { x: 0, y: 0, lz: Math.log(0.55), rot: 0 };
   const tgt: Cam = { ...cam };
   let homeInit = false;
@@ -557,10 +557,10 @@ export function initStarMap(root: HTMLElement) {
         });
         ctx.stroke();
       }
-      const c = project(con.center.x, con.center.y - 165);
+      const c = project(con.center.x, con.center.y - 118);
       const alpha = Math.max(aGalaxy * 0.95, 0.35 * aPost);
       if (alpha > 0.03 && c.x > -90 && c.x < W + 90 && c.y > -30 && c.y < H + 30) {
-        const size = Math.round(13 + aGalaxy * 9);
+        const size = Math.round(11 + aGalaxy * 5);
         ctx.font = `700 ${size}px "Noto Sans SC",sans-serif`;
         ctx.textAlign = 'center';
         const conLabel = `✦ ${con.name}座`;
@@ -657,7 +657,7 @@ export function initStarMap(root: HTMLElement) {
       ({ beacon: 0, post: 1, note: 2 }[a.n.kind] - { beacon: 0, post: 1, note: 2 }[b.n.kind]));
     for (const job of labelJobs) {
       const { n } = job;
-      ctx.font = n.kind === 'beacon' ? '700 13.5px "Noto Sans SC",sans-serif' : '600 12.5px "Noto Sans SC",sans-serif';
+      ctx.font = n.kind === 'beacon' ? '700 12.5px "Noto Sans SC",sans-serif' : '600 12px "Noto Sans SC",sans-serif';
       if (!n.labelW) n.labelW = ctx.measureText(n.label).width;
       const ly = job.y + job.r + 9;
       const extraH = (n.kind === 'post' && aMeta > 0.04 ? 18 : 0) + (n.kind !== 'note' && aDesc > 0.04 ? n.descLines.length * 17 : 0);
