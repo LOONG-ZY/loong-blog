@@ -1,36 +1,67 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { icon } from '../lib/icons';
+// 工具清单：列表里一次看全 12 个，点一个才展开详情，不再 12 张卡并排堆满屏
+const TOOLS = [
+  { id: 'wc', name: '字数统计', desc: '粘贴文字，数数', group: '写东西', icon: 'pen' },
+  { id: 'md', name: 'Markdown 预览', desc: '写完实时看排版', group: '写东西', icon: 'book' },
+  { id: 'tx', name: '文本整理', desc: '去重、排序、去空行', group: '写东西', icon: 'text' },
+  { id: 'json', name: 'JSON 格式化', desc: '贴进来就排整齐', group: '格式转换', icon: 'code' },
+  { id: 'b64', name: 'Base64', desc: '编码 / 解码', group: '格式转换', icon: 'code' },
+  { id: 'ts', name: '时间戳', desc: '秒和日期互换', group: '格式转换', icon: 'clock' },
+  { id: 're', name: '正则测试器', desc: '写个正则实时标出来', group: '格式转换', icon: 'code' },
+  { id: 'pomo', name: '番茄钟', desc: '25 分钟专注计时', group: '随手用', icon: 'tomato' },
+  { id: 'rk', name: '随机抽取', desc: '抽一个、摇骰子', group: '随手用', icon: 'dice' },
+  { id: 'pw', name: '密码生成器', desc: '只在浏览器里生成', group: '随手用', icon: 'key' },
+  { id: 'col', name: '颜色工具', desc: '取色、配色一次给全', group: '随手用', icon: 'palette' },
+];
 ---
 <BaseLayout title="工具" pageTitle="工具箱" pageDesc="几个能直接用的小工具：番茄钟、格式化、字数统计、密码、配色、正则、文本整理、随机抽取。全在浏览器本地跑，不上传、不联网。" crumb="首页 / 工具">
   <div class="card reveal gh-strip" id="ghCard">
     <img id="ghAvatar" src="/avatar.webp" alt="LOONG-ZY 的头像" width="60" height="60" />
     <div class="gh-who">
       <b id="ghName">LOONG-ZY</b>
-      <p id="ghBio">正在读取 GitHub 公开数据…</p>
+      <p id="ghBio">本站的源码仓库，开源在 GitHub 上。</p>
       <div class="gh-nums" id="ghNums"></div>
     </div>
     <a class="btn tonal" href="https://github.com/LOONG-ZY/loong-blog" target="_blank" rel="noopener">去仓库看看</a>
   </div>
 
+  <nav class="tool-list reveal" id="toolList" aria-label="工具列表">
+    {TOOLS.map((t) => (
+      <button type="button" class="tool-item" data-tool-target={t.id}>
+        <span class="tool-item-ic" set:html={icon(t.icon, 20)} />
+        <b>{t.name}</b>
+        <span>{t.desc}</span>
+        <em>{t.group}</em>
+      </button>
+    ))}
+  </nav>
+  <p class="row tool-list-actions">
+    <button class="ghost" id="toolShowAll" type="button" aria-pressed="false">全部展开</button>
+    <span class="muted small">点一个工具，下面只展开它；想一次看全就点「全部展开」。</span>
+  </p>
+
   <section class="tool-group" aria-label="写东西">
     <h2 class="tool-group-title"><span set:html={icon('pen')} /> 写东西</h2>
     <p class="tool-group-sub">数数、排版、理一理文字，写完直接复制走。</p>
     <div class="grid2 tools-grid">
-    <div class="card reveal">
+    <div class="card reveal tool-card" data-tool="wc">
       <h2><span set:html={icon('pen')} /> 字数统计</h2>
       <textarea id="wcText" rows="4" placeholder="把文字粘贴到这里"></textarea>
       <div id="wcOut" class="muted">0 字 · 0 词</div>
     </div>
-    <div class="card reveal">
+    <div class="card reveal tool-card" data-tool="md" hidden>
       <h2><span set:html={icon('book')} /> Markdown 预览</h2>
-      <textarea id="mdText" rows="4"># 标题&#10;&#10;这是 **粗体** 和 *斜体*。</textarea>
+      <textarea id="mdText" rows="4" placeholder="在这里写 Markdown，右边实时变成排版好的样子"></textarea>
+      <p><button class="ghost small" id="mdDemo" type="button">填个例子试试</button></p>
       <div id="mdOut" class="result"></div>
     </div>
-    <div class="card reveal tool-wide">
+    <div class="card reveal tool-card tool-wide" data-tool="tx" hidden>
       <h2><span set:html={icon('text')} /> 文本整理</h2>
       <p class="muted">名单、关键词、链接，一行一个，粘进来就能去重、排序、去空行，整理完点复制直接用。</p>
-      <textarea id="txText" rows="4" placeholder="一行一个，粘贴要整理的文本">香蕉&#10;苹果&#10;香蕉&#10;&#10;橙子&#10;苹果</textarea>
+      <textarea id="txText" rows="4" placeholder="一行一个，粘贴要整理的文本"></textarea>
+      <p><button class="ghost small" id="txDemo" type="button">填个例子试试</button></p>
       <p class="row">
         <button class="primary" id="txDedupe">去重</button>
         <button class="ghost" id="txSort">排序</button>
@@ -48,40 +79,42 @@ import { icon } from '../lib/icons';
     <h2 class="tool-group-title"><span set:html={icon('code')} /> 格式转换</h2>
     <p class="tool-group-sub">JSON、Base64、时间戳、正则，贴进来就出结果。</p>
     <div class="grid2 tools-grid">
-    <div class="card reveal">
+    <div class="card reveal tool-card" data-tool="json" hidden>
       <h2><span set:html={icon('code')} /> JSON 格式化</h2>
-      <textarea id="jsonText" rows="4" placeholder='{"hello":"world"}'></textarea>
+      <textarea id="jsonText" rows="4" placeholder="把 JSON 粘贴到这里，点格式化"></textarea>
+      <p><button class="ghost small" id="jsonDemo" type="button">填个例子试试</button></p>
       <p><button class="primary" id="jsonBtn">格式化</button></p>
       <div id="jsonOut" class="result"></div>
     </div>
-    <div class="card reveal">
+    <div class="card reveal tool-card" data-tool="b64" hidden>
       <h2><span set:html={icon('code')} /> Base64</h2>
       <textarea id="b64Text" rows="3" placeholder="输入文字"></textarea>
       <p class="row"><button class="primary" id="b64Enc">编码</button><button class="ghost" id="b64Dec">解码</button></p>
       <div id="b64Out" class="result"></div>
     </div>
-    <div class="card reveal">
+    <div class="card reveal tool-card" data-tool="ts" hidden>
       <h2><span set:html={icon('clock')} /> 时间戳</h2>
       <div id="tsNow" class="muted"></div>
       <p class="row"><span class="grow"><input id="tsInput" placeholder="输入秒级时间戳" /></span><button class="primary" id="tsBtn">转换</button></p>
       <div id="tsOut" class="result"></div>
     </div>
-    <div class="card reveal tool-wide">
+    <div class="card reveal tool-card tool-wide" data-tool="re" hidden>
       <h2><span set:html={icon('code')} /> 正则测试器</h2>
       <p class="muted">写个正则、贴段文字，匹配到的地方会实时标出来。常用的几个点一下就能填进去。</p>
-      <div class="row"><span class="grow"><input id="rePat" placeholder="正则，如 \d{4}-\d{2}-\d{2}" value="\d+" /></span>
+      <div class="row"><span class="grow"><input id="rePat" placeholder="正则，如匹配 2026-12-24 这种日期" /></span>
         <label><input type="checkbox" id="reG" checked /> 全局</label>
         <label><input type="checkbox" id="reI" /> 忽略大小写</label>
         <label><input type="checkbox" id="reM" /> 多行</label>
       </div>
       <div class="re-chips row">
-        <button class="ghost" data-re="\w+@[\w.-]+\.[a-z]{2,}">邮箱</button>
-        <button class="ghost" data-re="1[3-9]\d{9}">手机号</button>
-        <button class="ghost" data-re="https?://[^\s]+">网址</button>
-        <button class="ghost" data-re="[\u4e00-\u9fa5]+">中文</button>
-        <button class="ghost" data-re="\d{4}-\d{2}-\d{2}">日期</button>
+        <button class="ghost" data-re-key="email">邮箱</button>
+        <button class="ghost" data-re-key="phone">手机号</button>
+        <button class="ghost" data-re-key="url">网址</button>
+        <button class="ghost" data-re-key="cn">中文</button>
+        <button class="ghost" data-re-key="date">日期</button>
       </div>
-      <textarea id="reText" rows="3" placeholder="要测试的文字">今天 2026-12-20，电话 13812345678，邮箱 hi@example.com，订单号 8848。</textarea>
+      <textarea id="reText" rows="3" placeholder="要测试的文字"></textarea>
+      <p><button class="ghost small" id="reDemo" type="button">填个例子试试</button></p>
       <div id="reOut" class="result"></div>
       <div id="reCount" class="muted"></div>
     </div>
@@ -92,7 +125,7 @@ import { icon } from '../lib/icons';
     <h2 class="tool-group-title"><span set:html={icon('tools')} /> 随手用</h2>
     <p class="tool-group-sub">计时、密码、配色、抽一个，点开就能用。</p>
     <div class="grid2 tools-grid">
-    <div class="card reveal">
+    <div class="card reveal tool-card" data-tool="pomo" hidden>
       <h2><span set:html={icon('tomato')} /> 番茄钟</h2>
       <div id="pomoTime" class="pomo">25:00</div>
       <div class="row">
@@ -101,10 +134,11 @@ import { icon } from '../lib/icons';
         <button class="ghost" data-pomo="5">休息 5 分钟</button>
       </div>
     </div>
-    <div class="card reveal">
+    <div class="card reveal tool-card" data-tool="rk" hidden>
       <h2><span set:html={icon('dice')} /> 随机抽取</h2>
       <p class="muted">吃饭不知道吃什么、抽签不知道抽谁，写进来抽一个。骰子和硬币不用写，直接摇。</p>
-      <textarea id="rkText" rows="3" placeholder="一行一个候选项">拉面&#10;饺子&#10;盖饭&#10;麻辣烫&#10;沙拉</textarea>
+      <textarea id="rkText" rows="3" placeholder="一行一个候选项，如：拉面、饺子、盖饭"></textarea>
+      <p><button class="ghost small" id="rkDemo" type="button">填个例子试试</button></p>
       <p class="row">
         <button class="primary" id="rkPick">抽一个</button>
         <button class="ghost" id="rkDice">摇骰子</button>
@@ -113,7 +147,7 @@ import { icon } from '../lib/icons';
       <div id="rkOut" class="result rk-out">还没抽，等你点一下</div>
     </div>
 
-    <div class="card reveal tool-wide">
+    <div class="card reveal tool-card tool-wide" data-tool="pw" hidden>
       <h2><span set:html={icon('key')} /> 密码生成器</h2>
       <p class="muted">只在你自己的浏览器里生成，不会发到任何地方。生成完记得自己存好，关掉页面就找不回来了。</p>
       <div class="tool-row"><label>长度 <b id="pwLenOut">16</b> 位</label><input type="range" id="pwLen" min="8" max="32" value="16" /></div>
@@ -129,7 +163,7 @@ import { icon } from '../lib/icons';
       <p class="row"><button class="primary" id="pwGen">生成一个</button><button class="ghost" id="pwCopy">复制</button></p>
     </div>
 
-    <div class="card reveal tool-wide">
+    <div class="card reveal tool-card tool-wide" data-tool="col" hidden>
       <h2><span set:html={icon('palette')} /> 颜色工具</h2>
       <p class="muted">点色块取个颜色，HEX / RGB / HSL 一次给你，再顺手配几个能搭的颜色，点一下就换。</p>
       <div class="row tool-color-row">
@@ -164,7 +198,8 @@ import { icon } from '../lib/icons';
     };
     const randInt = (n: number) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 
-    // GitHub 数据：官方 API（users + repos），带头像与详细数字
+    // GitHub 数据：官方 API（users + repos），带头像与详细数字。
+    // 读不到时不摆一排破折号、也不留报错文案：数字区本来就是空的，简介保持静态文案。
     (async () => {
       try {
         const [u, r] = await Promise.all([
@@ -176,19 +211,59 @@ import { icon } from '../lib/icons';
         const name = document.getElementById('ghName');
         if (name) name.textContent = u.name || u.login;
         const bio = document.getElementById('ghBio');
-        if (bio) bio.textContent = r.description || u.bio || '本站的源码仓库，实时从 GitHub 读的。';
+        if (bio) bio.textContent = r.description || u.bio || '本站的源码仓库，开源在 GitHub 上。';
         const nums = document.getElementById('ghNums');
-        if (nums) nums.innerHTML =
-          `<span><b>${u.public_repos ?? '—'}</b> 公开仓库</span>` +
-          `<span><b>${u.followers ?? '—'}</b> 关注者</span>` +
-          `<span>${icon('star', 13)} <b>${r.stargazers_count ?? '—'}</b> Star</span>` +
-          `<span>⑂ <b>${r.forks_count ?? '—'}</b> Fork</span>` +
-          `<span>${esc(r.language || 'Astro')}</span>`;
-      } catch {
-        const bio = document.getElementById('ghBio');
-        if (bio) bio.textContent = 'GitHub 数据这次没读到（api.github.com 没连上），点右边直接去仓库看也一样。';
-      }
+        if (nums) {
+          const chips: string[] = [];
+          if (u.public_repos != null) chips.push(`<span><b>${u.public_repos}</b> 公开仓库</span>`);
+          if (u.followers != null) chips.push(`<span><b>${u.followers}</b> 关注者</span>`);
+          if (r.stargazers_count != null) chips.push(`<span>${icon('star', 13)} <b>${r.stargazers_count}</b> Star</span>`);
+          if (r.forks_count != null) chips.push(`<span>⑂ <b>${r.forks_count}</b> Fork</span>`);
+          if (r.language) chips.push(`<span>${esc(r.language)}</span>`);
+          nums.innerHTML = chips.join('');
+        }
+      } catch { /* 保持静态简介与空数字区，访客点右边去仓库看也一样 */ }
     })();
+
+    // —— 工具列表 + 详情：一次只展开一个工具，列表在上面随时切换 ——
+    const toolCards = [...document.querySelectorAll<HTMLElement>('.tool-card')];
+    const toolBtns = [...document.querySelectorAll<HTMLElement>('[data-tool-target]')];
+    const showAllBtn = document.getElementById('toolShowAll') as HTMLButtonElement | null;
+    let showAll = false;
+    function applyToolView(id: string | null) {
+      toolCards.forEach((c) => {
+        const on = showAll || c.dataset.tool === id;
+        c.hidden = !on;
+        c.classList.toggle('active', c.dataset.tool === id);
+      });
+      document.querySelectorAll('.tool-group').forEach((g) => {
+        const any = [...g.querySelectorAll<HTMLElement>('.tool-card')].some((c) => !c.hidden);
+        (g as HTMLElement).hidden = !any;
+      });
+      toolBtns.forEach((b) => b.classList.toggle('on', b.dataset.toolTarget === id && !showAll));
+      if (showAllBtn) {
+        showAllBtn.setAttribute('aria-pressed', String(showAll));
+        showAllBtn.textContent = showAll ? '只看一个' : '全部展开';
+      }
+    }
+    function showTool(id: string, push = true) {
+      showAll = false;
+      applyToolView(id);
+      if (push) history.replaceState(null, '', `#tool=${id}`);
+    }
+    toolBtns.forEach((b) => b.addEventListener('click', () => {
+      showTool(b.dataset.toolTarget!);
+      document.querySelector('.tool-card.active')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    showAllBtn?.addEventListener('click', () => {
+      showAll = !showAll;
+      applyToolView(showAll ? null : (toolBtns.find((b) => b.classList.contains('on'))?.dataset.toolTarget || 'wc'));
+      if (showAll) history.replaceState(null, '', '#tool=all');
+    });
+    const hashTool = (location.hash.match(/tool=([a-z0-9]+)/) || [])[1];
+    if (hashTool === 'all') { showAll = true; applyToolView(null); }
+    else if (hashTool && toolCards.some((c) => c.dataset.tool === hashTool)) showTool(hashTool, false);
+    else showTool('wc', false);
 
     // 番茄钟
     let pomoLeft = 25 * 60, pomoTimer: any = null;
@@ -214,15 +289,33 @@ import { icon } from '../lib/icons';
       $('wcOut').textContent = `${t.replace(/\s/g, '').length} 字 · ${t.trim() ? t.trim().split(/\s+/).length : 0} 词`;
     });
 
-    // Markdown 简易预览（先转义再替换，避免注入）
+    // Markdown 简易预览（先转义再替换，避免注入）；空着时给一句引导，不留大片空白
     function renderMd() {
-      let t = esc(($('mdText') as HTMLTextAreaElement).value);
+      const raw = ($('mdText') as HTMLTextAreaElement).value;
+      if (!raw.trim()) {
+        $('mdOut').innerHTML = '<span class="muted">在左边写点 Markdown，右边就实时变成排版好的样子。</span>';
+        return;
+      }
+      let t = esc(raw);
       t = t.replace(/^### (.*)$/gm, '<h3>$1</h3>').replace(/^## (.*)$/gm, '<h2>$1</h2>').replace(/^# (.*)$/gm, '<h1>$1</h1>')
            .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>')
            .replace(/^- (.*)$/gm, '• $1').replace(/\n/g, '<br>');
       $('mdOut').innerHTML = t;
     }
     $('mdText').addEventListener('input', renderMd); renderMd();
+    // 示例不是预填的占位文案：输入框空着等用户写，想看效果再点「填个例子试试」
+    $('mdDemo')?.addEventListener('click', () => { ($('mdText') as HTMLTextAreaElement).value = '# 标题\n\n这是 **粗体** 和 *斜体*。'; renderMd(); });
+    $('jsonDemo')?.addEventListener('click', () => { ($('jsonText') as HTMLTextAreaElement).value = '{"hello":"world"}'; });
+    $('txDemo')?.addEventListener('click', () => {
+      ($('txText') as HTMLTextAreaElement).value = '香蕉\n苹果\n香蕉\n\n橙子\n苹果';
+      txShow(txLines().map(s => s.trim()).filter(Boolean));
+    });
+    $('reDemo')?.addEventListener('click', () => {
+      ($('rePat') as HTMLInputElement).value = '\\d+';
+      ($('reText') as HTMLTextAreaElement).value = '今天 2026-12-20，电话 13812345678，邮箱 hi@example.com，订单号 8848。';
+      runRe();
+    });
+    $('rkDemo')?.addEventListener('click', () => { ($('rkText') as HTMLTextAreaElement).value = '拉面\n饺子\n盖饭\n麻辣烫\n沙拉'; });
 
     $('jsonBtn').addEventListener('click', () => {
       try { $('jsonOut').textContent = JSON.stringify(JSON.parse(($('jsonText') as HTMLTextAreaElement).value), null, 2); }
@@ -326,7 +419,19 @@ import { icon } from '../lib/icons';
       $('reOut').innerHTML = esc(text).replace(re, (m: string) => '<mark>' + esc(m) + '</mark>');
     };
     ['rePat', 'reText', 'reG', 'reI', 'reM'].forEach(id => $(id).addEventListener('input', runRe));
-    document.querySelectorAll('[data-re]').forEach(b => b.addEventListener('click', () => { ($('rePat') as HTMLInputElement).value = (b as HTMLElement).dataset.re!; runRe(); }));
+    const RE_PRESETS: Record<string, string> = {
+      email: '\\w+@[\\w.-]+\\.[a-z]{2,}',
+      phone: '1[3-9]\\d{9}',
+      url: 'https?://[^\\s]+',
+      cn: '[\\u4e00-\\u9fa5]+',
+      date: '\\d{4}-\\d{2}-\\d{2}',
+    };
+    document.querySelectorAll('[data-re-key]').forEach(b => b.addEventListener('click', () => {
+      ($('rePat') as HTMLInputElement).value = RE_PRESETS[(b as HTMLElement).dataset.reKey!] || '';
+      runRe();
+    }));
+    // 默认正则写在 JS 里：写在 HTML 属性里的反斜杠会被构建吃掉
+    ($('rePat') as HTMLInputElement).value = '\\d+';
     runRe();
 
     // —— 文本整理 ——
