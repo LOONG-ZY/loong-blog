@@ -12,6 +12,10 @@ export const ICONS: Record<string, string> = {
   music: P('<path d="M9 18.5V6.5l10-2v11"/><circle cx="6.8" cy="18.5" r="2.3"/><circle cx="16.8" cy="15.5" r="2.3"/>'),
   film: P('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l2.2-3.5h13.6L21 7"/><path d="M7.5 7v13M16.5 7v13"/><path d="M3 12.5h18"/>'),
   star: P('<path d="M12 2.5c.8 4.6 2.9 6.7 7.5 7.5-4.6.8-6.7 2.9-7.5 7.5-.8-4.6-2.9-6.7-7.5-7.5 4.6-.8 6.7-2.9 7.5-7.5Z"/>', true),
+  // 站标：四角星 + 下面一本翻开的书页，16px 下也能看出来是什么
+  logo: '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 1.8c.6 3.2 2 4.6 5.2 5.2-3.2.6-4.6 2-5.2 5.2-.6-3.2-2-4.6-5.2-5.2 3.2-.6 4.6-2 5.2-5.2Z" fill="currentColor" stroke="none"/><path d="M3.5 15.2c2.7-1.2 5.6-1.2 8.5.7 2.9-1.9 5.8-1.9 8.5-.7v5.2c-2.7-1.2-5.6-1.2-8.5.7-2.9-1.9-5.8-1.9-8.5-.7Z"/><path d="M12 15.9v5.2"/></svg>',
+  volume: P('<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
+  mute: P('<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>'),
   sparkle: P('<path d="M12 3c.6 3.4 2.1 4.9 5.5 5.5-3.4.6-4.9 2.1-5.5 5.5-.6-3.4-2.1-4.9-5.5-5.5C9.9 7.9 11.4 6.4 12 3Z"/><path d="M18.5 15.5c.4 1.9 1.2 2.7 3 3-1.8.4-2.6 1.2-3 3-.4-1.8-1.2-2.6-3-3 1.8-.3 2.6-1.1 3-3Z"/>', true),
   projects: P('<path d="M12 2.5c.8 4.6 2.9 6.7 7.5 7.5-4.6.8-6.7 2.9-7.5 7.5-.8-4.6-2.9-6.7-7.5-7.5 4.6-.8 6.7-2.9 7.5-7.5Z"/>'),
   tools: P('<path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.5 5l1.5 1.5 2.6-2.6a4.2 4.2 0 0 1-5.6 5.6L7 18.5a2.1 2.1 0 0 1-3-3l9-9Z"/>'),
