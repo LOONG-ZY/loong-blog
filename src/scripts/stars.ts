@@ -173,7 +173,10 @@ export function initStarMap(root: HTMLElement) {
       const a = (beaconI++ / Math.max(1, beaconTotal)) * Math.PI * 2 + 0.18;
       x = Math.cos(a) * 880; y = Math.sin(a) * 880 * 0.72; r = 11; color = CAT_COLORS[(beaconI + 2) % CAT_COLORS.length];
     }
-    const label = n.title.length > 16 ? `${n.title.slice(0, 16)}…` : n.title;
+    // 星图标签按字数截断：23 字的标题「我 Star 了一堆 Agent 项目，图什么」此前在 16 字处被切成
+    // 「我 Star 了一堆 Agent…」。放宽到 24 字让它完整显示；标签撞在一起时绘制循环
+    // 仍会让位（放大/悬停再看），所以放宽不会撞出重叠。
+    const label = n.title.length > 24 ? `${n.title.slice(0, 24)}…` : n.title;
     return { ...n, x, y, r, color, label, labelW: 0, descLines: wrapDesc(n.desc) };
   });
   const constellations = cats.map((c) => ({
